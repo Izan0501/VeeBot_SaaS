@@ -2,7 +2,7 @@
 tipo: proyecto
 dominio: proyecto
 estado: vigente
-rama: fix/db-review-hardening
+rama: refactor/backend-supabase-data-layer
 actualizado: 2026-09-15
 tags: [veebot, stack, infraestructura]
 ---
@@ -12,21 +12,23 @@ tags: [veebot, stack, infraestructura]
 ## Monorepo
 | Carpeta | Contenido |
 |---|---|
-| `server/` | FastAPI (Docker `python:3.9-slim`, uvicorn en :8000) |
+| `server/` | FastAPI (Docker `python:3.9-slim`, uvicorn en :8000). Estructura nueva: [[Arquitectura_Backend]] |
 | `client/` | React 19, Vite 7, Tailwind, Framer Motion, Recharts, i18next, React Router 7 (:5173) |
-| `supabase/` | 🆕 Configuración del CLI, migraciones y tests pgTAP ([[Migraciones_SQL]]) |
-| `memory/` | 🆕 Esta bóveda ([[MOC_VeeBot]]) |
+| `supabase/` | Configuración del CLI, migraciones y tests pgTAP ([[Migraciones_SQL]]) |
+| `memory/` | Esta bóveda ([[MOC_VeeBot]]) |
 | `docker-compose.yml` | Servicios `server` y `client` en la red `veebot_net` |
+| `.env.example` | 🆕 Nombres de variables, sin valores ([[Variables_Entorno]]) |
 
-## Backend (`server/requirements.txt`)
-- **Web:** `fastapi`, `uvicorn`, `python-multipart`, `pydantic`, `email-validator`.
-- **Datos (actual):** `pymongo`. Se reemplaza en `refactor/backend-supabase-data-layer` ([[Ramas_Git]]).
-- **Auth (actual):** `python-jose`, `passlib` + `bcrypt==4.0.1`. Pasa a Supabase Auth ([[ADR_01_Supabase_Auth]]).
-- **IA:** `google-genai` (Gemini 2.5 Flash), ver [[Gemini_Actual]].
-- **Vectores:** `pinecone`, `sentence-transformers` (`all-MiniLM-L6-v2`, 384 dimensiones) y `torch` CPU, ver [[Pinecone_Actual]].
-- **PDF:** `pypdf` en uso; `pdfplumber` instalado pero sin uso (inf).
-- **Otros:** `apscheduler` (limpieza cada 24 h, pasa a [[Cron_y_Retencion]]) y `requests`/`httpx` (Lemon Squeezy).
-- **Runtime:** el Dockerfile usa `python:3.9-slim` y el venv local, Python 3.14.4; `requirements.txt` casi no fija versiones ([[H19_Runtime_Python_Divergente]]).
+## Backend (`server/requirements.txt`, con versiones fijas desde el 2026-09-15)
+- **Web:** `fastapi`, `uvicorn`, `python-multipart`, `pydantic`, `pydantic-settings` (🆕, configuración), `email-validator` y `httpx`.
+- **Datos:** 🆕 `psycopg[binary]` + `psycopg-pool`, con RLS por transacción ([[ADR_13_Acceso_Datos_Backend]]). `pymongo` sigue hasta el checkpoint 5 ([[Ramas_Git]]).
+- **Auth:** 🆕 `PyJWT[crypto]` con el JWKS de Supabase ([[ADR_11_Claves_y_JWT]]). `python-jose`, `passlib` y `bcrypt` siguen hasta el checkpoint 5 ([[ADR_01_Supabase_Auth]]).
+- **IA:** `google-genai` (Gemini 2.5 Flash), detrás de `integrations/gemini.py` ([[ADR_05_IA_Solo_Backend]]).
+- **Vectores:** `pinecone`, `sentence-transformers` (`all-MiniLM-L6-v2`, 384 dimensiones) y `torch` CPU ([[Contrato_Pinecone]]).
+- **PDF:** `pypdf`. `pdfplumber` sigue instalado sin uso (inf) y se retira en el checkpoint 5.
+- **Otros:** `apscheduler` (limpieza cada 24 h, reemplazada por [[Cron_y_Retencion]]) y `requests` se retiran en el checkpoint 5.
+- **Tests:** 🆕 `pytest` y `pytest-asyncio`, en `requirements-dev.txt`.
+- **Runtime:** el Dockerfile sigue en `python:3.9-slim` y el venv local usa Python 3.14.4 ([[H19_Runtime_Python_Divergente]]).
 
 ## Frontend
 - Cliente HTTP propio con `fetch` (`client/src/api/*`). El token se guarda en `localStorage` y en una cookie de dominio.
@@ -45,5 +47,8 @@ tags: [veebot, stack, infraestructura]
 | Gmail SMTP | Emails transaccionales | [[Flujo_Emails]] |
 
 ## Herramientas locales verificadas
-- 2026-09-14: Supabase CLI 2.117.0, Docker (OrbStack) y psql 16.15.
-- 2026-09-15: Python 3.14.4 (Homebrew y `server/venv`) y `uv` 0.12.1. GoTrue local firma los JWT con ES256 y publica su JWKS en `/auth/v1/.well-known/jwks.json`.
+- **2026-09-14:** Supabase CLI 2.117.0, Docker (OrbStack) y psql 16.15.
+- **2026-09-15:**
+  - Python 3.14.4 (Homebrew y `server/venv`) y `uv` 0.12.1.
+  - GoTrue local firma los JWT con ES256 y publica su JWKS en `/auth/v1/.well-known/jwks.json`.
+  - `psycopg[binary]` 3.3.5 tiene wheel para macOS arm64 con Python 3.14.

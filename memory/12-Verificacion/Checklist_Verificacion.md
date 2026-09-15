@@ -2,7 +2,7 @@
 tipo: verificacion
 dominio: verificacion
 estado: verificado-local
-rama: fix/db-review-hardening
+rama: refactor/backend-supabase-data-layer
 actualizado: 2026-09-15
 tags: [veebot, verificacion, pgtap, checklist]
 ---
@@ -37,7 +37,10 @@ tags: [veebot, verificacion, pgtap, checklist]
   - `anon` solo puede ejecutar `get_tenant_branding` y no tiene ningún GRANT de escritura.
   - `authenticated` inserta en `candidates` solo `id, tenant_id, full_name, email, phone, source, pipeline_stage, uploaded_by`, y no tiene INSERT en `tenant_memberships`.
 - [ ] **Advisors de Supabase (Splinter) sobre un proyecto en la nube.** Pendiente: requiere enlazar un proyecto. Excepciones esperadas: `get_tenant_branding`, `create_organization_tenant`, `accept_invitation`.
-- [ ] **Test de comportamiento de las políticas de Storage.** Hoy solo están contrastadas en el catálogo (5 políticas, 2 buckets). Se prueban subiendo y leyendo archivos en `refactor/backend-supabase-data-layer`.
+- [x] **Test de comportamiento de las políticas de Storage** (2026-09-15, `server/tests/test_integrations_supabase.py` en `refactor/backend-supabase-data-layer`):
+  - En `cvs` solo escribe el backend y solo leen los miembros del tenant.
+  - En `tenant-assets` solo sube el owner/admin en su carpeta, sin SVG.
+  - Funcionan la URL firmada y la pública ([[Storage_Buckets_y_Politicas]]).
 
 ## Matriz cross-tenant (pgTAP 001)
 - [x] B1 no ve ni modifica nada de T1: candidatos, análisis, vista, plantillas, logs de IA y tenant.
