@@ -1,9 +1,9 @@
 ---
 tipo: seguridad
 dominio: seguridad
-estado: implementado
+estado: verificado-local
 migracion: 20260914121200_storage.sql
-rama: refactor/db-structure
+rama: fix/db-review-hardening
 actualizado: 2026-09-15
 tags: [veebot, storage, rls]
 ---

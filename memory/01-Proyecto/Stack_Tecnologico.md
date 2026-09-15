@@ -2,8 +2,8 @@
 tipo: proyecto
 dominio: proyecto
 estado: vigente
-rama: refactor/db-structure
-actualizado: 2026-09-14
+rama: fix/db-review-hardening
+actualizado: 2026-09-15
 tags: [veebot, stack, infraestructura]
 ---
 
@@ -26,6 +26,7 @@ tags: [veebot, stack, infraestructura]
 - **Vectores:** `pinecone`, `sentence-transformers` (`all-MiniLM-L6-v2`, 384 dimensiones) y `torch` CPU, ver [[Pinecone_Actual]].
 - **PDF:** `pypdf` en uso; `pdfplumber` instalado pero sin uso (inf).
 - **Otros:** `apscheduler` (limpieza cada 24 h, pasa a [[Cron_y_Retencion]]) y `requests`/`httpx` (Lemon Squeezy).
+- **Runtime:** el Dockerfile usa `python:3.9-slim` y el venv local, Python 3.14.4; `requirements.txt` casi no fija versiones ([[H19_Runtime_Python_Divergente]]).
 
 ## Frontend
 - Cliente HTTP propio con `fetch` (`client/src/api/*`). El token se guarda en `localStorage` y en una cookie de dominio.
@@ -43,5 +44,6 @@ tags: [veebot, stack, infraestructura]
 | Lemon Squeezy | Checkout, webhook y portal de cliente | [[Lemon_Squeezy]] |
 | Gmail SMTP | Emails transaccionales | [[Flujo_Emails]] |
 
-## Herramientas locales verificadas (2026-09-14)
-Supabase CLI 2.117.0, Docker y psql 16.15.
+## Herramientas locales verificadas
+- 2026-09-14: Supabase CLI 2.117.0, Docker (OrbStack) y psql 16.15.
+- 2026-09-15: Python 3.14.4 (Homebrew y `server/venv`) y `uv` 0.12.1. GoTrue local firma los JWT con ES256 y publica su JWKS en `/auth/v1/.well-known/jwks.json`.

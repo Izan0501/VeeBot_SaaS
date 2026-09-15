@@ -1,11 +1,11 @@
 ---
 tipo: tabla
 dominio: tenancy
-estado: aprobado
+estado: verificado-local
 schema: public
 migracion: 20260914120200_tenancy.sql
-rama: refactor/db-structure
-actualizado: 2026-09-14
+rama: fix/db-review-hardening
+actualizado: 2026-09-15
 tags: [veebot, tabla, tenancy, invitaciones]
 ---
 
@@ -27,7 +27,7 @@ tags: [veebot, tabla, tenancy, invitaciones]
 
 ## Flujo
 1. Un owner o admin inserta la invitación (RLS) y el backend envía el email con el token.
-2. El invitado se registra con `signup_intent = invited` y llama a la RPC `accept_invitation(token)` ([[Auth_Hook_y_RPCs]]), que compara el hash y el email y crea la membership.
+2. El invitado se registra con `signup_intent = invited` y llama a la RPC `accept_invitation(token)` ([[Auth_Hook_y_RPCs]]). La RPC compara el hash y el email y crea la membership. Es la única vía para sumar a alguien a un tenant existente: `authenticated` no puede insertar memberships directamente (🔁 R29, [[Tabla_Tenant_Memberships]]).
 3. El cron `invitations_expire` limpia las vencidas ([[Cron_y_Retencion]]).
 
 ## Acceso

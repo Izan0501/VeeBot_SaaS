@@ -1,11 +1,11 @@
 ---
 tipo: tabla
 dominio: billing
-estado: aprobado
+estado: verificado-local
 schema: public
 migracion: 20260914120300_billing.sql
-rama: refactor/db-structure
-actualizado: 2026-09-14
+rama: fix/db-review-hardening
+actualizado: 2026-09-15
 tags: [veebot, tabla, billing]
 ---
 

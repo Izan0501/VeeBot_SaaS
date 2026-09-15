@@ -1,9 +1,9 @@
 ---
 tipo: operacion
 dominio: operacion
-estado: aprobado
+estado: verificado-local
 migracion: 20260914121300_queues_cron.sql
-rama: refactor/db-structure
+rama: fix/db-review-hardening
 actualizado: 2026-09-15
 tags: [veebot, pgmq, colas, workers]
 ---

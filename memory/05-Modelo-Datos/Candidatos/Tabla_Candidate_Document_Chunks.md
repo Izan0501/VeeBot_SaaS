@@ -1,11 +1,11 @@
 ---
 tipo: tabla
 dominio: vectores
-estado: aprobado
+estado: verificado-local
 schema: public
 migracion: 20260914120400_candidates.sql
-rama: refactor/db-structure
-actualizado: 2026-09-14
+rama: fix/db-review-hardening
+actualizado: 2026-09-15
 tags: [veebot, tabla, pinecone, rag]
 ---
 

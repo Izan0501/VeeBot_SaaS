@@ -2,7 +2,7 @@
 tipo: git
 dominio: migracion
 estado: verificado-local
-rama: refactor/db-structure
+rama: fix/db-review-hardening
 actualizado: 2026-09-15
 tags: [veebot, migraciones, sql, supabase]
 ---
@@ -10,7 +10,7 @@ tags: [veebot, migraciones, sql, supabase]
 # 🧾 Migraciones SQL (`supabase/migrations/`)
 
 > Se aplican en orden de nombre. Cada migración implementa las notas indicadas; si difieren, manda la nota ([[Protocolo_Agente]]).
-> **Estado:** todas aplicadas con `supabase db reset` y verificadas en local el 2026-09-15 ([[Checklist_Verificacion]]).
+> **Estado:** las 16 migraciones se aplicaron con `supabase db reset` y se verificaron en local el 2026-09-15 ([[Checklist_Verificacion]]). Nombres exactos de cada objeto: [[Inventario_Catalogo]].
 
 | # | Archivo | Implementa | Estado |
 |---|---|---|---|
@@ -29,20 +29,24 @@ tags: [veebot, migraciones, sql, supabase]
 | 13 | `20260914121200_storage.sql` | [[Storage_Buckets_y_Politicas]] | ✅ |
 | 14 | `20260914121300_queues_cron.sql` | [[Colas_pgmq]], [[Cron_y_Retencion]], `private.purge_pending_tenants()` | ✅ |
 | 15 | `20260914121400_reference_data.sql` | Datos de producción: plans, entitlements, plantillas del sistema, prompts (`cv_scoring` v1 legacy y v2, versus, twin, asistente), subdominios reservados, vector index | ✅ |
-| T1 | `supabase/tests/database/001_rls_cross_tenant.test.sql` | 37 aserciones: matriz cross-tenant, chats privados, solo backend, anon, revocación | ✅ 37/37 |
-| T2 | `supabase/tests/database/002_integrity_quota_queues.test.sql` | 30 aserciones: FKs compuestas, CHECKs, cuota, guard, pipeline, colas, auditoría, RESTRICT, RLS al 100 % | ✅ 30/30 |
+| 16 | `20260915120000_review_hardening.sql` | Revisión post-suspensión, rama `fix/db-review-hardening`: 🔁 R27 GRANT INSERT por columna en `candidates` ([[Tabla_Candidatos]]) · R28 tope de retención del plan ([[Cron_y_Retencion]]) · R29 sin INSERT directo en `tenant_memberships` ([[Tabla_Tenant_Memberships]]) · R30 autoría de plantillas ([[Tabla_Plantillas_Email]]) | ✅ |
+| T1 | `supabase/tests/database/001_rls_cross_tenant.test.sql` | 43 aserciones: matriz cross-tenant, chats privados, solo backend, anon, revocación, columnas de INSERT (R27), altas solo por invitación (R29), autoría de plantillas (R30) | ✅ 43/43 |
+| T2 | `supabase/tests/database/002_integrity_quota_queues.test.sql` | 34 aserciones: FKs compuestas, CHECKs, cuota, guard, retención con tope del plan (R28) y `expires_at` explícito del backend (R27), pipeline, colas, auditoría, RESTRICT, RLS al 100 % | ✅ 34/34 |
 
 **Leyenda:** ⏳ pendiente · ✍️ escrita · ✅ aplicada y verificada en local.
 
-> [!warning] Antes de hacer merge a `dev`
-> Mientras la rama no se haya mergeado ni aplicado en un entorno compartido, se pueden editar migraciones existentes (fue el caso de R26). **Después del merge**, todo cambio va en una migración nueva.
+> [!warning] Migraciones integradas: no se editan
+> - Mientras una rama no está integrada ni aplicada en un entorno compartido, sus migraciones se pueden editar. Así se hizo con R26.
+> - Las 15 primeras ya están en `dev` (merge `92fd52d`). Por eso R27–R30 van en la migración 16.
+> - Todo cambio posterior va en una migración nueva.
 
 ## Cómo verificar
 ```bash
 orb start                       # OrbStack (Docker) se detiene solo
 supabase start -x edge-runtime,logflare,vector,imgproxy,studio,postgres-meta,realtime,mailpit,supavisor
-supabase db reset               # aplica las 15 migraciones + seed.sql
-supabase test db                # pgTAP 001 y 002
+supabase db reset               # aplica las 16 migraciones + seed.sql
+supabase test db                # pgTAP 001 y 002 (77 aserciones)
 supabase db lint
 supabase stop                   # al terminar
 ```
+Después de un cambio de esquema se regenera [[Inventario_Catalogo]] con las consultas que figuran en esa nota.
