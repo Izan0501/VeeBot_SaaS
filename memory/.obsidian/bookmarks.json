@@ -1,0 +1,8 @@
+{
+  "items": [
+    { "type": "file", "ctime": 1789344000000, "path": "00-Inicio/MOC_VeeBot.md", "title": "MOC VeeBot" },
+    { "type": "file", "ctime": 1789344000000, "path": "00-Inicio/Protocolo_Agente.md", "title": "Protocolo del agente" },
+    { "type": "file", "ctime": 1789344000000, "path": "11-Git/Bitacora_refactor-db-structure.md", "title": "Bitácora refactor/db-structure" },
+    { "type": "file", "ctime": 1789344000000, "path": "06-Seguridad/RLS_Matriz.md", "title": "Matriz RLS" }
+  ]
+}
