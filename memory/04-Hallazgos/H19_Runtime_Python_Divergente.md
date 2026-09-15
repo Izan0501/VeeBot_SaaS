@@ -3,7 +3,7 @@ tipo: hallazgo
 dominio: operacion
 severidad: media
 estado: abierto
-rama: fix/db-review-hardening
+rama: refactor/backend-supabase-data-layer
 actualizado: 2026-09-15
 tags: [veebot, hallazgo, python, docker, dependencias]
 ---
@@ -21,4 +21,5 @@ tags: [veebot, hallazgo, python, docker, dependencias]
 
 ## Resolución
 - En `refactor/backend-supabase-data-layer` ([[Ramas_Git]]): Dockerfile y venv con la misma versión de Python (3.14) y `requirements.txt` con versiones fijas.
+- Avance (2026-09-15, checkpoint 2): `requirements.txt` ya tiene versiones fijas y los tests usan `requirements-dev.txt`. Falta alinear el Dockerfile (checkpoint 5).
 - Ver [[Stack_Tecnologico]].

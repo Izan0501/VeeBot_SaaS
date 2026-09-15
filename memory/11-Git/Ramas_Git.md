@@ -2,7 +2,7 @@
 tipo: git
 dominio: git
 estado: vigente
-rama: fix/db-review-hardening
+rama: refactor/backend-supabase-data-layer
 actualizado: 2026-09-15
 tags: [veebot, git, ramas]
 ---
@@ -15,17 +15,17 @@ tags: [veebot, git, ramas]
 ## Rama activa
 | Rama | Base | Merge a | Alcance |
 |---|---|---|---|
-| `fix/db-review-hardening` | `dev` (`92fd52d`) | `dev` | Correcciones de la revisión post-suspensión: migración `20260915120000_review_hardening.sql` (🔁 R27–R30), tests pgTAP, [[Inventario_Catalogo]], [[H19_Runtime_Python_Divergente]] y ajustes de la bóveda ([[Bitacora_refactor-db-structure]]) |
+| `refactor/backend-supabase-data-layer` | `dev` (`2939300`) | `dev`, en la misma ventana que `refactor/ai-gateway-backend` | Reescritura de `server/` sobre Supabase ([[Bitacora_refactor-backend-supabase-data-layer]] · [[ADR_13_Acceso_Datos_Backend]] · [[ADR_14_Auth_Proxy_Transitorio]] · [[Contrato_API_Compat]] · [[H19_Runtime_Python_Divergente]]) |
 
 ## Integradas en `dev`
 | Rama | Commits | Alcance |
 |---|---|---|
-| `refactor/db-structure` | `0cfba2f`, merge `92fd52d` (2026-09-15, hecho por el usuario) | 15 migraciones Supabase, RLS, funciones, datos de referencia, tests pgTAP, bóveda `memory/` y `supabase/config.toml` |
+| `refactor/db-structure` | `0cfba2f`, merge `92fd52d` | 15 migraciones Supabase, RLS, funciones, datos de referencia, tests pgTAP, bóveda `memory/` y `supabase/config.toml` ([[Bitacora_refactor-db-structure]]) |
+| `fix/db-review-hardening` | `f5f5d55`, merge `2939300` | Revisión post-suspensión: migración `20260915120000_review_hardening.sql` (🔁 R27–R30), 77 tests pgTAP e [[Inventario_Catalogo]] |
 
 ## Próximas ramas (decididas por el usuario el 2026-09-15)
 | Rama | Base | Alcance |
 |---|---|---|
-| `refactor/backend-supabase-data-layer` | `dev`, después de que el usuario integre `fix/db-review-hardening` | Reescritura de `server/` sobre Supabase: datos con RLS por transacción, JWT verificado por JWKS, proxy temporal de auth, IA solo en el backend, chunking y workers de colas, Lemon Squeezy y emails ([[Integridad_Service_Role]] · [[Backend_Endpoints]] · [[H19_Runtime_Python_Divergente]]) |
 | `refactor/ai-gateway-backend` | Apilada sobre la rama del backend | **Solo frontend:** ImportData, Dashboard, DigitalTwin y Comparator pasan a usar la IA del backend; se retiran `geminiClient.js`, `VITE_GEMINI_API_KEY` y `groq-sdk`. Se integra en `dev` junto con el backend ([[ADR_05_IA_Solo_Backend]] · [[H16_Gemini_Config_Ignorada]]) |
 
 > [!note] Sin producción
@@ -45,7 +45,7 @@ tags: [veebot, git, ramas]
 ## Ramas sugeridas (siguen pendientes)
 | Rama | Alcance | Hallazgos |
 |---|---|---|
-| `feature/supabase-auth-integration` | supabase-js en el frontend, login/signup y sesión entre subdominios; retira el proxy temporal de auth del backend | [[ADR_01_Supabase_Auth]] |
+| `feature/supabase-auth-integration` | supabase-js en el frontend, login/signup y sesión entre subdominios; retira el proxy temporal de auth del backend | [[ADR_01_Supabase_Auth]] · [[ADR_14_Auth_Proxy_Transitorio]] |
 | `feature/email-provider` | Proveedor transaccional + `email_events` | [[Flujo_Emails]] |
 | `fix/analytics-date-parsing` | Fechas ISO en Analytics (el backend ya expone `created_at` ISO) | [[H14_Fechas_Sin_Anio]] |
 | `feature/plan-entitlements-ui` | El frontend lee los entitlements en vez de listas de roles | [[H17_Roles_Premium_Inconsistentes]] |

@@ -2,7 +2,7 @@
 tipo: indice
 dominio: proyecto
 estado: vigente
-rama: fix/db-review-hardening
+rama: refactor/backend-supabase-data-layer
 actualizado: 2026-09-15
 tags: [veebot, moc, memoria-agente]
 aliases: [Home, Inicio, Mapa VeeBot]
@@ -18,20 +18,22 @@ aliases: [Home, Inicio, Mapa VeeBot]
 |---|---|---|
 | Análisis del repositorio y diseño | ✅ Aprobado (2026-09-14) | [[ADR_01_Supabase_Auth]] · [[RLS_Matriz]] |
 | Bóveda Obsidian (esta memoria) | ✅ Creada | [[Bitacora_refactor-db-structure]] |
-| Migraciones DDL/DML | ✅ 15 integradas en `dev` (`92fd52d`) + `20260915120000_review_hardening.sql` (🔁 R27–R30) en `fix/db-review-hardening` | [[Migraciones_SQL]] |
-| Verificación local (Supabase CLI + pgTAP) | ✅ 16 migraciones · 77/77 pgTAP · lint sin errores · E2E con GoTrue y Data API OK · vista 15 ms con 10k filas | [[Checklist_Verificacion]] · [[Inventario_Catalogo]] |
-| Backend sobre Supabase | ⏳ `refactor/backend-supabase-data-layer`, desde `dev` cuando se integre `fix/db-review-hardening` | [[Ramas_Git]] |
+| Migraciones DDL/DML | ✅ 16 migraciones integradas en `dev` (`2939300`), con la revisión 🔁 R27–R30 | [[Migraciones_SQL]] |
+| Verificación local (Supabase CLI + pgTAP) | ✅ 77/77 pgTAP · lint sin errores · E2E con GoTrue y Data API OK · vista 15 ms con 10k filas | [[Checklist_Verificacion]] · [[Inventario_Catalogo]] |
+| Backend sobre Supabase | 🚧 `refactor/backend-supabase-data-layer`: checkpoint 2 ✅ (fundaciones, 42 tests) · sigue el 3 (auth, onboarding y candidatos) | [[Bitacora_refactor-backend-supabase-data-layer]] · [[Arquitectura_Backend]] |
 | IA del frontend | ⏳ `refactor/ai-gateway-backend`, apilada sobre la del backend | [[Ramas_Git]] |
 
 ## 1 · Proyecto
 - [[Stack_Tecnologico]]: monorepo, dependencias e infraestructura.
 - [[Backend_Endpoints]]: rutas FastAPI, colecciones actuales y tablas destino.
+- [[Arquitectura_Backend]]: capas de `server/` (core, domain, integrations, repositories), reglas y tests.
+- [[Contrato_API_Compat]]: respuestas que el backend reescrito mantiene para el frontend actual.
 - [[Frontend_Paginas]]: páginas React, APIs que usan y datos.
 - [[Variables_Entorno]]: nombres de variables (nunca valores).
 - [[Planes_y_Limites]]: planes, cuotas y decisiones de producto pendientes.
 
 ## 2 · Decisiones (ADR)
-[[ADR_01_Supabase_Auth]] · [[ADR_02_Tenant_Obligatorio]] · [[ADR_03_Plan_vs_Rol]] · [[ADR_04_Visibilidad_Pool_Chats_Privados]] · [[ADR_05_IA_Solo_Backend]] · [[ADR_06_FKs_Compuestas]] · [[ADR_07_Estado_Descompuesto]] · [[ADR_08_Postgres_Fuente_de_Verdad]] · [[ADR_09_Settings_por_Tenant]] · [[ADR_10_Esquemas]] · [[ADR_11_Claves_y_JWT]] · [[ADR_12_Nomenclatura]]
+[[ADR_01_Supabase_Auth]] · [[ADR_02_Tenant_Obligatorio]] · [[ADR_03_Plan_vs_Rol]] · [[ADR_04_Visibilidad_Pool_Chats_Privados]] · [[ADR_05_IA_Solo_Backend]] · [[ADR_06_FKs_Compuestas]] · [[ADR_07_Estado_Descompuesto]] · [[ADR_08_Postgres_Fuente_de_Verdad]] · [[ADR_09_Settings_por_Tenant]] · [[ADR_10_Esquemas]] · [[ADR_11_Claves_y_JWT]] · [[ADR_12_Nomenclatura]] · [[ADR_13_Acceso_Datos_Backend]] · [[ADR_14_Auth_Proxy_Transitorio]]
 
 ## 3 · Estado actual (MongoDB)
 [[Mongo_tenants]] · [[Mongo_users]] · [[Mongo_candidates]] · [[Mongo_chats]] · [[Mongo_twins_chat]] · [[Mongo_user_usage]] · [[Pinecone_Actual]] · [[Gemini_Actual]] · [[Email_Actual]]
@@ -72,7 +74,7 @@ aliases: [Home, Inicio, Mapa VeeBot]
 [[Mapeo_Mongo_SQL]] · [[ETL_Runbook]]
 
 ## 11 · Git
-[[Ramas_Git]] · [[Bitacora_refactor-db-structure]] · [[Migraciones_SQL]]
+[[Ramas_Git]] · [[Bitacora_refactor-db-structure]] · [[Bitacora_refactor-backend-supabase-data-layer]] · [[Migraciones_SQL]]
 
 ## 12 · Verificación
 [[Checklist_Verificacion]] · [[Inventario_Catalogo]]

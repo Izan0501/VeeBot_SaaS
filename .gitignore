@@ -17,6 +17,7 @@ server/.venv/
 __pycache__/
 server/__pycache__/
 *.pyc
+.pytest_cache/
 
 # --- ARCHIVOS DE CONSTRUCCIÓN ---
 dist/
