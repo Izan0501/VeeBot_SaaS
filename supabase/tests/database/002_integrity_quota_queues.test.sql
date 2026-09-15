@@ -2,12 +2,13 @@
 -- 002_integrity_quota_queues.test.sql
 -- FKs compuestas, CHECKs, cuota atómica, guard de owner, triggers de pipeline,
 -- colas pgmq, auditoría sin PII, RESTRICT de suscripción, RLS al 100 %.
+-- Revisión 2026-09-15: tope de retención del plan (R28) y expires_at explícito del backend (R27).
 -- Nota: memory/12-Verificacion/Checklist_Verificacion.md
 -- =============================================================================
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(30);
+select plan(34);
 
 -- ── Setup (postgres) ─────────────────────────────────────────────────────────
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -77,6 +78,30 @@ select ok((select expires_at from public.candidates where id = 'c1000000-0000-40
           'starter: el candidato recibe expires_at (25 días)');
 select is((select expires_at from public.candidates where id = 'c2000000-0000-4000-8000-000000000002'), null,
           'agency: el candidato no expira (R11)');
+
+-- R28: el plan vigente es el tope; el tenant solo puede acortar la retención
+update public.tenant_settings set data_retention_days = 3650 where tenant_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+insert into public.candidates (id, tenant_id, full_name) values
+  ('c3000000-0000-4000-8000-000000000003', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Starter pide 3650 días');
+select is((select expires_at - created_at from public.candidates where id = 'c3000000-0000-4000-8000-000000000003'),
+          interval '25 days', 'R28: starter no puede ampliar la retención de su plan (3650 → 25 días)');
+
+update public.tenant_settings set data_retention_days = 5 where tenant_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+insert into public.candidates (id, tenant_id, full_name) values
+  ('c4000000-0000-4000-8000-000000000004', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Starter pide 5 días');
+select is((select expires_at - created_at from public.candidates where id = 'c4000000-0000-4000-8000-000000000004'),
+          interval '5 days', 'R28: el tenant sí puede acortar la retención del plan (5 días)');
+
+update public.tenant_settings set data_retention_days = 10 where tenant_id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+insert into public.candidates (id, tenant_id, full_name) values
+  ('c5000000-0000-4000-8000-000000000005', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'Agency pide 10 días');
+select is((select expires_at - created_at from public.candidates where id = 'c5000000-0000-4000-8000-000000000005'),
+          interval '10 days', 'R28: con plan ilimitado vale la retención del tenant (10 días)');
+
+insert into public.candidates (id, tenant_id, full_name, expires_at) values
+  ('c6000000-0000-4000-8000-000000000006', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Migrado por ETL', '2030-01-01 00:00:00+00');
+select is((select expires_at from public.candidates where id = 'c6000000-0000-4000-8000-000000000006'),
+          '2030-01-01 00:00:00+00'::timestamptz, 'R27: el backend o el ETL conservan un expires_at explícito');
 
 -- ── Pipeline (R1) ────────────────────────────────────────────────────────────
 select is((select count(*)::int from public.candidate_stage_events

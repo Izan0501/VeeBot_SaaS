@@ -2,7 +2,7 @@
 tipo: bitacora
 dominio: git
 estado: vigente
-rama: refactor/db-structure
+rama: fix/db-review-hardening
 actualizado: 2026-09-15
 tags: [veebot, bitacora, git]
 ---
@@ -38,6 +38,11 @@ tags: [veebot, bitacora, git]
 | R23 | Event trigger `ensure_rls` | [[RLS_Base_y_Grants]] |
 | R24 | Prompt `cv_scoring` v1 (llama, legacy) para análisis migrados | [[Tabla_Prompt_Templates]] |
 | R25 | Trigger que valida el tenant de la plantilla en `email_messages` | [[Tabla_Email_Messages]] |
+| R26 | `v_candidate_list` con joins agrupados en vez de LATERAL por fila | [[Vista_Candidate_List]] |
+| R27 | GRANT INSERT por columna en `candidates`: el cliente no fija `expires_at`, `created_at`, `stage_changed_at`, `updated_at` ni `legacy_mongo_id` | [[Tabla_Candidatos]] |
+| R28 | El plan vigente es el tope de la retención; el tenant solo puede acortarla (corrige R11) | [[Cron_y_Retencion]] |
+| R29 | Sin INSERT directo en `tenant_memberships`: las altas van solo por RPC o trigger | [[Tabla_Tenant_Memberships]] |
+| R30 | Trigger que fija `email_templates.updated_by` con `auth.uid()` | [[Tabla_Plantillas_Email]] |
 | — | `platform.vector_indexes` pasa a la migración de candidatos; FKs triples documento/análisis ↔ candidato | [[Relaciones_y_Cascadas]] |
 
 ## 2026-09-15: migraciones y tests escritos
@@ -73,9 +78,56 @@ tags: [veebot, bitacora, git]
   - `supabase/` (`config.toml`, `seed.sql`, 15 migraciones, 2 tests)
   - **Sin commits.**
 
+## 2026-09-15: revisión post-suspensión (`fix/db-review-hardening`)
+**Pedido:** revisar todo lo hecho, porque el equipo estuvo suspendido, antes de empezar con el backend.
+
+**Chequeos (solo lectura)**
+- Las sentencias de `supabase_migrations.schema_migrations` coincidían con los 15 archivos, y el último reset era posterior a la última edición. La suspensión no dejó nada a medias.
+- Bóveda íntegra: 111 notas, frontmatter completo, 0 enlaces rotos, 0 secretos y todas las columnas de la base documentadas.
+- Desfases menores:
+  - El inventario decía 126 índices (solo `public`; en total son 137).
+  - Cuatro notas tenían `actualizado` viejo.
+  - Los estados no seguían el protocolo.
+
+**Fallos encontrados (🔁 R27–R30)**
+- R27: por la Data API, un usuario podía insertar candidatos con su propio `expires_at` o `created_at` y evitar la retención del plan.
+- R28: `tenant_settings.data_retention_days` pisaba al plan (R11), así que un owner o admin de starter podía extender la retención de 25 días.
+- R29: owner/admin podían dar de alta en su tenant a cualquier usuario sin invitación.
+- R30: `email_templates.updated_by` se podía falsificar.
+
+**Git durante la revisión**
+- El usuario commiteó `refactor/db-structure` (`0cfba2f`) y la integró en `dev` (`92fd52d`) con el estado anterior a la revisión.
+- Decisiones del usuario:
+  - Las correcciones van en la rama nueva `fix/db-review-hardening`, creada con `git switch -c` desde `dev`.
+  - Van en una **migración nueva**, porque las integradas no se editan. Las migraciones 10 y 11 se restauraron a lo integrado.
+
+**Cambios**
+- `supabase/migrations/20260915120000_review_hardening.sql` (R27–R30).
+- pgTAP: 001 pasa a 43 aserciones y 002 a 34.
+- Notas:
+  - R27–R30 documentados en las notas de tablas, seguridad y retención.
+  - Nuevas: [[Inventario_Catalogo]], generada desde el catálogo, y [[H19_Runtime_Python_Divergente]].
+  - Estado `verificado-local` en las notas con migración.
+  - Actualizadas: protocolo, planes, ramas, stack, MOC, checklist y Migraciones_SQL.
+
+**Verificación**
+- `supabase db reset` con 16 migraciones → `supabase test db` **77/77** → `supabase db lint` sin errores.
+- E2E con GoTrue:
+  - JWT ES256 con `kid`.
+  - Por la Data API, `expires_at`/`created_at` en candidatos y la alta directa de membresía devuelven 403 (`42501`).
+  - Un candidato válido devuelve 201 y vence a los 25 días.
+- El catálogo coincide con los archivos (16/16), las columnas con las notas, y todas las políticas, triggers, funciones e índices figuran en la bóveda.
+
+**Decisiones para el backend (usuario, 2026-09-15)**
+- Sin producción: los fixes del código Mongo se absorben en la reescritura.
+- `refactor/backend-supabase-data-layer` sale de `dev` cuando el usuario integre esta rama.
+- Auth con proxy temporal en FastAPI.
+- IA del frontend en `refactor/ai-gateway-backend`, apilada sobre la del backend ([[Ramas_Git]]).
+
 ## Pendiente
-- Advisors de Supabase sobre un proyecto en la nube, cuando se enlace ([[Checklist_Verificacion]]).
-- Decisiones de producto: límites de starter y exportación ([[Planes_y_Limites]]).
-- Integración, en ramas separadas ([[Ramas_Git]]): `refactor/backend-supabase-data-layer`, `feature/supabase-auth-integration`, `refactor/ai-gateway-backend`, `feature/vector-chunking-rag`.
+- El usuario integra `fix/db-review-hardening` en `dev`.
+- Backend: `refactor/backend-supabase-data-layer` según el plan aprobado ([[Ramas_Git]] · [[Backend_Endpoints]] · [[Integridad_Service_Role]]).
+- Advisors de Supabase sobre un proyecto en la nube y test de comportamiento de las políticas de Storage ([[Checklist_Verificacion]]).
+- Decisiones de producto: límites de starter, exportación y retención al bajar de plan ([[Planes_y_Limites]]).
 - ETL de los datos de Mongo ([[ETL_Runbook]]).
 - `supabase stop` cuando no se use el stack local.

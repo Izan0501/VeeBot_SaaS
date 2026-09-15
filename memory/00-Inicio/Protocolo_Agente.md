@@ -2,8 +2,8 @@
 tipo: protocolo
 dominio: proyecto
 estado: vigente
-rama: refactor/db-structure
-actualizado: 2026-09-14
+rama: fix/db-review-hardening
+actualizado: 2026-09-15
 tags: [veebot, memoria-agente, protocolo]
 ---
 
@@ -29,9 +29,9 @@ Si una migración contradice una nota, se corrige la que esté mal y se deja reg
 - **Primero la nota, después el SQL o el código.** Si cambia el diseño, se edita la nota afectada y se registra en la bitácora.
 - **Una idea por nota.** El nombre del archivo es el nombre del enlace (`[[Tabla_Candidatos]]`). Sin duplicados.
 - **Enlazar siempre** tabla ↔ flujo ↔ ADR ↔ hallazgo ↔ rama: el grafo es la memoria.
-- **Frontmatter obligatorio:** `tipo`, `dominio`, `estado`, `rama`, `actualizado`, `tags`.
+- **Frontmatter obligatorio:** `tipo`, `dominio`, `estado`, `rama`, `actualizado`, `tags`. `rama` y `actualizado` indican dónde y cuándo se modificó la nota por última vez.
 - **Estados:**
-  - Diseño: `aprobado` → `implementado` → `verificado`.
+  - Diseño: `aprobado` → `implementado` → `verificado-local` (aplicado con el CLI local y contrastado con el catálogo; los tests que faltan se anotan en [[Checklist_Verificacion]]) → `verificado` (además, advisors de Supabase sobre un proyecto en la nube).
   - Hallazgos: `abierto` → `resuelto-en-modelo` → `cerrado`.
 - **Marcas:** `(inf)` para datos inferidos del código; `🔁 Refinamiento` para cambios respecto de la nota aprobada.
 - Las notas nuevas se crean con las plantillas de `99-Plantillas/`.

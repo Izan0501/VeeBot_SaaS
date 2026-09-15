@@ -2,8 +2,8 @@
 tipo: indice
 dominio: proyecto
 estado: vigente
-rama: refactor/db-structure
-actualizado: 2026-09-14
+rama: fix/db-review-hardening
+actualizado: 2026-09-15
 tags: [veebot, moc, memoria-agente]
 aliases: [Home, Inicio, Mapa VeeBot]
 ---
@@ -18,9 +18,10 @@ aliases: [Home, Inicio, Mapa VeeBot]
 |---|---|---|
 | Análisis del repositorio y diseño | ✅ Aprobado (2026-09-14) | [[ADR_01_Supabase_Auth]] · [[RLS_Matriz]] |
 | Bóveda Obsidian (esta memoria) | ✅ Creada | [[Bitacora_refactor-db-structure]] |
-| Migraciones DDL/DML | ✅ 15 migraciones aplicadas en local (2026-09-15) | [[Migraciones_SQL]] |
-| Verificación local (Supabase CLI + pgTAP) | ✅ 67/67 pgTAP · lint sin errores · E2E con GoTrue OK · vista 15 ms con 10k filas | [[Checklist_Verificacion]] |
-| Integración backend / frontend | ⏳ Ramas separadas | [[Ramas_Git]] |
+| Migraciones DDL/DML | ✅ 15 integradas en `dev` (`92fd52d`) + `20260915120000_review_hardening.sql` (🔁 R27–R30) en `fix/db-review-hardening` | [[Migraciones_SQL]] |
+| Verificación local (Supabase CLI + pgTAP) | ✅ 16 migraciones · 77/77 pgTAP · lint sin errores · E2E con GoTrue y Data API OK · vista 15 ms con 10k filas | [[Checklist_Verificacion]] · [[Inventario_Catalogo]] |
+| Backend sobre Supabase | ⏳ `refactor/backend-supabase-data-layer`, desde `dev` cuando se integre `fix/db-review-hardening` | [[Ramas_Git]] |
+| IA del frontend | ⏳ `refactor/ai-gateway-backend`, apilada sobre la del backend | [[Ramas_Git]] |
 
 ## 1 · Proyecto
 - [[Stack_Tecnologico]]: monorepo, dependencias e infraestructura.
@@ -44,6 +45,7 @@ aliases: [Home, Inicio, Mapa VeeBot]
 | [[H04_Score_Falsificable]] | [[H08_Texto_CV_Perdido]] | [[H13_Subdominios_Reservados]] |
 | [[H18_HTML_Injection_Emails]] | [[H09_Bug_chat_as_candidate]] | [[H14_Fechas_Sin_Anio]] |
 |  | [[H16_Gemini_Config_Ignorada]] | [[H15_Divergencia_Git]] · [[H17_Roles_Premium_Inconsistentes]] |
+|  |  | [[H19_Runtime_Python_Divergente]] |
 
 ## 5 · Modelo de datos
 - **Transversal:** [[ERD]] · [[Convenciones]] · [[Enums]] · [[Relaciones_y_Cascadas]] · [[Indices]]
@@ -73,4 +75,4 @@ aliases: [Home, Inicio, Mapa VeeBot]
 [[Ramas_Git]] · [[Bitacora_refactor-db-structure]] · [[Migraciones_SQL]]
 
 ## 12 · Verificación
-[[Checklist_Verificacion]]
+[[Checklist_Verificacion]] · [[Inventario_Catalogo]]

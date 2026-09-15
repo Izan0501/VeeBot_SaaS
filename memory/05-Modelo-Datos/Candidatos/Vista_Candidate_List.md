@@ -1,11 +1,11 @@
 ---
 tipo: vista
 dominio: candidatos
-estado: aprobado
+estado: verificado-local
 schema: public
 migracion: 20260914120800_indexes_views.sql
-rama: refactor/db-structure
-actualizado: 2026-09-14
+rama: fix/db-review-hardening
+actualizado: 2026-09-15
 tags: [veebot, vista, candidatos, api]
 ---
 

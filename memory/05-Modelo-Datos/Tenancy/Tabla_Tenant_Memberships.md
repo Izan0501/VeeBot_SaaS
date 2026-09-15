@@ -1,11 +1,11 @@
 ---
 tipo: tabla
 dominio: tenancy
-estado: aprobado
+estado: verificado-local
 schema: public
-migracion: 20260914120200_tenancy.sql
-rama: refactor/db-structure
-actualizado: 2026-09-14
+migracion: 20260914120200_tenancy.sql · 20260915120000_review_hardening.sql
+rama: fix/db-review-hardening
+actualizado: 2026-09-15
 tags: [veebot, tabla, tenancy, rbac]
 ---
 
@@ -23,11 +23,12 @@ tags: [veebot, tabla, tenancy, rbac]
 
 ## Triggers
 - `guard_last_owner` (🔁 R5): no se puede borrar ni degradar al último owner activo, salvo cuando se borra el tenant en cascada.
-- `audit_row` ([[Tabla_Audit_Logs]]).
+- `audit_tenant_memberships` (`audit_row`, [[Tabla_Audit_Logs]]).
 
 ## Acceso
 - SELECT: miembros del tenant.
-- INSERT/UPDATE/DELETE: owner/admin. Solo un owner puede crear, modificar o eliminar filas con rol `owner`.
+- INSERT: `authenticated` no tiene GRANT ni política (🔁 R29). Las altas llegan solo por funciones `security definer`: el trigger de signup, `create_organization_tenant` y `accept_invitation` ([[Tabla_Tenant_Invitations]]). Así nadie queda agregado a un tenant sin haber aceptado una invitación con su propio email.
+- UPDATE/DELETE: owner/admin. Solo un owner puede modificar o eliminar filas con rol `owner`.
 - DELETE propio: cualquier miembro puede abandonar el tenant; `guard_last_owner` impide que se vaya el último owner.
 - `supabase_auth_admin` la lee para el hook.
 - **Es la base de todos los helpers de RLS** ([[RLS_Patrones]]): `private.user_tenant_ids()` es `security definer`, así que no hay recursión.

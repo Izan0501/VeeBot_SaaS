@@ -2,13 +2,15 @@
 -- 001_rls_cross_tenant.test.sql
 -- Matriz cross-tenant: aislamiento absoluto entre tenants, chats privados,
 -- solo-backend para artefactos IA, anon mínimo, revocación inmediata.
+-- Revisión 2026-09-15: columnas de INSERT en candidatos (R27), altas de miembros
+-- solo por invitación (R29) y autoría de plantillas (R30).
 -- Nota: memory/12-Verificacion/Checklist_Verificacion.md · memory/06-Seguridad/RLS_Matriz.md
 -- Usuarios: A1 owner T1 · A2 recruiter T1 · A3 viewer T1 · B1 owner T2 · F1 free (personal)
 -- =============================================================================
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(37);
+select plan(43);
 
 -- ── Setup (postgres) ─────────────────────────────────────────────────────────
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -79,6 +81,11 @@ insert into public.ai_requests (tenant_id, user_id, feature, model, status) valu
 insert into public.email_templates (tenant_id, template_key, locale, subject, body_text) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'rejection', 'es', 'Asunto T1', 'Cuerpo T1');
 
+-- Invitación de A1 para F1 (R29: única vía de alta en un tenant existente)
+insert into public.tenant_invitations (tenant_id, email, role, token_hash, invited_by) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'free@solo.test', 'recruiter',
+   encode(sha256(convert_to('token-invitacion-f1', 'UTF8')), 'hex'), '11111111-1111-4111-8111-111111111111');
+
 -- ── B1 (owner T2) intenta acceder a T1 ───────────────────────────────────────
 select set_config('request.jwt.claims', '{"sub":"44444444-4444-4444-8444-444444444444","role":"authenticated"}', true);
 set local role authenticated;
@@ -136,6 +143,14 @@ select throws_ok(
 select throws_ok(
   $$update public.candidates set expires_at = null where id = 'c1000000-0000-4000-8000-000000000001'$$,
   '42501', null, 'no se puede alterar la retención desde el cliente');
+select throws_ok(
+  $$insert into public.candidates (tenant_id, full_name, uploaded_by, expires_at)
+    values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Retención eterna', '22222222-2222-4222-8222-222222222222', '2999-01-01')$$,
+  '42501', null, 'R27: el cliente no puede fijar expires_at al insertar');
+select throws_ok(
+  $$insert into public.candidates (tenant_id, full_name, uploaded_by, created_at)
+    values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Fecha futura', '22222222-2222-4222-8222-222222222222', '2999-01-01')$$,
+  '42501', null, 'R27: el cliente no puede fijar created_at al insertar');
 reset role;
 
 -- ── A3 (viewer T1): lectura sí, escritura no ─────────────────────────────────
@@ -164,6 +179,31 @@ select lives_ok(
 select throws_ok(
   $$select public.create_organization_tenant('Reservado', 'api')$$,
   '23514', null, 'RPC rechaza subdominio reservado');
+select throws_ok(
+  $$insert into public.tenant_memberships (tenant_id, user_id, role, status, joined_at)
+    values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '55555555-5555-4555-8555-555555555555', 'viewer', 'active', now())$$,
+  '42501', null, 'R29: un owner no puede dar de alta miembros sin invitación');
+
+insert into public.email_templates (tenant_id, template_key, locale, subject, body_text, updated_by) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'interview_invitation', 'es', 'Asunto', 'Cuerpo', '44444444-4444-4444-8444-444444444444');
+select is(
+  (select updated_by from public.email_templates
+    where tenant_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and template_key = 'interview_invitation'),
+  '11111111-1111-4111-8111-111111111111'::uuid,
+  'R30: updated_by lo fija el servidor, no el cliente');
+reset role;
+
+-- ── F1 acepta la invitación de T1 (R29) ──────────────────────────────────────
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-4555-8555-555555555555","role":"authenticated"}', true);
+set local role authenticated;
+
+select lives_ok(
+  $$select public.accept_invitation('token-invitacion-f1')$$,
+  'R29: accept_invitation sigue creando la membership');
+select is(
+  (select role::text from public.tenant_memberships
+    where tenant_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and user_id = '55555555-5555-4555-8555-555555555555'),
+  'recruiter', 'F1 entra a T1 con el rol de la invitación');
 reset role;
 
 -- ── anon ─────────────────────────────────────────────────────────────────────

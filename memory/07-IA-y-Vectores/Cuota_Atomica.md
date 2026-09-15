@@ -1,9 +1,9 @@
 ---
 tipo: flujo
 dominio: billing
-estado: aprobado
+estado: verificado-local
 migracion: 20260914120900_functions_triggers.sql
-rama: refactor/db-structure
+rama: fix/db-review-hardening
 actualizado: 2026-09-15
 tags: [veebot, cuotas, concurrencia, sql]
 ---

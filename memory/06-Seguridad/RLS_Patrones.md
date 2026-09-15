@@ -1,10 +1,10 @@
 ---
 tipo: seguridad
 dominio: seguridad
-estado: aprobado
+estado: verificado-local
 migracion: 20260914120900_functions_triggers.sql · 20260914121000_rls_policies_grants.sql
-rama: refactor/db-structure
-actualizado: 2026-09-14
+rama: fix/db-review-hardening
+actualizado: 2026-09-15
 tags: [veebot, rls, sql, patrones]
 ---
 

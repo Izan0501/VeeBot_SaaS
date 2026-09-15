@@ -1,11 +1,11 @@
 ---
 tipo: tabla
 dominio: tenancy
-estado: aprobado
+estado: verificado-local
 schema: public
 migracion: 20260914120200_tenancy.sql
-rama: refactor/db-structure
-actualizado: 2026-09-14
+rama: fix/db-review-hardening
+actualizado: 2026-09-15
 tags: [veebot, tabla, tenancy, auth]
 ---
 

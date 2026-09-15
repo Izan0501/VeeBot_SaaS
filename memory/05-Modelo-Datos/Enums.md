@@ -1,10 +1,10 @@
 ---
 tipo: modelo
 dominio: modelo-datos
-estado: aprobado
+estado: verificado-local
 migracion: 20260914120100_enums.sql
-rama: refactor/db-structure
-actualizado: 2026-09-14
+rama: fix/db-review-hardening
+actualizado: 2026-09-15
 tags: [veebot, enums, sql]
 ---
 

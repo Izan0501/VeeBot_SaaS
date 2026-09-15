@@ -1,11 +1,11 @@
 ---
 tipo: tabla
 dominio: plataforma
-estado: aprobado
+estado: verificado-local
 schema: platform
 migracion: 20260914120700_platform_audit.sql
-rama: refactor/db-structure
-actualizado: 2026-09-14
+rama: fix/db-review-hardening
+actualizado: 2026-09-15
 tags: [veebot, tabla, platform, contacto]
 ---
 

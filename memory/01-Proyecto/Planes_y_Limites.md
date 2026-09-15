@@ -2,8 +2,8 @@
 tipo: proyecto
 dominio: billing
 estado: vigente
-rama: refactor/db-structure
-actualizado: 2026-09-14
+rama: fix/db-review-hardening
+actualizado: 2026-09-15
 tags: [veebot, planes, cuotas, producto]
 ---
 
@@ -12,8 +12,8 @@ tags: [veebot, planes, cuotas, producto]
 ## Planes (seed v1 de [[Tabla_Plans]])
 | Plan | Precio | Roles legacy que mapea | Retención de candidatos |
 |---|---|---|---|
-| `starter` | USD 0 | Free, plan `demo` de tenants | 25 días |
-| `agency` | USD 29/mes | Premium, Agency, Agency Pro | Ilimitada |
+| `starter` | USD 0 | Free, plan `demo` de tenants | 25 días; el tenant solo puede acortarla (🔁 R28) |
+| `agency` | USD 29/mes | Premium, Agency, Agency Pro | Ilimitada, o la que fije el tenant |
 
 ## Límites: backend actual vs UI vs seed
 | Métrica ([[Enums]] `quota_metric`) | Backend hoy | Qué promete la UI | Seed v1 ([[Tabla_Plan_Entitlements]]) |
@@ -30,6 +30,7 @@ tags: [veebot, planes, cuotas, producto]
 > 1. `cv_uploads` de starter: el seed respeta el comportamiento real (ilimitado); la UI promete 5 al mes.
 > 2. Twin: 3 turnos de por vida (backend) o 4 mensajes por chat (UI).
 > 3. Exportación: gratis (código) o solo premium (Landing).
+> 4. Bajada de agency a starter: los candidatos creados con agency tienen `expires_at` null y no vencen nunca. ¿Se les recalcula la retención de starter o se conservan? ([[Cron_y_Retencion]])
 >
 > Cambiar un límite es un `UPDATE` sobre [[Tabla_Plan_Entitlements]], sin tocar código: [[Cuota_Atomica]].
 

@@ -1,11 +1,11 @@
 ---
 tipo: tabla
 dominio: candidatos
-estado: aprobado
+estado: verificado-local
 schema: public
-migracion: 20260914120400_candidates.sql
-rama: refactor/db-structure
-actualizado: 2026-09-14
+migracion: 20260914120400_candidates.sql · 20260915120000_review_hardening.sql
+rama: fix/db-review-hardening
+actualizado: 2026-09-15
 tags: [veebot, tabla, candidatos]
 ---
 
@@ -29,15 +29,15 @@ tags: [veebot, tabla, candidatos]
 > Los datos de IA (rol, score, summary, skills) viven en [[Tabla_Candidate_Analyses]] y [[Tabla_Candidate_Skills]] (3NF). Para listar se usa [[Vista_Candidate_List]].
 
 ## Triggers
-- `candidate_set_expires_at` (BEFORE INSERT): `created_at` + retención del tenant o del plan ([[Cron_y_Retencion]]).
+- `candidate_set_expires_at` (BEFORE INSERT): `created_at` + retención efectiva, con el plan vigente como tope; el tenant solo puede acortarla (🔁 R28, [[Cron_y_Retencion]]). Un `expires_at` explícito solo puede venir del backend o del ETL.
 - `candidate_touch_stage` (BEFORE UPDATE): actualiza `stage_changed_at`.
 - `log_candidate_stage_change` (AFTER INSERT/UPDATE, 🔁 R1): escribe en [[Tabla_Candidate_Stage_Events]].
 - `enqueue_candidate_vector_delete` (AFTER DELETE): cola `vector_sync` con `delete_prefix` (🔁 R12: se omite si el tenant se está borrando).
-- `audit_row` al borrar, y `set_updated_at`.
+- `audit_candidates_delete` (`audit_row`, al borrar) y `set_updated_at`.
 
 ## Acceso
 - SELECT: miembros.
-- INSERT: owner/admin/recruiter, con `uploaded_by = auth.uid()`.
+- INSERT: owner/admin/recruiter, con `uploaded_by = auth.uid()`. El GRANT cubre solo `id`, `tenant_id`, `full_name`, `email`, `phone`, `source`, `pipeline_stage` y `uploaded_by`: el cliente no puede fijar `expires_at`, `created_at`, `stage_changed_at`, `updated_at` ni `legacy_mongo_id` (🔁 R27).
 - UPDATE: esos mismos roles, con GRANT solo sobre `full_name`, `email`, `phone` y `pipeline_stage` (🔁 R20).
 - DELETE: owner/admin, o el recruiter que lo subió.
 
