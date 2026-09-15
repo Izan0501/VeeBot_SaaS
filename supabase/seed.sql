@@ -1,0 +1,12 @@
+-- =============================================================================
+-- supabase/seed.sql — SOLO DESARROLLO LOCAL (se ejecuta en `supabase db reset`)
+-- -----------------------------------------------------------------------------
+-- Los datos de referencia que producción necesita (plans, plan_entitlements,
+-- plantillas de email del sistema, prompt templates, subdominios reservados,
+-- vector_indexes) viven en la migración 20260914121400_reference_data.sql,
+-- NO aquí. Ver memory/11-Git/Migraciones_SQL.md.
+--
+-- Este archivo queda intencionalmente sin fixtures: los tests pgTAP
+-- (supabase/tests/database) crean y descartan sus propios datos.
+-- =============================================================================
+select 1;

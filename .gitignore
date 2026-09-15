@@ -28,3 +28,8 @@ uploads/*
 skills-lock.json
 .agents
 .antigravitycli
+
+# --- OBSIDIAN (bóveda de memoria: memory/) ---
+memory/.obsidian/workspace.json
+memory/.obsidian/workspace-mobile.json
+memory/.trash/
