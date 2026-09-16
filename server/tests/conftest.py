@@ -64,8 +64,12 @@ class LocalUser:
     auth: Any = field(repr=False)
 
 
-async def cleanup_users(user_ids: list[str], gotrue: Any) -> None:
-    """Borra los tenants creados por los usuarios (cascada), sus mensajes de cola y los usuarios."""
+async def cleanup_users(user_ids: list[str], gotrue: Any, storage: Any = None) -> None:
+    """Borra tenants (cascada), objetos de Storage, mensajes de cola y usuarios.
+
+    Los tests que borran un tenant por la API dejan mensajes `delete_namespace` y objetos en `cvs`, porque
+    todavía no hay workers (checkpoint 4). Por eso además se barre todo lo que apunte a tenants inexistentes.
+    """
     from core.db import system_tx
 
     if not user_ids:
@@ -77,10 +81,25 @@ async def cleanup_users(user_ids: list[str], gotrue: Any) -> None:
         tenant_ids = [row["id"] for row in rows]
         await conn.execute("delete from public.subscriptions where tenant_id = any(%s::uuid[])", (tenant_ids,))
         await conn.execute("delete from public.tenants where id = any(%s::uuid[])", (tenant_ids,))
+        objetos = await (await conn.execute(
+            "select bucket_id, name from storage.objects "
+            "where not exists (select 1 from public.tenants t where t.id::text = split_part(name, '/', 1))"
+        )).fetchall()
         for table in QUEUE_TABLES:
             await conn.execute(
                 f"delete from pgmq.{table} where message ->> 'tenant_id' = any(%s::text[])", (tenant_ids,)
             )
+            await conn.execute(
+                f"delete from pgmq.{table} where message ->> 'tenant_id' is not null "
+                "and not exists (select 1 from public.tenants t where t.id::text = message ->> 'tenant_id')"
+            )
+    if storage is not None:
+        for bucket in {fila["bucket_id"] for fila in objetos}:
+            rutas = [fila["name"] for fila in objetos if fila["bucket_id"] == bucket]
+            try:
+                await storage.remove(bucket, rutas)
+            except Exception:  # el archivo pudo borrarse en el test
+                pass
     for user_id in user_ids:
         try:
             await gotrue.admin_delete_user(user_id)
@@ -133,7 +152,33 @@ def storage(settings, http_client):
 
 
 @pytest.fixture(scope="session")
-async def user_factory(db_pool, gotrue):
+def fake_gemini():
+    """Gateway de IA falso: los tests no llaman a Gemini ni gastan cuota de la API."""
+    from tests.helpers import FakeGemini
+
+    return FakeGemini()
+
+
+@pytest.fixture(scope="session")
+async def api_client(settings, db_pool, http_client, gotrue, storage, fake_gemini):
+    """App real por ASGI, con los clientes de los fixtures: no abre puertos ni repite el pool."""
+    from httpx import ASGITransport, AsyncClient
+
+    from main import create_app
+    from tests.helpers import WhitespaceTokenizer
+
+    app = create_app(settings)
+    app.state.http, app.state.gotrue, app.state.storage = http_client, gotrue, storage
+    app.state.tokenizer = WhitespaceTokenizer()
+    app.state.gemini = fake_gemini
+    # Sin Pinecone: se ejercita la degradación documentada (RAG sobre `extracted_text`)
+    app.state.pinecone = app.state.embedder = None
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://veebot.test") as client:
+        yield client
+
+
+@pytest.fixture(scope="session")
+async def user_factory(db_pool, gotrue, storage):
     from core.auth import verify_access_token
     from core.context import AuthContext
 
@@ -156,4 +201,4 @@ async def user_factory(db_pool, gotrue):
         )
 
     yield create
-    await cleanup_users(created, gotrue)
+    await cleanup_users(created, gotrue, storage)

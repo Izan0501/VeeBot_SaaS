@@ -3,7 +3,7 @@ tipo: proyecto
 dominio: proyecto
 estado: vigente
 rama: refactor/backend-supabase-data-layer
-actualizado: 2026-09-15
+actualizado: 2026-09-16
 tags: [veebot, stack, infraestructura]
 ---
 
@@ -17,7 +17,7 @@ tags: [veebot, stack, infraestructura]
 | `supabase/` | Configuración del CLI, migraciones y tests pgTAP ([[Migraciones_SQL]]) |
 | `memory/` | Esta bóveda ([[MOC_VeeBot]]) |
 | `docker-compose.yml` | Servicios `server` y `client` en la red `veebot_net` |
-| `.env.example` | 🆕 Nombres de variables, sin valores ([[Variables_Entorno]]) |
+| `.env` | Único archivo de configuración; **no** se versiona. El usuario eliminó `.env.example` el 2026-09-16: los nombres viven solo en [[Variables_Entorno]] |
 
 ## Backend (`server/requirements.txt`, con versiones fijas desde el 2026-09-15)
 - **Web:** `fastapi`, `uvicorn`, `python-multipart`, `pydantic`, `pydantic-settings` (🆕, configuración), `email-validator` y `httpx`.

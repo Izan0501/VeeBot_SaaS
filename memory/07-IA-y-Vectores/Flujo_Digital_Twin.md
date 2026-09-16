@@ -1,9 +1,9 @@
 ---
 tipo: flujo
 dominio: ia
-estado: aprobado
-rama: refactor/db-structure
-actualizado: 2026-09-15
+estado: implementado
+rama: refactor/backend-supabase-data-layer
+actualizado: 2026-09-16
 tags: [veebot, gemini, digital-twin, rag]
 ---
 
@@ -19,5 +19,10 @@ tags: [veebot, gemini, digital-twin, rag]
 
 ## Borrar memoria
 DELETE de la conversación (RLS: solo el dueño). Los mensajes se borran en cascada y `usage_counters` **no** cambia (se evita el hueco de "amnesia").
+
+## Detalles de implementación (checkpoint 4)
+- Si Pinecone no está configurado o no devuelve nada, el contexto sale de `extracted_text` truncado: el twin sigue funcionando con el CV completo.
+- Los chunks recuperados se vuelven a leer de Postgres filtrando por `tenant_id` y `candidate_id`, y sus `id` quedan en `ai_messages.retrieved_chunk_ids`.
+- El registro de `ai_requests` se hace en la misma transacción que los dos mensajes; si Gemini falla, se registra aparte con `log_failure` ([[Tabla_AI_Requests]]).
 
 Reemplaza `/chat/{id}` ([[H09_Bug_chat_as_candidate]]), `/twins/{id}/memory/save` y `/simulate/chat`. Resuelve [[H08_Texto_CV_Perdido]].

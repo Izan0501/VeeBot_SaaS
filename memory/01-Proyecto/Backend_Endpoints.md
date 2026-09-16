@@ -3,13 +3,22 @@ tipo: proyecto
 dominio: proyecto
 estado: vigente
 rama: refactor/db-structure
-actualizado: 2026-09-14
+actualizado: 2026-09-16
 tags: [veebot, backend, fastapi, endpoints]
 ---
 
 # 🛣️ Backend FastAPI: endpoints, colecciones y tablas destino
 
 > Referencia para `refactor/backend-supabase-data-layer` ([[Ramas_Git]]). ⚠️ marca endpoints con hallazgos abiertos.
+
+## Estado de la reescritura (2026-09-16, checkpoint 4)
+| Estado | Endpoints |
+|---|---|
+| ✅ Reescritos sobre Supabase | **Auth y tenant:** `/auth/login`, `/auth/register`, `/auth/me` (GET, PUT, DELETE), `/auth/branding`, `/auth/change-password`, `/onboarding`, `/onboarding/branding/{sub}`.<br>**Candidatos:** `/upload`, `/candidates` (GET, DELETE), `/candidates/{id}` (GET, DELETE), `/export-csv`, `/seed`.<br>**IA:** `/analyze`, `/chats/history`, `DELETE /chat/dashboard`, `/chat/{id}`, `/twins/{id}/memory` (GET, DELETE), `/analyze/compare` |
+| ⛔ 410 Gone | `PATCH /candidates/{id}/analysis`, `/chats/save`, `/twins/{id}/memory/save`, `/simulate/chat`, `/auth/verify-email`, `/auth/reset-password-direct` |
+| ⏳ Checkpoint 5 | `/settings/templates`, `/email/send-candidate`, `/premium/send-report`, `/contact`, `/payments/*` |
+
+Los workers de `vector_sync` y `ai_scoring` corren aparte con `python -m workers` ([[Colas_pgmq]]).
 
 ## `server/routes/auth.py`
 | Método y ruta | Mongo hoy | Destino Supabase | Hallazgos |

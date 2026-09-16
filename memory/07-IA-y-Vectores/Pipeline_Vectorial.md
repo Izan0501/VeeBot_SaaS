@@ -1,9 +1,9 @@
 ---
 tipo: flujo
 dominio: vectores
-estado: aprobado
-rama: refactor/db-structure
-actualizado: 2026-09-15
+estado: implementado
+rama: refactor/backend-supabase-data-layer
+actualizado: 2026-09-16
 tags: [veebot, pinecone, rag, pipeline]
 ---
 

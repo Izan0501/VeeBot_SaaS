@@ -4,7 +4,7 @@ from typing import Any
 
 
 def unique_email(prefix: str = "test") -> str:
-    return f"{prefix}-{uuid.uuid4().hex[:12]}@veebot.test"
+    return f"{prefix}-{uuid.uuid4().hex[:12]}@veebot-qa.dev"
 
 
 def make_pdf(text: str) -> bytes:
@@ -38,3 +38,106 @@ def make_pdf(text: str) -> bytes:
 
 def bearer(user: Any) -> dict[str, str]:
     return {"Authorization": f"Bearer {user.session.access_token}"}
+
+
+class WhitespaceTokenizer:
+    """Tokenizer de mentira para los tests: evita descargar MiniLM en cada ingesta."""
+
+    def __call__(self, text: str, **kwargs: Any) -> dict[str, list[tuple[int, int]]]:
+        import re
+
+        return {"offset_mapping": [(m.start(), m.end()) for m in re.finditer(r"\S+", text)]}
+
+
+def gemini_result(text: str = "respuesta de prueba", data: Any = None, *, model: str = "gemini-2.5-flash") -> Any:
+    """`GeminiResult` con tokens fijos, para que los tests comparen valores exactos."""
+    from integrations.gemini import GeminiResult
+
+    return GeminiResult(
+        text=text, data=data, model=model, finish_reason="STOP",
+        prompt_tokens=100, output_tokens=50, thinking_tokens=10, cached_tokens=None, total_tokens=160,
+        latency_ms=12, attempt_count=1, request_sha256="f" * 64, cost_usd=0.000155,
+    )
+
+
+class FakeGemini:
+    """Gateway falso con la misma firma que `GeminiGateway.generate`.
+
+    `queue` acepta texto, dict (respuesta JSON) o una excepción para simular fallos.
+    """
+
+    def __init__(self) -> None:
+        self.calls: list[dict[str, Any]] = []
+        self.responses: list[Any] = []
+
+    def reset(self) -> None:
+        self.calls.clear()
+        self.responses.clear()
+
+    def queue(self, *responses: Any) -> None:
+        self.responses.extend(responses)
+
+    async def generate(self, template: Any, variables: dict[str, Any], history: Any = None) -> Any:
+        self.calls.append({"feature": template.feature, "variables": variables, "history": list(history or [])})
+        siguiente = self.responses.pop(0) if self.responses else "respuesta de prueba"
+        if isinstance(siguiente, BaseException):
+            raise siguiente
+        if isinstance(siguiente, dict):
+            import json
+
+            return gemini_result(json.dumps(siguiente), siguiente, model=template.model)
+        return gemini_result(str(siguiente), None, model=template.model)
+
+
+class FakeEmbedder:
+    """Vectores deterministas de 384 dimensiones, sin cargar MiniLM."""
+
+    def __init__(self) -> None:
+        self.calls: list[list[str]] = []
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        self.calls.append(list(texts))
+        return [[(len(texto) % 10) / 10 or 0.1] * 384 for texto in texts]
+
+    async def embed_async(self, texts: list[str]) -> list[list[float]]:
+        return self.embed(texts)
+
+
+class FakeVectorIndex:
+    """Índice de Pinecone en memoria: upsert, query, list y delete con la misma interfaz."""
+
+    def __init__(self) -> None:
+        self.vectors: dict[tuple[str, str], dict[str, Any]] = {}
+        self.queries: list[dict[str, Any]] = []
+        self.fail_upsert: Exception | None = None
+
+    def upsert(self, *, vectors: list[dict[str, Any]], namespace: str) -> None:
+        if self.fail_upsert is not None:
+            raise self.fail_upsert
+        for vector in vectors:
+            self.vectors[(namespace, vector["id"])] = vector
+
+    def query(self, **kwargs: Any) -> Any:
+        from types import SimpleNamespace
+
+        self.queries.append(kwargs)
+        namespace = kwargs["namespace"]
+        candidato = (kwargs.get("filter") or {}).get("candidate_id", {}).get("$eq")
+        encontrados = [
+            SimpleNamespace(id=vector_id, score=0.9)
+            for (ns, vector_id), vector in sorted(self.vectors.items())
+            if ns == namespace and (candidato is None or vector["metadata"]["candidate_id"] == candidato)
+        ]
+        return SimpleNamespace(matches=encontrados[: kwargs.get("top_k", 8)])
+
+    def list(self, *, prefix: str, namespace: str) -> Any:
+        ids = sorted(vid for ns, vid in self.vectors if ns == namespace and vid.startswith(prefix))
+        for start in range(0, len(ids), 50):
+            yield ids[start:start + 50]
+
+    def delete(self, *, namespace: str, ids: list[str] | None = None, delete_all: bool = False) -> None:
+        if delete_all:
+            self.vectors = {clave: valor for clave, valor in self.vectors.items() if clave[0] != namespace}
+            return
+        for vector_id in ids or []:
+            self.vectors.pop((namespace, vector_id), None)
