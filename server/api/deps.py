@@ -26,9 +26,13 @@ def get_lemon(request: Request) -> Any:
     return request.app.state.lemon
 
 
-def get_gemini(request: Request) -> Any:
-    """Gateway de Gemini (ADR-05). Si no hay clave, el gateway responde 503 al usarse."""
-    return request.app.state.gemini
+def get_ai(request: Request) -> Any:
+    """Router de proveedores de IA (ADR-05, ADR-15).
+
+    Elige Gemini o Groq según `prompt_templates.provider` y hace el fallback. Si no hay ninguna clave
+    configurada, responde 503 al usarse.
+    """
+    return request.app.state.ai
 
 
 def get_pinecone(request: Request) -> Any:

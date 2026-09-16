@@ -3,7 +3,7 @@ tipo: verificacion
 dominio: verificacion
 estado: verificado-local
 rama: refactor/backend-supabase-data-layer
-actualizado: 2026-09-15
+actualizado: 2026-09-16
 tags: [veebot, verificacion, pgtap, checklist]
 ---
 
@@ -26,7 +26,7 @@ tags: [veebot, verificacion, pgtap, checklist]
   - 🔁 R30: autoría de plantillas.
 
 ## Local (Supabase CLI)
-- [x] `supabase start` levanta el stack. OrbStack tiende a detenerse solo: ejecutar `orb start` antes.
+- [x] `supabase start` levanta el stack. OrbStack tiende a detenerse solo: ejecutar `orb start` antes. Desde el 2026-09-16 los tres pasos están en `make up` ([[Stack_Tecnologico]]).
 - [x] `supabase db reset` aplica las **16 migraciones** sin errores, más `seed.sql` ([[Migraciones_SQL]]).
 - [x] `supabase test db`: **77/77 aserciones OK** (001: 43 · 002: 34).
 - [x] `supabase db lint`: *No schema errors found* en `extensions`, `platform`, `private` y `public`.
@@ -56,6 +56,10 @@ tags: [veebot, verificacion, pgtap, checklist]
 - [x] Borrado de cuenta: 409 con suscripción viva y purga en el orden obligatorio (suscripciones → tenant → usuario). Ver el bug del checkpoint 5 en [[Bitacora_refactor-backend-supabase-data-layer]].
 - [x] **Imagen Docker construida:** `python 3.14.7`, `fastapi 0.136.0`, `psycopg 3.3.5`, `torch 2.11.0+cpu` (1,42 GB). Cierra [[H19_Runtime_Python_Divergente]].
 - [x] **E2E con Gemini real** (`uvicorn` + `python -m workers` + PDFs sintéticos, sin Pinecone): onboarding, branding público, upload, scoring real, twin, asistente, versus con caché, export CSV, borrado de candidato con limpieza de Storage y borrado de cuenta.
+- [x] **Un solo grupo en OrbStack** (2026-09-16): 14 contenedores con el proyecto `veebot_saas` y `docker compose ls` con un único proyecto ([[Stack_Tecnologico]]).
+- [x] **Proveedor de IA por feature** (2026-09-16, migración 17): 17 migraciones desde cero, **90 pasados / 1 salteado** en pytest, 77/77 pgTAP, `db lint` sin errores y E2E real contra el contenedor con scoring en **3,0 s** (score 85) y cero residuos ([[ADR_15_Proveedor_IA_Multi]] · [[Bitacora_feature-ai-multi-provider]]).
+- [x] **`GROQ_API_KEY` cargada** (2026-09-16): la key da acceso a 13 modelos y **no** incluye `llama-3.3-70b-versatile`. Se eligió `openai/gpt-oss-120b`, con `json_object` y `json_schema` estricto verificados en vivo (migración 18).
+- [x] **Groq en vivo** (2026-09-16): asistente, twin y versus respondieron `succeeded` con `provider = groq`; el versus devolvió JSON válido y su segunda llamada salió de caché. **92 pasados / 1 salteado**, scoring de 2 CVs en 4,0 s y cero residuos ([[Bitacora_feature-ai-multi-provider]]).
 - [ ] **E2E completo en una sola corrida.** La cuota gratuita de Gemini se agota (`429 RESOURCE_EXHAUSTED`) a las ~15 llamadas: los últimos pasos se verificaron en corridas distintas.
 - [x] Sin residuos después de cada corrida: tenants, usuarios, candidatos, documentos, chunks, análisis, conversaciones, `ai_requests`, comparaciones, emails, entrevistas, suscripciones, webhooks, contactos, colas y objetos de Storage en 0.
 

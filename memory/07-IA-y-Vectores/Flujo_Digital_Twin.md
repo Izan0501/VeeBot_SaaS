@@ -13,7 +13,7 @@ tags: [veebot, gemini, digital-twin, rag]
 2. `consume_quota(tenant, 'twin_messages')`; si devuelve `false`, 403 ([[Cuota_Atomica]]).
 3. Se busca o crea la conversación `(tenant, user, candidate, kind = digital_twin)` ([[Tabla_AI_Conversations]]).
 4. **RAG** filtrado por `candidate_id`: top 6–8 chunks, más los últimos 6 mensajes ordenados por `id` ([[Pipeline_Vectorial]]).
-5. Prompt `digital_twin` activo: primera persona y solo lo que dice el CV recuperado (temp 0.7, 1024 tokens).
+5. Prompt `digital_twin` activo: primera persona y solo lo que dice el CV recuperado (temp 0.7, 1024 tokens). Proveedor según el template: hoy Groq con `openai/gpt-oss-120b`, con Gemini de fallback ([[ADR_15_Proveedor_IA_Multi]]).
 6. Se inserta [[Tabla_AI_Requests]].
 7. Se insertan en [[Tabla_AI_Messages]] el mensaje `user` y el `assistant` (este con `ai_request_id` y `retrieved_chunk_ids`). El trigger actualiza `last_message_at`.
 

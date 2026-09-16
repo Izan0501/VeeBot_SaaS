@@ -1,4 +1,4 @@
-"""Worker de la cola `ai_scoring`: scoring de CV con Gemini (Flujo_Scoring).
+"""Worker de la cola `ai_scoring`: scoring de CV con el proveedor del template (Flujo_Scoring, ADR-15).
 
 Reemplaza a `PATCH /candidates/{id}/analysis`, que dejaba que el navegador mandara el score ([[H04_Score_Falsificable]]).
 Idempotente: si ya hay análisis vigente de ese documento, no vuelve a llamar a la IA.
@@ -9,9 +9,10 @@ from typing import Any
 from core.db import set_stage_reason, system_tx
 from domain import rag
 from domain.scoring import ScoringRules
-from integrations.gemini import GeminiError
+from integrations.ai_base import AiError
 from repositories import ai_requests, analyses, chunks as chunks_repo, tenancy
 from repositories.prompts import get_active_prompt
+from workers.runner import RateLimited
 
 logger = logging.getLogger("veebot.workers.ai_scoring")
 
@@ -20,8 +21,8 @@ RETRYABLE_STATUSES = frozenset({"rate_limited", "timeout"})
 
 
 class AiScoringHandler:
-    def __init__(self, gemini: Any) -> None:
-        self._gemini = gemini
+    def __init__(self, ai: Any) -> None:
+        self._ai = ai
 
     async def __call__(self, message: dict[str, Any]) -> None:
         tenant_id = message.get("tenant_id")
@@ -36,7 +37,15 @@ class AiScoringHandler:
                 return  # ya analizado: mensaje repetido
             ajustes = await tenancy.settings(conn, tenant_id)
             if ajustes is None:
-                logger.error("Tenant sin settings: %s", tenant_id)
+                # El tenant se borró después de encolar: reintentar solo daría ForeignKeyViolation
+                logger.warning("Se descarta el scoring: el tenant %s ya no existe", tenant_id)
+                return
+            candidato = await (await conn.execute(
+                "select 1 from public.candidates where tenant_id = %s::uuid and id = %s::uuid",
+                (tenant_id, candidate_id),
+            )).fetchone()
+            if candidato is None:
+                logger.warning("Se descarta el scoring: el candidato %s ya no existe", candidate_id)
                 return
             template = await get_active_prompt(conn, "cv_scoring")
             texto = await chunks_repo.document_text(conn, tenant_id, candidate_id)
@@ -50,14 +59,22 @@ class AiScoringHandler:
             auto_reject_enabled=ajustes["auto_reject_enabled"],
         )
         try:
-            resultado = await self._gemini.generate(template, {"cv_text": rag.truncate(texto, CV_TEXT_CHARS)})
-        except GeminiError as error:
-            async with system_tx() as conn:
-                await ai_requests.log_failure(
-                    conn, tenant_id=tenant_id, template=template, error=error, candidate_id=candidate_id
-                )
+            resultado = await self._ai.generate(template, {"cv_text": rag.truncate(texto, CV_TEXT_CHARS)})
+        except AiError as error:
+            # El registro va en su propia transacción y **no puede tumbar el handler**: entre el chequeo
+            # de existencia del tenant y esta línea el tenant puede haberse borrado, y entonces el insert
+            # en `ai_requests` falla con ForeignKeyViolation. Sin este try, la excepción sube al runner y
+            # el mensaje se reintenta para siempre (medido el 2026-09-16 con el teardown de los tests).
+            try:
+                async with system_tx() as conn:
+                    await ai_requests.log_failure(
+                        conn, tenant_id=tenant_id, template=template, error=error, candidate_id=candidate_id
+                    )
+            except Exception:
+                logger.exception("No se pudo registrar el ai_request fallido de %s", candidate_id)
             if error.request_status in RETRYABLE_STATUSES:
-                raise  # vuelve a la cola
+                # Pausa toda la cola: seguir con el lote solo quemaría cuota con más 429
+                raise RateLimited(f"la IA respondió {error.code}") from error
             logger.error("Scoring descartado (%s) para %s", error.code, candidate_id)
             return
 

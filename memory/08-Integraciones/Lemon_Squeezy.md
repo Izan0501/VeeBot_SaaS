@@ -31,6 +31,11 @@ POST `/payments/create-checkout` manda `checkout_data.custom = {tenant_id, user_
 ## Portal
 POST `/payments/create-portal` usa `subscriptions.provider_customer_id`.
 
+> [!warning] En local hace falta un túnel
+> La pasarela no puede alcanzar `127.0.0.1:8000`: sin túnel, el checkout abre bien pero el webhook nunca llega y el tenant se queda en `starter`.
+>
+> ✅ **Verificado el 2026-09-16 con ngrok**: exponiendo el backend y configurando esa URL pública en Lemon Squeezy → Settings → Webhooks (con el mismo `LEMON_WEBHOOK_SECRET` del `.env`), el webhook responde correctamente y el tenant pasa a `agency`. Es el procedimiento a usar en desarrollo.
+
 ## Detalles de implementación (checkpoint 5)
 - **Firma:** HMAC-SHA256 del body **crudo** comparado con `X-Signature` usando `compare_digest`. Si no coincide, se responde 401 y el evento se registra con `signature_valid = false`: queda la huella del intento.
 - **Idempotencia:** `insert … on conflict (payload_sha256) do nothing`. Si la fila ya existía, se responde 200 sin reprocesar.

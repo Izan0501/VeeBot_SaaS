@@ -109,21 +109,31 @@ def lemon_signature(body: bytes) -> str:
     return hmac.new(WEBHOOK_SECRET.encode(), body, hashlib.sha256).hexdigest()
 
 
-def gemini_result(text: str = "respuesta de prueba", data: Any = None, *, model: str = "gemini-2.5-flash") -> Any:
-    """`GeminiResult` con tokens fijos, para que los tests comparen valores exactos."""
-    from integrations.gemini import GeminiResult
+def ai_result(
+    text: str = "respuesta de prueba",
+    data: Any = None,
+    *,
+    provider: str = "google",
+    model: str = "gemini-2.5-flash",
+) -> Any:
+    """`AiResult` con tokens fijos, para que los tests comparen valores exactos."""
+    from integrations.ai_base import AiResult
 
-    return GeminiResult(
-        text=text, data=data, model=model, finish_reason="STOP",
+    return AiResult(
+        text=text, data=data, provider=provider, model=model, finish_reason="STOP",
         prompt_tokens=100, output_tokens=50, thinking_tokens=10, cached_tokens=None, total_tokens=160,
         latency_ms=12, attempt_count=1, request_sha256="f" * 64, cost_usd=0.000155,
     )
 
 
-class FakeGemini:
-    """Gateway falso con la misma firma que `GeminiGateway.generate`.
+gemini_result = ai_result  # compatibilidad con los tests anteriores a ADR-15
 
-    `queue` acepta texto, dict (respuesta JSON) o una excepción para simular fallos.
+
+class FakeAi:
+    """Router de IA falso con la misma firma que `AiRouter.generate`.
+
+    `queue` acepta texto, dict (respuesta JSON) o una excepción para simular fallos. Responde como el
+    proveedor que pide el template, así que sirve para verificar qué queda en `ai_requests.provider`.
     """
 
     def __init__(self) -> None:
@@ -138,15 +148,22 @@ class FakeGemini:
         self.responses.extend(responses)
 
     async def generate(self, template: Any, variables: dict[str, Any], history: Any = None) -> Any:
-        self.calls.append({"feature": template.feature, "variables": variables, "history": list(history or [])})
+        provider = getattr(template, "provider", "google")
+        self.calls.append({
+            "feature": template.feature, "provider": provider,
+            "variables": variables, "history": list(history or []),
+        })
         siguiente = self.responses.pop(0) if self.responses else "respuesta de prueba"
         if isinstance(siguiente, BaseException):
             raise siguiente
         if isinstance(siguiente, dict):
             import json
 
-            return gemini_result(json.dumps(siguiente), siguiente, model=template.model)
-        return gemini_result(str(siguiente), None, model=template.model)
+            return ai_result(json.dumps(siguiente), siguiente, provider=provider, model=template.model)
+        return ai_result(str(siguiente), None, provider=provider, model=template.model)
+
+
+FakeGemini = FakeAi  # compatibilidad
 
 
 class FakeEmbedder:

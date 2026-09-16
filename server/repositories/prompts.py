@@ -5,7 +5,7 @@ from domain.prompts import PromptTemplate
 
 _ACTIVE_PROMPT_SQL = """
 select id::text as id, feature::text as feature, version, model, system_prompt, user_prompt_template,
-       temperature::float8 as temperature, max_output_tokens, response_schema
+       temperature::float8 as temperature, max_output_tokens, response_schema, provider
 from platform.prompt_templates
 where feature = %s::public.ai_feature
   and is_active

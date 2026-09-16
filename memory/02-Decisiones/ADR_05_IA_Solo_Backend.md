@@ -26,7 +26,7 @@ tags: [veebot, adr, ia, gemini, seguridad]
 - Las cuotas se consumen de forma atómica ([[Cuota_Atomica]]).
 
 ## Estado ✅ (2026-09-16)
-- **Backend:** las cuatro features corren en `server/api/ai.py` y `server/workers/ai_scoring.py`, detrás de `integrations/gemini.py`.
+- **Backend:** las cuatro features corren en `server/api/ai.py` y `server/workers/ai_scoring.py`, detrás de un router de proveedores (`integrations/ai_router.py`) con Gemini y Groq ([[ADR_15_Proveedor_IA_Multi]]). Sigue valiendo lo esencial de este ADR: **la IA solo se llama desde el backend**, sea quien sea el proveedor.
 - **Frontend:** se eliminó `client/src/api/geminiClient.js` y las cuatro pantallas (`ImportData`, `useDashboard`, `DigitalTwin`, `Comparator`) llaman a los endpoints del backend. `VITE_GEMINI_API_KEY` salió del `client/.env` ([[Variables_Entorno]]).
 - **Consecuencia observable:** la clave de Gemini ya no viaja en el bundle y ningún cliente puede fijar un score ([[H04_Score_Falsificable]]) ni saltear la cuota ([[H10_Paywall_No_Atomico]]).
 

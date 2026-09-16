@@ -52,3 +52,32 @@ tags: [veebot, bitacora, frontend, ia]
 **Pendiente de producto (no de código)**
 - Rotar la `VITE_GEMINI_API_KEY`: al ser una variable `VITE_` viajó en el bundle, así que hay que considerarla comprometida aunque ya no se use ([[Variables_Entorno]]).
 - Recorrido manual por la UI contra el backend vivo (`uvicorn` + `python -m workers`): el contrato está cubierto por los 81 tests del backend y el E2E, pero el click-through lo hace el usuario.
+
+## 2026-09-16: un solo grupo en OrbStack
+
+**El diagnóstico (con evidencia)**
+El `docker-compose.yml` ya declaraba `name: VeeBot_SaaS` para coincidir con el CLI de Supabase, pero **era inerte**: Compose normaliza el nombre de proyecto a minúsculas, y si se lo fuerza lo rechaza (`docker compose -p VeeBot_SaaS config` → `invalid project name "VeeBot_SaaS": must consist only of lowercase alphanumeric characters, hyphens, and underscores`; Compose v5.1.2 / Docker 29.4.0). El CLI de Supabase no pasa por ese binario: toma `project_id` de `supabase/config.toml` tal cual y con él etiqueta `com.docker.compose.project` en contenedores **y volúmenes**. De ahí los dos grupos: `VeeBot_SaaS` (12 contenedores de Supabase) y `veebot_saas` (`server` y `worker`).
+
+**La decisión**
+El único punto de encuentro es el minúsculas, así que se cambió el `project_id` a `veebot_saas`. Renombrarlo **no** renombra los volúmenes: el CLI crea otros nuevos y vacíos, o sea que el cambio equivale a un `supabase db reset`. El usuario eligió **empezar limpio** (había 1 tenant, 1 usuario, 1 candidato, 1 documento y 1 objeto en Storage, todo de pruebas). Los volúmenes viejos (`supabase_db_VeeBot_SaaS`, `supabase_storage_VeeBot_SaaS`, `supabase_edge_runtime_VeeBot_SaaS`) quedan en disco hasta que el usuario los borre.
+
+**Orden obligatorio:** parar Supabase **antes** de renombrar. El CLI localiza sus contenedores por el `project_id` vigente; si se renombra con el stack en pie, deja de verlos y hay que borrarlos a mano.
+
+**Cambios**
+- `supabase/config.toml`: `project_id = "veebot_saas"`.
+- `docker-compose.yml`: `name: veebot_saas`, `supabase_kong_veebot_saas:8000`, `supabase_db_veebot_saas:5432` y `supabase_network_veebot_saas`. Se quitó la red `veebot_net`, que era redundante: `server` y `worker` se resuelven por nombre de servicio dentro de la red de Supabase.
+- `Makefile` (nuevo): `make up` levanta OrbStack, Supabase y el backend; `make down` para **solo** el backend; `make stop` para todo; más `front`, `logs`, `test` y `status`.
+- `supabase start` creó los 12 contenedores nuevos y aplicó las **17 migraciones + `seed.sql`** sobre volúmenes vacíos, así que no hizo falta un `supabase db reset` aparte.
+
+**Verificación**
+- **Un solo grupo:** `docker ps` agrupado por `com.docker.compose.project` → **14 contenedores, todos `veebot_saas`** (12 de Supabase + `server` + `worker`), y `docker compose ls` lista un único proyecto. Cero contenedores y cero redes con el nombre viejo.
+- El `.env` **no** necesitó cambios: `SUPABASE_URL`, `DATABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` y `SUPABASE_SECRET_KEY` siguen coincidiendo con lo que publica `supabase status`, porque las claves locales del CLI no dependen del `project_id`.
+- **El backend resuelve por los nombres nuevos:** en el arranque, `GET http://supabase_kong_veebot_saas:8000/auth/v1/.well-known/openid-configuration` → 200, y el aviso de issuer de `main.py` no se disparó.
+- `GET /openapi.json` → 200 con **32 endpoints**; el worker loguea `Escuchando colas: vector_sync, ai_scoring, email_outbox, storage_cleanup`.
+- **E2E contra el contenedor:** `POST /onboarding` → 201, `POST /auth/login` → 200 con `subdomain`, `GET /auth/me` → 200 (nombre correcto, `role: Free`, `plan: starter`) y `DELETE /auth/me` → 200.
+- `pytest` en el host: **82 pasados, 1 salteado** en 15,3 s.
+
+> [!note] Rareza del daemon (OrbStack + Docker 29.4.0)
+> `docker rm` solo aceptó el **ID completo de 64 caracteres**: con el nombre en mayúsculas o con el ID corto respondía `Error response from daemon: page not found`. Y `docker ps -a --no-trunc --format '{{.ID}}'` **igual devuelve el ID corto**, así que el completo sale de `docker inspect --format '{{.Id}}'`.
+
+**Pendiente del usuario:** los tres volúmenes viejos siguen en disco (base, Storage y edge runtime). Para recuperar el espacio: `docker volume rm supabase_db_VeeBot_SaaS supabase_storage_VeeBot_SaaS supabase_edge_runtime_VeeBot_SaaS`.
