@@ -3,7 +3,7 @@ tipo: indice
 dominio: proyecto
 estado: vigente
 rama: refactor/backend-supabase-data-layer
-actualizado: 2026-09-15
+actualizado: 2026-09-16
 tags: [veebot, moc, memoria-agente]
 aliases: [Home, Inicio, Mapa VeeBot]
 ---
@@ -20,8 +20,8 @@ aliases: [Home, Inicio, Mapa VeeBot]
 | Bóveda Obsidian (esta memoria) | ✅ Creada | [[Bitacora_refactor-db-structure]] |
 | Migraciones DDL/DML | ✅ 16 migraciones integradas en `dev` (`2939300`), con la revisión 🔁 R27–R30 | [[Migraciones_SQL]] |
 | Verificación local (Supabase CLI + pgTAP) | ✅ 77/77 pgTAP · lint sin errores · E2E con GoTrue y Data API OK · vista 15 ms con 10k filas | [[Checklist_Verificacion]] · [[Inventario_Catalogo]] |
-| Backend sobre Supabase | 🚧 `refactor/backend-supabase-data-layer`: checkpoint 2 ✅ (fundaciones, 42 tests) · sigue el 3 (auth, onboarding y candidatos) | [[Bitacora_refactor-backend-supabase-data-layer]] · [[Arquitectura_Backend]] |
-| IA del frontend | ⏳ `refactor/ai-gateway-backend`, apilada sobre la del backend | [[Ramas_Git]] |
+| Backend sobre Supabase | ✅ `refactor/backend-supabase-data-layer`: checkpoints 2–5 (core, auth/candidatos, IA y workers, emails/pagos/Docker). 81 tests · sin nada de Mongo | [[Bitacora_refactor-backend-supabase-data-layer]] · [[Arquitectura_Backend]] |
+| IA del frontend | 🚧 `refactor/ai-gateway-backend` (creada, apilada sobre la del backend): es lo único que queda | [[Ramas_Git]] · [[Frontend_Paginas]] |
 
 ## 1 · Proyecto
 - [[Stack_Tecnologico]]: monorepo, dependencias e infraestructura.

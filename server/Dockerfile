@@ -1,24 +1,29 @@
-FROM python:3.9-slim
+# Misma versión que el venv local, para que la imagen y el desarrollo resuelvan lo mismo (H19)
+FROM python:3.14-slim
 
-RUN apt-get update && apt-get install -y ca-certificates && update-ca-certificates
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
 WORKDIR /app
 
-# Agregamos libssl-dev y libffi-dev para evitar errores de criptografía
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    libpoppler-cpp-dev \
-    libssl-dev \
-    libffi-dev \
-    python3-dev
+# ca-certificates para TLS con Supabase, Gemini, Pinecone y SMTP.
+# No hace falta build-essential: psycopg[binary], torch (índice CPU) y el resto traen wheels.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
-# Actualizamos pip antes de instalar para evitar errores viejos
-RUN pip install --upgrade pip
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install -r requirements.txt
 
 COPY . .
 
+# No corre como root: si el contenedor se compromete, no escribe fuera de /app
+RUN useradd --create-home --uid 1000 veebot && chown -R veebot:veebot /app
+USER veebot
+
 EXPOSE 8000
 
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+# docker-compose sobreescribe este comando (uvicorn --reload en el server, `python -m workers` en el worker)
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

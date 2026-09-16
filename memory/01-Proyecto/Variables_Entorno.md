@@ -18,8 +18,8 @@ tags: [veebot, configuracion, seguridad]
 ## Actuales
 | Variable | Archivo | Uso | Destino |
 |---|---|---|---|
-| `MONGO_URI`, `DB_NAME` | `.env` | pymongo | ❌ Se retiran al terminar la rama del backend y el ETL ([[ETL_Runbook]]) |
-| `SECRET_KEY`, `ALGORITHM`, `ACCESS_TOKEN_EXPIRE_MINUTES` | `.env` | JWT propio (valor por defecto inseguro en `security.py:18`) | ❌ Se retiran ([[ADR_01_Supabase_Auth]]) |
+| `MONGO_URI`, `DB_NAME` | `.env` | pymongo | ⏳ Ya **no las lee el backend** (checkpoint 5): quedan solo para el ETL ([[ETL_Runbook]]) |
+| `SECRET_KEY`, `ALGORITHM`, `ACCESS_TOKEN_EXPIRE_MINUTES` | `.env` | JWT propio | ✅ **Sin uso**: `security.py` se borró en el checkpoint 5 ([[ADR_01_Supabase_Auth]]). Se pueden quitar del `.env` |
 | `PINECONE_API_KEY`, `PINECONE_INDEX_NAME` | `.env` | Pinecone | ✅ Se mantienen (solo backend) |
 | `GEMINI_API_KEY` | `.env` | google-genai (backend) | ✅ Se mantiene (solo backend) |
 | `VITE_GEMINI_API_KEY` | `client/.env` | Gemini desde el navegador, **expuesta en el bundle** | ❌ Se retira en `refactor/ai-gateway-backend` ([[ADR_05_IA_Solo_Backend]]) |
@@ -38,5 +38,6 @@ tags: [veebot, configuracion, seguridad]
 | `SUPABASE_JWKS_URL`, `SUPABASE_JWT_ISSUER` | No | Se derivan de `SUPABASE_URL` (`/auth/v1/.well-known/jwks.json` y `/auth/v1`) ([[ADR_11_Claves_y_JWT]]) |
 | `DB_POOL_MIN_SIZE`, `DB_POOL_MAX_SIZE` | No | Tamaño del pool (1 y 10 por defecto) |
 | `CORS_ORIGINS`, `CORS_ORIGIN_REGEX` | No | Orígenes permitidos; por defecto, los de desarrollo actuales |
+| `SUPABASE_URL_DOCKER`, `DATABASE_URL_DOCKER` | No | **Solo para `docker-compose.yml`**: dentro del contenedor `127.0.0.1` es el propio contenedor, así que por defecto apunta a `host.docker.internal`. Se definen si el contenedor debe hablar con un proyecto en la nube ([[Stack_Tecnologico]]) |
 
 > Las claves legacy `anon` y `service_role` dejan de funcionar a fin de 2026: se usan las nuevas desde el primer día.

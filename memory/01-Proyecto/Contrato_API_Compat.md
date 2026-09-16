@@ -58,9 +58,13 @@ Detalle de `GET /auth/me`:
 - `company_logo_url` se guarda como `logo_path` (ruta dentro de `tenant-assets`, no URL absoluta).
 - Sin campos en el body: 422, como hoy.
 
-`DELETE /auth/me` → `{message}`:
+`DELETE /auth/me` → `{message: "Cuenta eliminada permanentemente."}`:
 - 409 `Cancela tu suscripción primero.` si el usuario es único owner de un tenant con suscripción viva (`on_trial`, `active`, `past_due` o `paused`).
-- Si no, borra esos tenants (cascadas y colas) y luego el usuario en Auth. Los tenants donde hay otro owner se conservan.
+- Si no, se borran esos tenants (con sus cascadas y colas) y después el usuario en Auth. Los tenants donde hay otro owner activo se conservan intactos.
+- **El orden no es opcional** (se descubrió con el E2E del checkpoint 5, ver [[Bitacora_refactor-backend-supabase-data-layer]]):
+  1. `subscriptions` primero, porque su FK es `ON DELETE RESTRICT` ([[Tabla_Subscriptions]]); el comprobante contable queda en [[Tabla_Billing_Webhook_Events]], cuyo `tenant_id` es SET NULL.
+  2. El tenant antes que el usuario: al borrar `auth.users` la membresía cae por CASCADE y `guard_last_owner` rechaza que se vaya el último owner de un tenant que todavía existe ([[Tabla_Tenant_Memberships]]).
+- Es el mismo orden que usa `private.purge_pending_tenants()` en el cron ([[Cron_y_Retencion]]).
 
 ## Disponibilidad por checkpoint
 El `main.py` nuevo monta solo lo reescrito. Hasta el checkpoint 4 no existen las rutas de IA; hasta el 5, las de emails y pagos ([[Bitacora_refactor-backend-supabase-data-layer]]).
@@ -81,6 +85,16 @@ El `main.py` nuevo monta solo lo reescrito. Hasta el checkpoint 4 no existen las
 | `POST /analyze/compare` | `{winner: "A" \| "B", reason, advantage_a, advantage_b, verdict}` (+ `comparison_id`, `cached`) |
 | `GET /settings/templates` | `{rejection: {subject, body}, interview: {subject, body}}`: la plantilla del tenant o, si no hay, la del sistema (`interview` ↔ `interview_invitation`, `body` ↔ `body_text`) |
 | `POST /email/send-candidate` | `{message}`; `status` legacy `Entrevista`/`Rechazado` → `pipeline_stage` `interview`/`rejected` |
+
+## Emails y pagos
+| Endpoint | Respuesta legacy (+ nuevas) |
+|---|---|
+| `POST /email/send-candidate` | `{message}` (+ `email_message_id`, `fallback_to_sender`). El envío es asíncrono: la respuesta confirma que quedó **en cola** ([[Flujo_Emails]]) |
+| `POST /premium/send-report` | `{message: "Reporte enviado exitosamente"}` (+ `email_message_id`); 409 si el candidato no tiene análisis |
+| `POST /contact` | `{message: "Mensaje enviado al soporte"}`; público, sin token |
+| `POST /payments/create-checkout` | `{checkout_url}`; solo owner/admin |
+| `POST /payments/create-portal` | `{portal_url}`; sin suscripción devuelve el portal genérico |
+| `POST /payments/webhook` | `{status: "processed" \| "duplicate" \| "ignored"}`; firma inválida → 401 ([[Lemon_Squeezy]]) |
 
 ## Cuotas y funciones premium
 Se conservan los `detail` que hoy muestra la UI:

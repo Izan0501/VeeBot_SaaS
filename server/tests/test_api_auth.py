@@ -135,13 +135,41 @@ async def test_cambio_de_contrasena(api_client, gotrue, user_factory):
 async def test_borrar_cuenta_elimina_el_tenant(api_client, gotrue, user_factory):
     user = await user_factory()
     respuesta = await api_client.delete("/auth/me", headers=bearer(user))
-    assert respuesta.status_code == 200
+    assert respuesta.status_code == 200 and respuesta.json()["message"] == "Cuenta eliminada permanentemente."
     async with system_tx() as conn:
         tenant = await (await conn.execute(
             "select id from public.tenants where id = %s::uuid", (user.tenant_id,)
         )).fetchone()
     assert tenant is None
     assert (await api_client.post("/auth/login", json={"email": user.email, "password": user.password})).status_code == 401
+
+
+async def test_borrar_cuenta_con_suscripciones(api_client, user_factory):
+    viva, terminada = await user_factory(), await user_factory()
+    async with system_tx() as conn:
+        for usuario, estado in ((viva, "active"), (terminada, "expired")):
+            await conn.execute(
+                "insert into public.subscriptions (tenant_id, plan_id, provider, status) "
+                "values (%s::uuid, 'agency', 'manual', %s::public.subscription_status)",
+                (usuario.tenant_id, estado),
+            )
+
+    bloqueado = await api_client.delete("/auth/me", headers=bearer(viva))
+    assert bloqueado.status_code == 409 and bloqueado.json()["detail"] == "Cancela tu suscripción primero."
+
+    # Regresión: con una suscripción terminada el borrado fallaba por la FK RESTRICT de subscriptions
+    permitido = await api_client.delete("/auth/me", headers=bearer(terminada))
+    assert permitido.status_code == 200
+    async with system_tx() as conn:
+        vivos = await (await conn.execute(
+            "select id::text as id from public.tenants where id = any(%s::uuid[])",
+            ([viva.tenant_id, terminada.tenant_id],),
+        )).fetchall()
+        usuarios = await (await conn.execute(
+            "select count(*) as n from auth.users where id = any(%s::uuid[])", ([viva.id, terminada.id],)
+        )).fetchone()
+    assert [fila["id"] for fila in vivos] == [viva.tenant_id], "solo sobrevive el tenant con suscripción viva"
+    assert usuarios["n"] == 1, "el usuario con suscripción viva sigue existiendo"
 
 
 async def test_onboarding_crea_organizacion_con_claims(api_client, gotrue, storage):

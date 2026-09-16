@@ -1,9 +1,9 @@
 ---
 tipo: flujo
 dominio: email
-estado: aprobado
-rama: refactor/db-structure
-actualizado: 2026-09-15
+estado: implementado
+rama: refactor/backend-supabase-data-layer
+actualizado: 2026-09-16
 tags: [veebot, email, outbox]
 ---
 
@@ -24,3 +24,13 @@ tags: [veebot, email, outbox]
 7. **Reporte de talento:** plantilla `talent_report` a un destino arbitrario, solo owner/admin.
 
 Estado actual: [[Email_Actual]]. Proveedor transaccional: rama `feature/email-provider` ([[Ramas_Git]]).
+
+## Detalles de implementación (checkpoint 5)
+- **`GET /settings/templates`** devuelve la forma legacy `{rejection: {subject, body}, interview: {subject, body}}`: `interview` ↔ `interview_invitation` y `body` ↔ `body_text`. Si el tenant no tiene plantilla, se devuelve la del sistema.
+- **`POST /settings/templates`** hace upsert de las del tenant con `user_tx` (la RLS limita a owner/admin) sobre `(tenant_id, template_key, locale)`. Nunca toca las del sistema, porque la política exige `tenant_id` no nulo.
+- **Render escapado** ([[H18_HTML_Injection_Emails]]): cada valor pasa por `html.escape` **antes** de entrar en la plantilla HTML, y el cuerpo se convierte a párrafos después de escapar. El `subject` viaja en texto plano. Se valida que los marcadores usados estén en `allowed_variables`.
+- **`POST /email/send-candidate`**: el `status` legacy `Entrevista`/`Rechazado` se traduce a `pipeline_stage` `interview`/`rejected`; con `interview_invitation` se crea la entrevista en `proposed` y se apunta `email_messages.interview_id`. Todo en una transacción con la cuota y el `pgmq.send`.
+- **`POST /premium/send-report`**: plantilla `talent_report` a un destino arbitrario, solo owner/admin, y exige análisis vigente del candidato.
+- **`POST /contact`**: endpoint público; guarda en [[Tabla_Contact_Submissions]] (esquema `platform`, solo backend) y encola el aviso a `SMTP_EMAIL` con los valores escapados.
+- **Worker `email_outbox`**: `queued` → `sending` → `sent` (con `sent_at`) o `failed` con `attempts` y `last_error`. El envío SMTP corre en un hilo aparte porque `smtplib` es síncrono. Sin `SMTP_EMAIL`/`SMTP_PASSWORD` el mensaje queda `failed` con el motivo, así el entorno local no necesita credenciales.
+- **Cuota primero**: `emails_sent` se consume antes de renderizar; en starter está deshabilitada y responde 403 con el `detail` que ya muestra la UI ([[Contrato_API_Compat]]).

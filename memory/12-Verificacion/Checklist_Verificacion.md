@@ -42,6 +42,23 @@ tags: [veebot, verificacion, pgtap, checklist]
   - En `tenant-assets` solo sube el owner/admin en su carpeta, sin SVG.
   - Funcionan la URL firmada y la pública ([[Storage_Buckets_y_Politicas]]).
 
+## Backend sobre Supabase (checkpoints 2–5, 2026-09-16)
+> `cd server && venv/bin/python -m pytest` con el stack local arriba ([[Arquitectura_Backend]]).
+
+- [x] **81 passed, 1 skipped.** El saltado usa el tokenizer real de MiniLM (`VEEBOT_RUN_MODEL_TESTS=1`).
+- [x] Sin servicios externos en los tests: dobles de Gemini, Pinecone, embebedor, SMTP y Lemon Squeezy en `tests/helpers.py`.
+- [x] Aislamiento por tenant en cada endpoint: candidato ajeno → 404; viewer sin permisos → 403.
+- [x] Cuotas: asistente y twin agotan starter al 4.º uso **sin llegar a la IA**; borrar chats o memoria no las devuelve.
+- [x] Ingesta: documento, chunks `pending`, IDs del [[Contrato_Pinecone]] y las dos colas; duplicado por sha256; PDF inválido.
+- [x] Workers: `vector_sync` (upsert, borrado por prefijo, reconcile, degradación sin Pinecone), `ai_scoring` (auto-rechazo con motivo, idempotencia, reintento ante 429), `email_outbox` (reintento y no reenvío) y mensaje envenenado abandonado tras 5 intentos.
+- [x] Emails: 🔁 [[H18_HTML_Injection_Emails]] verificado con un CV llamado `ana_<script>alert(1)</script>.pdf` y con `<b>` en el formulario de contacto.
+- [x] Pagos: 🔁 [[H11_Webhook_Sin_Degradacion]] verificado (firma inválida registrada con 401, payload repetido idempotente, alta a `agency`, expiración de vuelta a `starter`, y falla cerrada sin `tenant_id` o con otra variante).
+- [x] Borrado de cuenta: 409 con suscripción viva y purga en el orden obligatorio (suscripciones → tenant → usuario). Ver el bug del checkpoint 5 en [[Bitacora_refactor-backend-supabase-data-layer]].
+- [x] **Imagen Docker construida:** `python 3.14.7`, `fastapi 0.136.0`, `psycopg 3.3.5`, `torch 2.11.0+cpu` (1,42 GB). Cierra [[H19_Runtime_Python_Divergente]].
+- [x] **E2E con Gemini real** (`uvicorn` + `python -m workers` + PDFs sintéticos, sin Pinecone): onboarding, branding público, upload, scoring real, twin, asistente, versus con caché, export CSV, borrado de candidato con limpieza de Storage y borrado de cuenta.
+- [ ] **E2E completo en una sola corrida.** La cuota gratuita de Gemini se agota (`429 RESOURCE_EXHAUSTED`) a las ~15 llamadas: los últimos pasos se verificaron en corridas distintas.
+- [x] Sin residuos después de cada corrida: tenants, usuarios, candidatos, documentos, chunks, análisis, conversaciones, `ai_requests`, comparaciones, emails, entrevistas, suscripciones, webhooks, contactos, colas y objetos de Storage en 0.
+
 ## Matriz cross-tenant (pgTAP 001)
 - [x] B1 no ve ni modifica nada de T1: candidatos, análisis, vista, plantillas, logs de IA y tenant.
 - [x] A2 (recruiter) no ve las conversaciones ni los mensajes de A1.

@@ -12,25 +12,26 @@ tags: [veebot, stack, infraestructura]
 ## Monorepo
 | Carpeta | Contenido |
 |---|---|
-| `server/` | FastAPI (Docker `python:3.9-slim`, uvicorn en :8000). Estructura nueva: [[Arquitectura_Backend]] |
+| `server/` | FastAPI (Docker `python:3.14-slim`, sin root, uvicorn en :8000) y los workers de [[Colas_pgmq]]. Estructura: [[Arquitectura_Backend]] |
 | `client/` | React 19, Vite 7, Tailwind, Framer Motion, Recharts, i18next, React Router 7 (:5173) |
 | `supabase/` | Configuración del CLI, migraciones y tests pgTAP ([[Migraciones_SQL]]) |
 | `memory/` | Esta bóveda ([[MOC_VeeBot]]) |
-| `docker-compose.yml` | Servicios `server` y `client` en la red `veebot_net` |
+| `docker-compose.yml` | **Solo backend** (2026-09-16): servicios `server` (uvicorn) y `worker` (`python -m workers`) en `veebot_net`. El frontend salió de Docker: corre en el host con `cd client && npm run dev` |
 | `.env` | Único archivo de configuración; **no** se versiona. El usuario eliminó `.env.example` el 2026-09-16: los nombres viven solo en [[Variables_Entorno]] |
 
 ## Backend (`server/requirements.txt`, con versiones fijas desde el 2026-09-15)
 - **Web:** `fastapi`, `uvicorn`, `python-multipart`, `pydantic`, `pydantic-settings` (🆕, configuración), `email-validator` y `httpx`.
-- **Datos:** 🆕 `psycopg[binary]` + `psycopg-pool`, con RLS por transacción ([[ADR_13_Acceso_Datos_Backend]]). `pymongo` sigue hasta el checkpoint 5 ([[Ramas_Git]]).
-- **Auth:** 🆕 `PyJWT[crypto]` con el JWKS de Supabase ([[ADR_11_Claves_y_JWT]]). `python-jose`, `passlib` y `bcrypt` siguen hasta el checkpoint 5 ([[ADR_01_Supabase_Auth]]).
+- **Datos:** `psycopg[binary]` + `psycopg-pool`, con RLS por transacción ([[ADR_13_Acceso_Datos_Backend]]). **`pymongo` se retiró** en el checkpoint 5.
+- **Auth:** `PyJWT[crypto]` con el JWKS de Supabase ([[ADR_11_Claves_y_JWT]]). **`python-jose`, `passlib` y `bcrypt` se retiraron** ([[ADR_01_Supabase_Auth]]).
 - **IA:** `google-genai` (Gemini 2.5 Flash), detrás de `integrations/gemini.py` ([[ADR_05_IA_Solo_Backend]]).
 - **Vectores:** `pinecone`, `sentence-transformers` (`all-MiniLM-L6-v2`, 384 dimensiones) y `torch` CPU ([[Contrato_Pinecone]]).
-- **PDF:** `pypdf`. `pdfplumber` sigue instalado sin uso (inf) y se retira en el checkpoint 5.
-- **Otros:** `apscheduler` (limpieza cada 24 h, reemplazada por [[Cron_y_Retencion]]) y `requests` se retiran en el checkpoint 5.
-- **Tests:** 🆕 `pytest` y `pytest-asyncio`, en `requirements-dev.txt`.
-- **Runtime:** el Dockerfile sigue en `python:3.9-slim` y el venv local usa Python 3.14.4 ([[H19_Runtime_Python_Divergente]]).
+- **PDF:** `pypdf`. **`pdfplumber` se retiró.**
+- **Email y pagos:** `smtplib` y `httpx` (no hace falta `requests`). **`apscheduler` se retiró**: la limpieza la hace el cron de la base ([[Cron_y_Retencion]]).
+- **Tests:** `pytest` y `pytest-asyncio`, en `requirements-dev.txt`.
+- **Runtime:** Dockerfile y venv en Python 3.14, con `requirements.txt` fijo: cierra [[H19_Runtime_Python_Divergente]].
 
 ## Frontend
+- **Fuera de Docker** (2026-09-16): se levanta con `cd client && npm run dev` en el host. Resuelve la API con `VITE_API_URL` o `http://127.0.0.1:8000`, que es el puerto que publica el contenedor del server. Se eliminaron `client/Dockerfile` y `client/.dockerignore`, y `vite.config.js` ya no necesita `host: true` ni polling del watcher.
 - Cliente HTTP propio con `fetch` (`client/src/api/*`). El token se guarda en `localStorage` y en una cookie de dominio.
 - IA en el navegador: `client/src/api/geminiClient.js` con `VITE_GEMINI_API_KEY` → [[ADR_05_IA_Solo_Backend]].
 - `groq-sdk` sigue en `client/package.json` aunque ya no se usa (inf).

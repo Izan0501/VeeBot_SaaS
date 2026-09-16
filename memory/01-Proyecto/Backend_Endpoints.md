@@ -11,14 +11,17 @@ tags: [veebot, backend, fastapi, endpoints]
 
 > Referencia para `refactor/backend-supabase-data-layer` ([[Ramas_Git]]). ⚠️ marca endpoints con hallazgos abiertos.
 
-## Estado de la reescritura (2026-09-16, checkpoint 4)
+## Estado de la reescritura (2026-09-16, checkpoint 5)
+> Las tablas de abajo describen el **origen Mongo** de cada endpoint. `server/routes/` y los módulos
+> `database.py`, `security.py`, `services.py`, `config.py`, `utils.py` y `schemas.py` **ya no existen**:
+> los endpoints viven en `server/api/` ([[Arquitectura_Backend]]).
+
 | Estado | Endpoints |
 |---|---|
-| ✅ Reescritos sobre Supabase | **Auth y tenant:** `/auth/login`, `/auth/register`, `/auth/me` (GET, PUT, DELETE), `/auth/branding`, `/auth/change-password`, `/onboarding`, `/onboarding/branding/{sub}`.<br>**Candidatos:** `/upload`, `/candidates` (GET, DELETE), `/candidates/{id}` (GET, DELETE), `/export-csv`, `/seed`.<br>**IA:** `/analyze`, `/chats/history`, `DELETE /chat/dashboard`, `/chat/{id}`, `/twins/{id}/memory` (GET, DELETE), `/analyze/compare` |
+| ✅ Reescritos sobre Supabase | **Auth y tenant:** `/auth/login`, `/auth/register`, `/auth/me` (GET, PUT, DELETE), `/auth/branding`, `/auth/change-password`, `/onboarding`, `/onboarding/branding/{sub}`.<br>**Candidatos:** `/upload`, `/candidates` (GET, DELETE), `/candidates/{id}` (GET, DELETE), `/export-csv`, `/seed`.<br>**IA:** `/analyze`, `/chats/history`, `DELETE /chat/dashboard`, `/chat/{id}`, `/twins/{id}/memory` (GET, DELETE), `/analyze/compare`.<br>**Emails:** `/settings/templates` (GET, POST), `/email/send-candidate`, `/premium/send-report`, `/contact`.<br>**Pagos:** `/payments/create-checkout`, `/payments/webhook`, `/payments/create-portal` |
 | ⛔ 410 Gone | `PATCH /candidates/{id}/analysis`, `/chats/save`, `/twins/{id}/memory/save`, `/simulate/chat`, `/auth/verify-email`, `/auth/reset-password-direct` |
-| ⏳ Checkpoint 5 | `/settings/templates`, `/email/send-candidate`, `/premium/send-report`, `/contact`, `/payments/*` |
 
-Los workers de `vector_sync` y `ai_scoring` corren aparte con `python -m workers` ([[Colas_pgmq]]).
+Las cuatro colas (`vector_sync`, `ai_scoring`, `email_outbox`, `storage_cleanup`) corren aparte con `python -m workers` ([[Colas_pgmq]]).
 
 ## `server/routes/auth.py`
 | Método y ruta | Mongo hoy | Destino Supabase | Hallazgos |

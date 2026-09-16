@@ -9,7 +9,7 @@ tags: [veebot, backend, arquitectura, fastapi]
 
 # 🏗️ Arquitectura del backend (`server/`)
 
-> Estructura de la reescritura sobre Supabase ([[ADR_13_Acceso_Datos_Backend]]). Mientras dure la rama conviven los módulos de Mongo: `database.py`, `security.py`, `services.py`, `schemas.py`, `config.py` y `utils.py`. Se borran en el checkpoint 5 ([[Bitacora_refactor-backend-supabase-data-layer]]).
+> Estructura de la reescritura sobre Supabase ([[ADR_13_Acceso_Datos_Backend]]). Desde el checkpoint 5 **no queda nada de Mongo**: se borraron `database.py`, `security.py`, `services.py`, `schemas.py`, `config.py`, `utils.py`, `init_db.py` y `routes/` ([[Bitacora_refactor-backend-supabase-data-layer]]).
 
 ## Capas
 | Carpeta | Contenido | Puede importar |
@@ -17,9 +17,10 @@ tags: [veebot, backend, arquitectura, fastapi]
 | `core/` | `settings`: variables de entorno.<br>`context`: `AuthContext` y `TenantContext`.<br>`db`: pool, `user_tx`, `system_tx` y `set_stage_reason`.<br>`auth`: JWT por JWKS y `get_auth`.<br>`tenancy`: `get_tenant`, `require_writer` y `require_admin`.<br>`errors`: `ServiceError` y traducción de errores de Postgres a HTTP. | Nada del resto |
 | `domain/` | Lógica pura sin E/S: `prompts` (plantillas y render), `pdf` (extracción) y `chunking` (ventanas de tokens) | `core` |
 | `integrations/` | Clientes externos: `gotrue`, `storage`, `gemini` (gateway de IA), `pinecone_store` y `embeddings` (MiniLM) | `core`, `domain` |
-| `repositories/` | SQL explícito por dominio. Cada función recibe la conexión de `user_tx` o `system_tx`. Hoy: `prompts`, `ai_requests`, `quota`, `queues`, `tenancy`, `candidates`, `analyses`, `conversations`, `comparisons` y `chunks` | `core`, `domain`, `integrations` |
-| `api/` | Endpoints de FastAPI con el [[Contrato_API_Compat]]: `auth`, `onboarding`, `candidates`, `ai`, `retired` y `deps` (clientes del request) | Todo lo anterior |
-| `workers/` | Consumidores de [[Colas_pgmq]]: `runner` (bucle genérico), `vector_sync` y `ai_scoring`. Se ejecutan con `python -m workers` | Todo lo anterior |
+| `repositories/` | SQL explícito por dominio. Cada función recibe la conexión de `user_tx` o `system_tx`. Hoy: `prompts`, `ai_requests`, `quota`, `queues`, `tenancy`, `candidates`, `analyses`, `conversations`, `comparisons`, `chunks`, `emails` y `billing` | `core`, `domain`, `integrations` |
+| `api/` | Endpoints de FastAPI con el [[Contrato_API_Compat]]: `auth`, `onboarding`, `candidates`, `ai`, `emails`, `payments`, `retired` y `deps` (clientes del request) | Todo lo anterior |
+| `workers/` | Consumidores de [[Colas_pgmq]]: `runner` (bucle genérico), `vector_sync`, `ai_scoring`, `email_outbox` y `storage_cleanup`. Se ejecutan con `python -m workers [cola]` | Todo lo anterior |
+| `scripts/` | Utilidades de un solo uso: `init_pinecone.py` crea el índice según el [[Contrato_Pinecone]] | Todo lo anterior |
 | `tests/` | pytest contra el stack local de Supabase | Todo |
 
 > [!note] Cambio de nombres respecto del plan

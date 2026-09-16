@@ -1,9 +1,9 @@
 ---
 tipo: flujo
 dominio: billing
-estado: aprobado
-rama: refactor/db-structure
-actualizado: 2026-09-15
+estado: implementado
+rama: refactor/backend-supabase-data-layer
+actualizado: 2026-09-16
 tags: [veebot, lemonsqueezy, pagos, webhooks]
 ---
 
@@ -30,5 +30,13 @@ POST `/payments/create-checkout` manda `checkout_data.custom = {tenant_id, user_
 
 ## Portal
 POST `/payments/create-portal` usa `subscriptions.provider_customer_id`.
+
+## Detalles de implementación (checkpoint 5)
+- **Firma:** HMAC-SHA256 del body **crudo** comparado con `X-Signature` usando `compare_digest`. Si no coincide, se responde 401 y el evento se registra con `signature_valid = false`: queda la huella del intento.
+- **Idempotencia:** `insert … on conflict (payload_sha256) do nothing`. Si la fila ya existía, se responde 200 sin reprocesar.
+- **Resolución del plan:** el seed de [[Tabla_Plans]] tiene `lemon_variant_id` en null, así que el backend compara el `variant_id` del payload con `LEMON_VARIANT_ID` ([[Variables_Entorno]]) y solo entonces asigna `agency`. Si no coincide con nada, **no cambia el plan**: registra el error en el evento y responde 200. Falla cerrado, para que un webhook de otro producto no regale una suscripción.
+- **Tenant:** solo desde `meta.custom_data.tenant_id` ([[H11_Webhook_Sin_Degradacion]]). Sin ese dato se registra el error y se responde 200, porque reintentar no lo va a arreglar.
+- **Upsert:** por `provider_subscription_id`; el índice único parcial de [[Tabla_Subscriptions]] garantiza una sola suscripción vigente por tenant, así que al pasar a `cancelled`/`expired` el tenant vuelve a starter sin borrar la fila.
+- **Checkout y portal** exigen rol owner/admin: son acciones de facturación del tenant.
 
 Rama: `feature/lemonsqueezy-subscription-lifecycle` ([[Ramas_Git]]) · Límites: [[Planes_y_Limites]]
