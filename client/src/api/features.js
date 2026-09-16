@@ -1,23 +1,46 @@
 import { API_URL, getHeaders } from './config';
 
+/**
+ * Lee la respuesta y, si falla, lanza un Error con `status` y el `detail` del backend.
+ * El status y el detail importan: la UI distingue el 403 de cuota ("Premium Feature")
+ * de un error de red para mostrar el aviso correcto.
+ */
+async function parseOrThrow(res, fallbackMessage) {
+    const text = await res.text();
+    let data = {};
+    try {
+        if (text) data = JSON.parse(text);
+    } catch {
+        if (!res.ok) {
+            const err = new Error(fallbackMessage);
+            err.status = res.status;
+            throw err;
+        }
+        throw new Error('Respuesta inválida del servidor');
+    }
+
+    if (!res.ok) {
+        const err = new Error(data.detail || fallbackMessage);
+        err.status = res.status;
+        err.detail = data.detail;
+        throw err;
+    }
+    return data;
+}
+
 export const featuresAPI = {
+    // La IA corre en el backend: este endpoint consume cuota y persiste los dos turnos
     analyzeChat: async (query) => {
         const formData = new FormData();
         formData.append('query', query);
 
-        // Usamos getHeaders(true) para indicar Multipart (sin Content-Type JSON)
         const res = await fetch(`${API_URL}/analyze`, {
             method: 'POST',
-            headers: getHeaders(true),
+            headers: getHeaders(true), // multipart: el browser pone el boundary
             body: formData
         });
 
-        if (res.status === 401) throw new Error('Sesión expirada');
-
-        if (!res.ok) throw new Error('Error en IA');
-        const text = await res.text();
-        const data = text ? JSON.parse(text) : {};
-        return data;
+        return parseOrThrow(res, 'Error en IA'); // { response, usage_count }
     },
 
     getDashboardHistory: async () => {
@@ -26,55 +49,35 @@ export const featuresAPI = {
             headers: getHeaders()
         });
         if (!res.ok) return { history: [], usage_count: 0 };
-        return await res.json(); // { history: [...], usage_count: N }
-    },
-
-    // Persists a user+assistant turn to MongoDB after the browser Groq call
-    saveDashboardMessage: async (userMessage, assistantMessage) => {
-        const res = await fetch(`${API_URL}/chats/save`, {
-            method: 'POST',
-            headers: { ...getHeaders(), 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_message: userMessage, assistant_message: assistantMessage })
-        });
-        const text = await res.text();
-        const data = text ? JSON.parse(text) : {};
-        if (!res.ok) {
-            const err = new Error(data.detail || 'Error saving chat');
-            err.status = res.status;
-            throw err;
-        }
-        return data; // { status: 'saved', usage_count: N }
+        return await res.json(); // { history: [{id, role, text}], usage_count }
     },
 
     clearDashboardChat: async () => {
-        const res = await fetch(`${API_URL}/chat/dashboard`, { // Asegúrate que coincida con la ruta del backend
+        const res = await fetch(`${API_URL}/chat/dashboard`, {
             method: 'DELETE',
             headers: getHeaders()
         });
-        
-        if (!res.ok) throw new Error("Error al limpiar el chat");
+
+        if (!res.ok) throw new Error('Error al limpiar el chat');
         return await res.json();
     },
 
     sendEmail: async (candidateId, candidateEmail, newStatus, templateType) => {
-        const payloadData = {
-            candidate_id: candidateId,
-            email: candidateEmail,
-            status: newStatus,
-            template_type: templateType
-        };
-        console.log("🚀 Payload a enviar al backend:", payloadData);
-        
         const res = await fetch(`${API_URL}/email/send-candidate`, {
             method: 'POST',
             headers: { ...getHeaders(), 'Content-Type': 'application/json' },
-            body: JSON.stringify(payloadData)
+            body: JSON.stringify({
+                candidate_id: candidateId,
+                email: candidateEmail,
+                status: newStatus,
+                template_type: templateType
+            })
         });
 
-        if (!res.ok) throw new Error('Error enviando email');
-        return true;
+        return parseOrThrow(res, 'Error enviando email');
     },
 
+    // Comparación en el backend, con caché por análisis vigente
     compareCandidates: async (candidateIdA, candidateIdB) => {
         const res = await fetch(`${API_URL}/analyze/compare`, {
             method: 'POST',
@@ -85,47 +88,8 @@ export const featuresAPI = {
             })
         });
 
-        const text = await res.text();
-        let data = {};
-        try {
-            if (text) data = JSON.parse(text);
-        } catch (e) {
-            console.error("Respuesta de comparación inválida:", text);
-            throw new Error("Respuesta inválida del servidor");
-        }
-
-        if (!res.ok) {
-            throw new Error(data.detail || "Error en la API");
-        }
-
-        return data;
-    },
-
-    simulateChat: async (candidateId, message, history) => {
-        const res = await fetch(`${API_URL}/simulate/chat`, {
-            method: 'POST',
-            headers: getHeaders(),
-            body: JSON.stringify({
-                candidate_id: candidateId,
-                message: message,
-                history: history
-            })
-        });
-
-        const text = await res.text();
-        let data = {};
-        try {
-            if (text) data = JSON.parse(text);
-        } catch (e) {
-            console.error("Respuesta chat inválida:", text);
-            throw new Error("Respuesta inválida del servidor");
-        }
-
-        if (!res.ok) {
-            throw new Error(data.detail || "Error en el chat");
-        }
-
-        return data; // { response: "..." }
+        // { winner, reason, advantage_a, advantage_b, verdict, comparison_id, cached }
+        return parseOrThrow(res, 'Error al comparar candidatos');
     },
 
     seedData: async () => {
@@ -136,5 +100,4 @@ export const featuresAPI = {
         if (!res.ok) throw new Error('Error generando datos');
         return res.json();
     },
-
 };

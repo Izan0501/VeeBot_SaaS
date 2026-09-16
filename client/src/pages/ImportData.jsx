@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router-dom';
 
 // --- IMPORTS API Y COMPONENTES ---
 import { candidatesAPI } from '../api/candidates';
-import { analyzeCVWithGemini } from '../api/geminiClient';
 import ImportHeader from '../components/import/ImportHeader';
 import DragDropZone from '../components/import/DragDropZone';
 import FileList from '../components/import/FileList';
@@ -52,10 +51,13 @@ const ImportData = () => {
         setFiles(prev => prev.filter((_, i) => i !== idx));
     };
 
-    // ─── FLUJO DE UPLOAD EN 3 PASOS ────────────────────────────────────────────
-    // 1. Backend extrae texto PDF         (sin IA, sin red externa)
-    // 2. Frontend analiza con Groq        (en paralelo, pool de 5)
-    // 3. Frontend guarda resultado        (PATCH /candidates/{id}/analysis)
+    // ─── FLUJO DE UPLOAD ───────────────────────────────────────────────────────
+    // 1. El backend sube el PDF a Storage, extrae el texto y encola el scoring
+    // 2. El worker `ai_scoring` analiza con Gemini (ADR-05: la IA nunca corre acá)
+    // 3. Esta pantalla refresca la lista hasta que cada candidato tenga `analyzed_at`
+    //
+    // Se espera por `analyzed_at` y NO por `score > 0`: un score de 0 es un
+    // resultado válido (un CV muy flojo lo recibe), y esperarlo colgaría la UI.
     // ───────────────────────────────────────────────────────────────────────────
     const handleUpload = async () => {
         if (files.length === 0) return;
@@ -67,67 +69,45 @@ const ImportData = () => {
         const formData = new FormData();
         files.forEach(f => formData.append('files', f));
 
-        let pendingCandidates = [];
-
         try {
-            // ── PASO 1: Upload + extracción de texto ──────────────────────────
             const uploadRes = await candidatesAPI.upload(formData);
-            pendingCandidates = uploadRes.candidates ?? [];
+            const uploaded = uploadRes.candidates ?? [];
+            const failed = uploadRes.errors ?? [];
 
-            if (pendingCandidates.length === 0) {
+            if (uploaded.length === 0) {
                 throw new Error('No se pudieron procesar los archivos.');
             }
 
-            setUploadProgress(20);
-            statusMsg.current = `Analizando ${pendingCandidates.length} CVs con IA…`;
+            failed.forEach(f => toast.error(`${f.file}: ${f.msg}`));
+            const duplicates = uploaded.filter(c => c.duplicate).length;
+            if (duplicates > 0) {
+                toast(`${duplicates} CV(s) ya estaban cargados: se reutilizan.`);
+            }
 
-            // ── PASO 2 & 3: Análisis Groq y Guardado en paralelo ─────────────────
-            // eslint-disable-next-line react-doctor/async-await-in-loop
+            setUploadProgress(20);
+            statusMsg.current = `Analizando ${uploaded.length} CVs con IA…`;
+
+            // ── Espera del scoring en segundo plano ───────────────────────────
+            const ids = new Set(uploaded.map(c => c.id));
+            const POLL_MS = 3000;
+            const deadline = Date.now() + 180000; // 3 min: scoring + reintentos del worker
             let analyzed = 0;
 
-            await Promise.allSettled(
-                pendingCandidates.map(async (candidate) => {
-                    try {
-                        // Use the raw CV text for email extraction BEFORE applying the Groq fallback.
-                        // If we run the regex on the placeholder string it will always return null.
-                        const rawCvText = candidate.text || '';
-                        const text = rawCvText || `Candidato: ${candidate.name}. Sin texto disponible.`;
+            while (Date.now() < deadline) {
+                const all = await candidatesAPI.getAll();
+                const mine = all.filter(c => ids.has(c.id));
+                analyzed = mine.filter(c => c.analyzed_at).length;
 
-                        const analysis = await analyzeCVWithGemini(text);
+                setUploadProgress(20 + Math.round((analyzed / ids.size) * 80));
+                statusMsg.current = `Analizados ${analyzed}/${ids.size} CVs…`;
 
-                        // Extract email from raw CV text — must use rawCvText, NOT the Groq fallback string.
-                        // Permissive regex: tolerates whitespace/newlines injected by the PDF parser around @ and dots.
-                        const permissiveRegex = /[a-zA-Z0-9._%+\-]+\s*@\s*[a-zA-Z0-9.\-]+\s*\.\s*[a-zA-Z]{2,}/;
-                        const emailMatch = rawCvText.match(permissiveRegex);
-                        // Strip all whitespace artifacts to reconstruct the canonical email
-                        const extractedEmail = emailMatch ? emailMatch[0].replace(/\s+/g, '').toLowerCase() : null;
+                if (analyzed === ids.size) break;
+                await new Promise(resolve => setTimeout(resolve, POLL_MS));
+            }
 
-                        const safeSkills = Array.isArray(analysis.skills) 
-                            ? analysis.skills 
-                            : (typeof analysis.skills === 'string' ? [analysis.skills] : []);
-
-                        const safeScore = parseInt(analysis.score) || 0;
-
-                        await candidatesAPI.saveAnalysis(candidate.id, {
-                            role:    String(analysis.role || 'Sin definir'),
-                            score:   safeScore,
-                            skills:  safeSkills,
-                            summary: String(analysis.summary || ''),
-                            email:   extractedEmail,
-                        });
-
-                        analyzed += 1;
-                        const progress = 20 + Math.round((analyzed / pendingCandidates.length) * 80);
-                        setUploadProgress(progress);
-                        statusMsg.current = `Analizados ${analyzed}/${pendingCandidates.length} CVs…`;
-
-                    } catch (err) {
-                        console.error(`Análisis fallido para ${candidate.name}:`, err);
-                        toast.error(`Error en ${candidate.name}: ${err.message || 'Error desconocido'}`);
-                    }
-                })
-            );
-
+            if (analyzed < ids.size) {
+                toast(`${ids.size - analyzed} CV(s) siguen analizándose: aparecerán en el dashboard.`);
+            }
 
             setUploadProgress(100);
             statusMsg.current = '¡Completado!';
@@ -139,7 +119,7 @@ const ImportData = () => {
                             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
                         </div>
                         <div className="flex-1 text-sm font-medium text-white">
-                            {`✅ ${analyzed} CVs procesados correctamente.`}
+                            {`✅ ${uploaded.length} CVs procesados correctamente.`}
                         </div>
                         <button
                             type="button"

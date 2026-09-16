@@ -22,8 +22,11 @@ tags: [veebot, configuracion, seguridad]
 | `SECRET_KEY`, `ALGORITHM`, `ACCESS_TOKEN_EXPIRE_MINUTES` | `.env` | JWT propio | ✅ **Sin uso**: `security.py` se borró en el checkpoint 5 ([[ADR_01_Supabase_Auth]]). Se pueden quitar del `.env` |
 | `PINECONE_API_KEY`, `PINECONE_INDEX_NAME` | `.env` | Pinecone | ✅ Se mantienen (solo backend) |
 | `GEMINI_API_KEY` | `.env` | google-genai (backend) | ✅ Se mantiene (solo backend) |
-| `VITE_GEMINI_API_KEY` | `client/.env` | Gemini desde el navegador, **expuesta en el bundle** | ❌ Se retira en `refactor/ai-gateway-backend` ([[ADR_05_IA_Solo_Backend]]) |
-| `VITE_GROQ_API_KEY` | `.env` | Residuo de Groq | ❌ Se retira |
+| `VITE_GEMINI_API_KEY` | `client/.env` | Gemini desde el navegador | ✅ **Retirada** el 2026-09-16 en `refactor/ai-gateway-backend` ([[ADR_05_IA_Solo_Backend]]). `client/.env` quedó vacío |
+| `VITE_GROQ_API_KEY` | `.env` | Residuo de Groq | ✅ **Sin uso**: ningún archivo del cliente la lee. Se puede quitar del `.env` |
+
+> [!danger] Rotar la clave del navegador
+> `VITE_GEMINI_API_KEY` era una variable `VITE_`, así que viajaba **dentro del bundle** a todos los navegadores: hay que asumirla comprometida y rotarla en Google AI Studio, aunque ya no se use. La del backend (`GEMINI_API_KEY`) nunca sale del servidor.
 | `VITE_API_URL` | `client` (opcional) | URL de FastAPI | ✅ Se mantiene |
 | `LEMON_API_KEY`, `LEMON_STORE_ID`, `LEMON_VARIANT_ID`, `LEMON_WEBHOOK_SECRET`, `LEMON_API_URL` | `.env` | Pagos | ✅ Se mantienen ([[Lemon_Squeezy]]) |
 | `SMTP_EMAIL`, `SMTP_PASSWORD` | `.env` | Gmail SMTP | ⏳ Hasta `feature/email-provider` ([[Flujo_Emails]]) |

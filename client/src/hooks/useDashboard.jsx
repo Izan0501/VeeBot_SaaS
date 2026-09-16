@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 
 import { candidatesAPI } from '../api/candidates';
 import { featuresAPI } from '../api/features';
-import { dashboardChatWithGemini } from '../api/geminiClient';
 import { useAuth } from '../context/AuthContext';
 
 // ─── Constants (module-scope, never re-created) ───────────────────────────────
@@ -193,17 +192,16 @@ export const useDashboard = (isModalOpen) => {
         setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
 
         try {
-            // 1. Call Groq browser-side for speed
-            const responseText = await dashboardChatWithGemini(currentQuery, candidates);
-            const aiText = responseText || 'No pude generar una respuesta.';
+            // Una sola llamada: el backend arma el contexto del pool, consume la cuota,
+            // habla con Gemini y persiste los dos turnos (ADR-05, Flujo_Asistente_Dashboard)
+            const { response, usage_count } = await featuresAPI.analyzeChat(currentQuery);
+            const aiText = response || 'No pude generar una respuesta.';
 
-            // 2. Persist BOTH turns to MongoDB — backend enforces paywall and returns real count
-            const saveResult = await featuresAPI.saveDashboardMessage(currentQuery, aiText);
+            // El contador es el de `usage_counters`: borrar el chat no lo reinicia
+            if (typeof usage_count === 'number') {
+                dispatch({ type: 'SET_USAGE_COUNT', payload: usage_count });
+            }
 
-            // 3. Sync usage count from backend's authoritative response
-            dispatch({ type: 'SET_USAGE_COUNT', payload: saveResult.usage_count });
-
-            // 4. Show AI response
             dispatch({ type: 'SET_MESSAGES', payload: prev => [...prev, { id: Date.now() + 1, role: 'ai', text: aiText }] });
 
         } catch (error) {

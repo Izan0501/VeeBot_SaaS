@@ -4,8 +4,8 @@ import { m, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 
 // --- IMPORTS API ---
-import { candidatesAPI } from '../api/candidates'; 
-import { compareWithGemini } from '../api/geminiClient';
+import { candidatesAPI } from '../api/candidates';
+import { featuresAPI } from '../api/features';
 
 // --- IMPORTS COMPONENTES ---
 import ComparatorHeader from '../components/comparator/ComparatorHeader';
@@ -44,19 +44,23 @@ const Comparator = () => {
         setResult(null);
 
         try {
-            // Obtenemos los objetos completos de los candidatos ya cargados en estado
-            const candA = candidates.find(c => c.id === selectedA);
-            const candB = candidates.find(c => c.id === selectedB);
-
-            if (!candA || !candB) throw new Error("Candidatos no encontrados");
-
-            // Llamamos a Groq directamente desde el browser
-            const data = await compareWithGemini(candA, candB);
+            // La comparación corre en el backend, que verifica los candidatos, consume la
+            // cuota y cachea el resultado por análisis vigente (ADR-05, Flujo_Versus_AI)
+            const data = await featuresAPI.compareCandidates(selectedA, selectedB);
             setResult(data);
-            toast.success("¡Análisis completado!");
+            toast.success(data.cached ? "Análisis recuperado de la caché" : "¡Análisis completado!");
         } catch (error) {
             console.error(error);
-            toast.error("Error al comparar. Verifica tu conexión.");
+            if (error.status === 403) {
+                // "Función exclusiva Premium." — el comparador está deshabilitado en starter
+                toast.error(error.message);
+            } else if (error.status === 409) {
+                toast.error("Ambos candidatos necesitan un análisis antes de compararse.");
+            } else if (error.status === 404) {
+                toast.error("Uno de los candidatos ya no existe.");
+            } else {
+                toast.error("Error al comparar. Verifica tu conexión.");
+            }
         } finally {
             setLoading(false);
         }

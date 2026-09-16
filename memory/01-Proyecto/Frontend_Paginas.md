@@ -20,9 +20,9 @@ tags: [veebot, frontend, react, paginas]
 | `/auth/handoff` | AuthHandoff | Token en la URL → `localStorage` del subdominio | Pública |
 | `/onboarding` | Onboarding | POST `/onboarding` (empresa, subdominio, nicho, colores, admin) | Pública |
 | `/contact`, `/faq`, `/terms`, `/privacy` | Estáticas | POST `/contact` | Pública |
-| `/dashboard` | Dashboard + `useDashboard` | candidatos, historial del chat, **Gemini en el navegador**, guardar chat, borrar, enviar email | Auth |
-| `/digital-twin` | DigitalTwin | memoria del twin, `getById` (texto del CV), **Gemini en el navegador**, guardar y borrar memoria (`FREE_LIMIT = 3`) | Auth |
-| `/import` | ImportData | `upload`, **`analyzeCVWithGemini` en el navegador**, `saveAnalysis` (PATCH) | Auth |
+| `/dashboard` | Dashboard + `useDashboard` | candidatos, historial del chat, `featuresAPI.analyzeChat` (IA en el backend), borrar, enviar email | Auth |
+| `/digital-twin` | DigitalTwin | memoria del twin y `candidatesAPI.chatWithCandidate` (el backend arma el RAG); el conteo lo devuelve el backend | Auth |
+| `/import` | ImportData | `upload` y refresco de `getAll()` hasta que el candidato tenga `analyzed_at`: el scoring lo hace el worker | Auth |
 | `/export` | DataExport | `getAll` y CSV/JSON generado en el cliente (gratis) | Auth |
 | `/settings` | Settings | `getMe`, `updateProfile` (incluye **role**), branding, contraseña, checkout, portal, borrar cuenta, seed | Auth |
 | `/upgrade` | Upgrade | `getMe`, checkout de Lemon (overlay) | Auth |
