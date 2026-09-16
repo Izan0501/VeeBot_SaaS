@@ -52,3 +52,4 @@ tags: [veebot, git, ramas]
 | `fix/analytics-date-parsing` | Fechas ISO en Analytics (el backend ya expone `created_at` ISO) | [[H14_Fechas_Sin_Anio]] |
 | `feature/plan-entitlements-ui` | El frontend lee los entitlements en vez de listas de roles | [[H17_Roles_Premium_Inconsistentes]] |
 | `fix/contact-rate-limit` | Rate limit o captcha en `/contact` | [[Tabla_Contact_Submissions]] |
+| `fix/eslint-react-doctor-plugin` | `npm run lint` falla en **36 archivos** con `Definition for rule 'react-doctor/…' was not found`: las directivas `eslint-disable` referencian un plugin que no está en `eslint.config.js` ni en `package.json`. Hay que instalarlo o quitar las directivas | Detectado el 2026-09-16 en la Parte C ([[Bitacora_refactor-ai-gateway-backend]]) |

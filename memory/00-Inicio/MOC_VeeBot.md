@@ -21,7 +21,7 @@ aliases: [Home, Inicio, Mapa VeeBot]
 | Migraciones DDL/DML | ✅ 16 migraciones integradas en `dev` (`2939300`), con la revisión 🔁 R27–R30 | [[Migraciones_SQL]] |
 | Verificación local (Supabase CLI + pgTAP) | ✅ 77/77 pgTAP · lint sin errores · E2E con GoTrue y Data API OK · vista 15 ms con 10k filas | [[Checklist_Verificacion]] · [[Inventario_Catalogo]] |
 | Backend sobre Supabase | ✅ `refactor/backend-supabase-data-layer`: checkpoints 2–5 (core, auth/candidatos, IA y workers, emails/pagos/Docker). 81 tests · sin nada de Mongo | [[Bitacora_refactor-backend-supabase-data-layer]] · [[Arquitectura_Backend]] |
-| IA del frontend | 🚧 `refactor/ai-gateway-backend` (creada, apilada sobre la del backend): es lo único que queda | [[Ramas_Git]] · [[Frontend_Paginas]] |
+| IA del frontend | ✅ `refactor/ai-gateway-backend`: las 4 pantallas usan los endpoints del backend, sin `geminiClient.js` ni `VITE_GEMINI_API_KEY` | [[Bitacora_refactor-ai-gateway-backend]] · [[Frontend_Paginas]] |
 
 ## 1 · Proyecto
 - [[Stack_Tecnologico]]: monorepo, dependencias e infraestructura.

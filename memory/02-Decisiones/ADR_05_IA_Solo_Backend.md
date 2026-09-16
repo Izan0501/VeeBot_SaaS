@@ -1,10 +1,10 @@
 ---
 tipo: adr
 dominio: ia
-estado: aprobado
+estado: implementado
 confirmado_por_usuario: 2026-09-14
-rama: refactor/db-structure
-actualizado: 2026-09-14
+rama: refactor/ai-gateway-backend
+actualizado: 2026-09-16
 tags: [veebot, adr, ia, gemini, seguridad]
 ---
 
@@ -21,9 +21,14 @@ tags: [veebot, adr, ia, gemini, seguridad]
 - El rol `authenticated` **no tiene GRANT ni políticas** de escritura en esas tablas ([[RLS_Base_y_Grants]]).
 
 ## Consecuencias
-- El cambio de código se hace en `refactor/ai-gateway-backend` ([[Ramas_Git]]).
+- El cambio de código se hizo en `refactor/ai-gateway-backend` ([[Ramas_Git]] · [[Bitacora_refactor-ai-gateway-backend]]).
 - Costos, tokens y latencia quedan trazables.
 - Las cuotas se consumen de forma atómica ([[Cuota_Atomica]]).
+
+## Estado ✅ (2026-09-16)
+- **Backend:** las cuatro features corren en `server/api/ai.py` y `server/workers/ai_scoring.py`, detrás de `integrations/gemini.py`.
+- **Frontend:** se eliminó `client/src/api/geminiClient.js` y las cuatro pantallas (`ImportData`, `useDashboard`, `DigitalTwin`, `Comparator`) llaman a los endpoints del backend. `VITE_GEMINI_API_KEY` salió del `client/.env` ([[Variables_Entorno]]).
+- **Consecuencia observable:** la clave de Gemini ya no viaja en el bundle y ningún cliente puede fijar un score ([[H04_Score_Falsificable]]) ni saltear la cuota ([[H10_Paywall_No_Atomico]]).
 
 ## Relacionado
 [[Flujo_Scoring]] · [[Flujo_Digital_Twin]] · [[Flujo_Versus_AI]] · [[Flujo_Asistente_Dashboard]] · [[Integridad_Service_Role]]

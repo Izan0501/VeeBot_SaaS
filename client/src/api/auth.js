@@ -41,33 +41,8 @@ export const authAPI = {
         return data;
     },
 
-    verifyEmail: async (email) => {
-        const res = await fetch(`${API_URL}/auth/verify-email`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email })
-        });
-
-        const text = await res.text();
-        const data = text ? JSON.parse(text) : {};
-
-        if (!res.ok) throw new Error(data.detail || 'Email no encontrado');
-        return data;
-    },
-
-    resetPasswordDirect: async (email, newPassword) => {
-        const res = await fetch(`${API_URL}/auth/reset-password-direct`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, new_password: newPassword })
-        });
-
-        const text = await res.text();
-        const data = text ? JSON.parse(text) : {};
-
-        if (!res.ok) throw new Error(data.detail || 'Error al cambiar clave');
-        return data;
-    },
+    // `verifyEmail` y `resetPasswordDirect` se eliminaron: sus endpoints responden 410
+    // porque permitían enumerar usuarios y cambiar contraseñas sin autenticación (H03).
 
     // --- RUTAS PROTEGIDAS (Requieren Token) ---
 

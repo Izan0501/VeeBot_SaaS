@@ -59,6 +59,18 @@ tags: [veebot, verificacion, pgtap, checklist]
 - [ ] **E2E completo en una sola corrida.** La cuota gratuita de Gemini se agota (`429 RESOURCE_EXHAUSTED`) a las ~15 llamadas: los últimos pasos se verificaron en corridas distintas.
 - [x] Sin residuos después de cada corrida: tenants, usuarios, candidatos, documentos, chunks, análisis, conversaciones, `ai_requests`, comparaciones, emails, entrevistas, suscripciones, webhooks, contactos, colas y objetos de Storage en 0.
 
+## Frontend sin IA en el navegador (Parte C, 2026-09-16)
+> `cd client && npm run build` · `npm run dev` ([[Bitacora_refactor-ai-gateway-backend]]).
+
+- [x] **`npm run build` en verde** (2,33 s). La advertencia de chunks > 500 kB es previa.
+- [x] 0 referencias a `geminiClient`, `groq`, `VITE_GEMINI` o a las funciones de endpoints retirados en `client/src`.
+- [x] `client/src/api/geminiClient.js` eliminado; `groq-sdk` fuera del `package.json`; `client/.env` sin variables.
+- [x] Las 4 pantallas llaman al backend: `ImportData` espera por `analyzed_at`, `useDashboard` usa `analyzeChat`, `DigitalTwin` usa `chatWithCandidate` y `Comparator` usa `compareCandidates`.
+- [x] Los clientes de API preservan `status` y `detail`, así que la UI distingue el 403 de cuota del error de red.
+- [x] `npm run dev` sirve `http://localhost:5173` y los subdominios de tenant (`acme.localhost:5173`). Con el binding por defecto **no** responde `127.0.0.1:5173`.
+- [ ] **`npm run lint` en verde.** Falla desde antes de esta rama: 36 archivos usan directivas de un plugin `react-doctor` ausente. En los 7 archivos tocados bajó de 24 a 19 errores. Rama: `fix/eslint-react-doctor-plugin`.
+- [ ] **Click-through manual de la UI** contra el backend vivo (lo hace el usuario).
+
 ## Matriz cross-tenant (pgTAP 001)
 - [x] B1 no ve ni modifica nada de T1: candidatos, análisis, vista, plantillas, logs de IA y tenant.
 - [x] A2 (recruiter) no ve las conversaciones ni los mensajes de A1.

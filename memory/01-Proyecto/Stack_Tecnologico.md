@@ -33,8 +33,8 @@ tags: [veebot, stack, infraestructura]
 ## Frontend
 - **Fuera de Docker** (2026-09-16): se levanta con `cd client && npm run dev` en el host. Resuelve la API con `VITE_API_URL` o `http://127.0.0.1:8000`, que es el puerto que publica el contenedor del server. Se eliminaron `client/Dockerfile` y `client/.dockerignore`, y `vite.config.js` ya no necesita `host: true` ni polling del watcher.
 - Cliente HTTP propio con `fetch` (`client/src/api/*`). El token se guarda en `localStorage` y en una cookie de dominio.
-- IA en el navegador: `client/src/api/geminiClient.js` con `VITE_GEMINI_API_KEY` → [[ADR_05_IA_Solo_Backend]].
-- `groq-sdk` sigue en `client/package.json` aunque ya no se usa (inf).
+- **Sin IA en el navegador** (2026-09-16): se eliminó `client/src/api/geminiClient.js` y las cuatro pantallas llaman a los endpoints del backend ([[ADR_05_IA_Solo_Backend]] · [[Bitacora_refactor-ai-gateway-backend]]).
+- `groq-sdk` se quitó de `client/package.json`: no lo importaba ningún archivo.
 - Multi-tenant por subdominio: `TenantContext.jsx`, `utils/domain.js` y la ruta de handoff `/auth/handoff`.
 
 ## Servicios externos
