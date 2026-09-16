@@ -2,7 +2,7 @@
 tipo: git
 dominio: git
 estado: vigente
-rama: refactor/backend-supabase-data-layer
+rama: fix/dockerignore-merge-markers
 actualizado: 2026-09-16
 tags: [veebot, git, ramas]
 ---
@@ -15,18 +15,20 @@ tags: [veebot, git, ramas]
 ## Rama activa
 | Rama | Base | Merge a | Alcance |
 |---|---|---|---|
-| `refactor/backend-supabase-data-layer` | `dev` (`47fa552`) | `dev`, en la misma ventana que `refactor/ai-gateway-backend` | Reescritura de `server/` sobre Supabase ([[Bitacora_refactor-backend-supabase-data-layer]] · [[ADR_13_Acceso_Datos_Backend]] · [[ADR_14_Auth_Proxy_Transitorio]] · [[Contrato_API_Compat]] · [[H19_Runtime_Python_Divergente]]) |
+| `fix/dockerignore-merge-markers` | `dev` (`69e632c`) | `dev` | El `.dockerignore` de la raíz arrastraba marcadores de conflicto sin resolver desde `87717da` |
 
 ## Integradas en `dev`
-| Rama | Commits | Alcance |
+> Verificado con `git merge-base --is-ancestor` el 2026-09-16: **las siete están contenidas en `dev`**, cuyo tip es `69e632c`. La columna "Tip" es el último commit de cada rama.
+
+| Rama | Tip | Alcance |
 |---|---|---|
 | `refactor/db-structure` | `0cfba2f`, merge `92fd52d` | 15 migraciones Supabase, RLS, funciones, datos de referencia, tests pgTAP, bóveda `memory/` y `supabase/config.toml` ([[Bitacora_refactor-db-structure]]) |
 | `fix/db-review-hardening` | `f5f5d55`, merge `2939300` | Revisión post-suspensión: migración `20260915120000_review_hardening.sql` (🔁 R27–R30), 77 tests pgTAP e [[Inventario_Catalogo]] |
-
-## Próximas ramas (decididas por el usuario el 2026-09-15)
-| Rama | Base | Alcance |
-|---|---|---|
-| `refactor/ai-gateway-backend` | Apilada sobre la rama del backend | **Solo frontend:** ImportData, Dashboard, DigitalTwin y Comparator pasan a usar la IA del backend; se retiran `geminiClient.js`, `VITE_GEMINI_API_KEY` y `groq-sdk`. Se integra en `dev` junto con el backend ([[ADR_05_IA_Solo_Backend]] · [[H16_Gemini_Config_Ignorada]]). **Lista para empezar** desde el 2026-09-16: los endpoints de IA que consume el frontend ya existen ([[Bitacora_refactor-backend-supabase-data-layer]]) |
+| `refactor/backend-supabase-data-layer` | `8723259` | Reescritura de `server/` sobre Supabase, checkpoints 2–5 ([[Bitacora_refactor-backend-supabase-data-layer]] · [[ADR_13_Acceso_Datos_Backend]] · [[ADR_14_Auth_Proxy_Transitorio]] · [[Contrato_API_Compat]] · [[H19_Runtime_Python_Divergente]]) |
+| `refactor/ai-gateway-backend` | `0616bbf` | Parte C: las 4 pantallas consumen la IA del backend; sin `geminiClient.js` ni `VITE_GEMINI_API_KEY` ([[Bitacora_refactor-ai-gateway-backend]] · [[ADR_05_IA_Solo_Backend]]) |
+| `fix/docker-jwt-issuer` | `0dd54fe` | `SUPABASE_JWT_ISSUER` fijado en el compose, con aviso al arrancar y test ([[Variables_Entorno]]) |
+| `fix/worker-resilience-and-ui` | `6328e3d` | Resiliencia del worker, ingesta concurrente, sidebar y un solo grupo en OrbStack ([[Colas_pgmq]] · [[Stack_Tecnologico]]) |
+| `feature/ai-multi-provider` | `3664dba` | Proveedor de IA por feature con fallback cruzado; migraciones 17 y 18 ([[ADR_15_Proveedor_IA_Multi]] · [[Bitacora_feature-ai-multi-provider]]) |
 
 > [!note] Sin producción
 > La versión con MongoDB no tiene usuarios reales. Por eso sus fallos no se parchean sobre Mongo: desaparecen al reescribir cada endpoint en la rama del backend.
@@ -34,13 +36,13 @@ tags: [veebot, git, ramas]
 ## Correcciones posteriores a la integración
 | Rama | Alcance |
 |---|---|
-| `fix/docker-jwt-issuer` (2026-09-16, sin integrar) | El contenedor alcanza Supabase por `host.docker.internal`, pero GoTrue firma el `iss` con `127.0.0.1`: el onboarding devolvía 502 y todo lo autenticado 401. El `docker-compose.yml` fija `SUPABASE_JWT_ISSUER`, `main.py` avisa al arrancar si no coinciden y hay un test que lo verifica ([[Variables_Entorno]]) |
-| `fix/worker-resilience-and-ui` (2026-09-16, sin integrar) | Cinco arreglos surgidos de usar la app: **(1)** el worker moría con `PoolTimeout` y dejaba las 4 colas sin consumidor (aislamiento por cola + pool a 20); **(2)** `ai_scoring` reintentaba para siempre un tenant borrado (`ForeignKeyViolation`) y ahora descarta; **(3)** backoff de 60 s ante 429 en vez de quemar cuota ([[Colas_pgmq]]); **(4)** la ingesta corría `pypdf` y el chunking en el event loop y en serie — ahora con `to_thread` y concurrencia 8 (12 CVs en 7,4 s); **(5)** el sidebar mostraba el UUID del JWT en lugar del nombre y el botón "Ser Premium" no navegaba; **(6)** OrbStack mostraba **dos grupos** porque Compose pasa el nombre de proyecto a minúsculas y el CLI de Supabase respeta el `project_id` tal cual — se unificó en `veebot_saas` y se agregó el `Makefile` ([[Stack_Tecnologico]]) |
-
-| `feature/ai-multi-provider` (2026-09-16, creada por el usuario; primer commit `201cb9f`) | La cuota gratuita de Gemini (20 req/día) clavaba el scoring al 20 %. Se agrega `provider` a [[Tabla_Prompt_Templates]], un gateway de Groq y un router con fallback cruzado: scoring en `gemini-3.5-flash-lite` (llega a 100 CVs), conversacional en `openai/gpt-oss-120b`. Incluye el arreglo de una carrera del worker: registrar un fallo de IA para un tenant ya borrado tumbaba el handler y el mensaje giraba para siempre ([[ADR_15_Proveedor_IA_Multi]] · [[Colas_pgmq]] · [[Bitacora_feature-ai-multi-provider]]) |
+| `fix/docker-jwt-issuer` (2026-09-16, integrada en `dev`) | El contenedor alcanza Supabase por `host.docker.internal`, pero GoTrue firma el `iss` con `127.0.0.1`: el onboarding devolvía 502 y todo lo autenticado 401. El `docker-compose.yml` fija `SUPABASE_JWT_ISSUER`, `main.py` avisa al arrancar si no coinciden y hay un test que lo verifica ([[Variables_Entorno]]) |
+| `fix/worker-resilience-and-ui` (2026-09-16, integrada en `dev`) | Cinco arreglos surgidos de usar la app: **(1)** el worker moría con `PoolTimeout` y dejaba las 4 colas sin consumidor (aislamiento por cola + pool a 20); **(2)** `ai_scoring` reintentaba para siempre un tenant borrado (`ForeignKeyViolation`) y ahora descarta; **(3)** backoff de 60 s ante 429 en vez de quemar cuota ([[Colas_pgmq]]); **(4)** la ingesta corría `pypdf` y el chunking en el event loop y en serie — ahora con `to_thread` y concurrencia 8 (12 CVs en 7,4 s); **(5)** el sidebar mostraba el UUID del JWT en lugar del nombre y el botón "Ser Premium" no navegaba; **(6)** OrbStack mostraba **dos grupos** porque Compose pasa el nombre de proyecto a minúsculas y el CLI de Supabase respeta el `project_id` tal cual — se unificó en `veebot_saas` y se agregó el `Makefile` ([[Stack_Tecnologico]]) |
+| `feature/ai-multi-provider` (2026-09-16, integrada en `dev`; tip `3664dba`) | La cuota gratuita de Gemini (20 req/día) clavaba el scoring al 20 %. Se agrega `provider` a [[Tabla_Prompt_Templates]], un gateway de Groq y un router con fallback cruzado: scoring en `gemini-3.5-flash-lite` (llega a 100 CVs), conversacional en `openai/gpt-oss-120b`. Incluye el arreglo de una carrera del worker: registrar un fallo de IA para un tenant ya borrado tumbaba el handler y el mensaje giraba para siempre ([[ADR_15_Proveedor_IA_Multi]] · [[Colas_pgmq]] · [[Bitacora_feature-ai-multi-provider]]) |
+| `fix/dockerignore-merge-markers` (2026-09-16) | El `.dockerignore` de la raíz arrastraba **marcadores de conflicto sin resolver** desde el merge `87717da` (2026-04-22), y era el único archivo del repo con ellos. El lado HEAD era un superconjunto estricto del otro, así que la resolución conserva `.agents/` y `skills-lock.json` (existen, no están trackeados y ya figuran en `.gitignore`). Hoy el archivo es **inerte** —el único contexto de build es `./server`, donde manda `server/.dockerignore`— pero queda correcto por si se buildea desde la raíz |
 
 ## Absorbidas por `refactor/backend-supabase-data-layer`
-> ✅ **Al 2026-09-16 estos hallazgos están cerrados** en los checkpoints 3–5 ([[Bitacora_refactor-backend-supabase-data-layer]]): ninguna de estas ramas hace falta. La parte de frontend de `refactor/ai-gateway-backend` sigue pendiente.
+> ✅ **Al 2026-09-16 estos hallazgos están cerrados** en los checkpoints 3–5 ([[Bitacora_refactor-backend-supabase-data-layer]]): ninguna de estas ramas hace falta. La parte de frontend de `refactor/ai-gateway-backend` también está hecha e integrada.
 
 | Rama que ya no se abre | Hallazgos |
 |---|---|
