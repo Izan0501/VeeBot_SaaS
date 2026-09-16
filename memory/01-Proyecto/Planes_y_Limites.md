@@ -34,5 +34,14 @@ tags: [veebot, planes, cuotas, producto]
 >
 > Cambiar un límite es un `UPDATE` sobre [[Tabla_Plan_Entitlements]], sin tocar código: [[Cuota_Atomica]].
 
+## Techo real: la cuota del proveedor de IA (medido el 2026-09-16)
+Los límites de la tabla son de **producto**; el límite operativo lo pone el proveedor de IA.
+
+- La subida escala bien: **12 CVs en 7,4 s** (0,62 s por CV) y `GET /candidates` respondió en **7 ms** durante el procesamiento, así que 100 CVs son ~60 s de subida.
+- El scoring es el cuello: son **100 llamadas a la IA**. Con `gemini-2.5-flash` la cuota gratuita es de **20 requests por día**, así que el lote se clavaba: en la medición se analizó 1 de 12 y el resto quedó `rate_limited`.
+- **Por eso el scoring pasó a `gemini-3.5-flash-lite`** (~1.000 req/día): los 100 CVs entran en una sola tanda. ⚠️ `gemini-2.5-flash-lite` **no sirve**: está retirado y responde 404 aunque siga listado ([[ADR_15_Proveedor_IA_Multi]]). Las features conversacionales pasaron a Groq, que tiene su propia cuota ([[ADR_15_Proveedor_IA_Multi]]).
+- ⚠️ **Groq no sirve para el scoring masivo:** su plan gratuito tope es de 100k tokens/día y un CV cuesta ~2,5k, o sea ~40 CVs. Es el techo de tokens, no el de requests.
+- Los mensajes **no se pierden**: si los dos proveedores se saturan, la cola pausa 60 s y reintenta ([[Colas_pgmq]]), así que los CVs se analizan a medida que la cuota se libera.
+
 ## Relacionado
-[[ADR_03_Plan_vs_Rol]] · [[H10_Paywall_No_Atomico]] · [[H17_Roles_Premium_Inconsistentes]] · [[Lemon_Squeezy]]
+[[ADR_03_Plan_vs_Rol]] · [[H10_Paywall_No_Atomico]] · [[H17_Roles_Premium_Inconsistentes]] · [[Lemon_Squeezy]] · [[Colas_pgmq]]

@@ -10,7 +10,7 @@ tags: [veebot, migraciones, sql, supabase]
 # 🧾 Migraciones SQL (`supabase/migrations/`)
 
 > Se aplican en orden de nombre. Cada migración implementa las notas indicadas; si difieren, manda la nota ([[Protocolo_Agente]]).
-> **Estado:** las 16 migraciones se aplicaron con `supabase db reset` y se verificaron en local el 2026-09-15 ([[Checklist_Verificacion]]). Nombres exactos de cada objeto: [[Inventario_Catalogo]].
+> **Estado:** las 17 migraciones se aplicaron con `supabase db reset` y se verificaron en local el 2026-09-16, con 77/77 pgTAP y `db lint` sin errores ([[Checklist_Verificacion]]). Nombres exactos de cada objeto: [[Inventario_Catalogo]].
 
 | # | Archivo | Implementa | Estado |
 |---|---|---|---|
@@ -30,6 +30,7 @@ tags: [veebot, migraciones, sql, supabase]
 | 14 | `20260914121300_queues_cron.sql` | [[Colas_pgmq]], [[Cron_y_Retencion]], `private.purge_pending_tenants()` | ✅ |
 | 15 | `20260914121400_reference_data.sql` | Datos de producción: plans, entitlements, plantillas del sistema, prompts (`cv_scoring` v1 legacy y v2, versus, twin, asistente), subdominios reservados, vector index | ✅ |
 | 16 | `20260915120000_review_hardening.sql` | Revisión post-suspensión, rama `fix/db-review-hardening`: 🔁 R27 GRANT INSERT por columna en `candidates` ([[Tabla_Candidatos]]) · R28 tope de retención del plan ([[Cron_y_Retencion]]) · R29 sin INSERT directo en `tenant_memberships` ([[Tabla_Tenant_Memberships]]) · R30 autoría de plantillas ([[Tabla_Plantillas_Email]]) | ✅ |
+| 17 | `20260916200000_ai_multi_provider.sql` | Columna `provider` en [[Tabla_Prompt_Templates]] y versión nueva de los 4 prompts activos: scoring a `gemini-3.5-flash-lite`, conversacional a Groq ([[ADR_15_Proveedor_IA_Multi]]) | ✅ |
 | T1 | `supabase/tests/database/001_rls_cross_tenant.test.sql` | 43 aserciones: matriz cross-tenant, chats privados, solo backend, anon, revocación, columnas de INSERT (R27), altas solo por invitación (R29), autoría de plantillas (R30) | ✅ 43/43 |
 | T2 | `supabase/tests/database/002_integrity_quota_queues.test.sql` | 34 aserciones: FKs compuestas, CHECKs, cuota, guard, retención con tope del plan (R28) y `expires_at` explícito del backend (R27), pipeline, colas, auditoría, RESTRICT, RLS al 100 % | ✅ 34/34 |
 

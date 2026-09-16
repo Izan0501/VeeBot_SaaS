@@ -17,6 +17,8 @@ class PromptTemplate:
     temperature: float | None
     max_output_tokens: int | None
     response_schema: dict[str, Any] | None
+    # Proveedor preferido (ADR-15). Es una preferencia: `ai_router` usa el otro si este no puede.
+    provider: str = "google"
 
 
 class MissingPromptVariable(KeyError):

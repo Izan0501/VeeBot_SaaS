@@ -17,9 +17,11 @@ from api import ai, auth, candidates, emails, onboarding, payments, retired
 from core.db import close_pool, open_pool
 from core.errors import install_error_handlers
 from core.settings import Settings, get_settings
+from integrations.ai_router import AiRouter
 from integrations.embeddings import Embedder
 from integrations.gemini import GeminiGateway, create_gemini_client
 from integrations.gotrue import GoTrueClient
+from integrations.groq import GroqGateway
 from integrations.lemon import LemonClient
 from integrations.pinecone_store import PineconeStore, create_pinecone_index
 from integrations.smtp import SmtpSender
@@ -34,6 +36,31 @@ def _secret(valor: SecretStr | None) -> str | None:
     return valor.get_secret_value() if valor is not None else None
 
 
+async def warn_if_issuer_mismatch(settings: Settings) -> str | None:
+    """Compara el `iss` con el que GoTrue firma contra el que espera el backend.
+
+    Es el fallo silencioso más caro de este stack: la red funciona, el JWKS se descarga bien y aun así
+    cada request autenticado responde 401 y el onboarding 502. Pasa cuando el backend alcanza a Supabase
+    por una URL distinta de la externa de GoTrue, como en Docker ([[Variables_Entorno]]).
+
+    Solo avisa: no impide arrancar, porque el issuer puede resolverse recién al primer login.
+    """
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            response = await client.get(f"{settings.auth_url}/.well-known/openid-configuration")
+        issuer = response.json().get("issuer")
+    except Exception:
+        logger.info("No se pudo leer el issuer de GoTrue: se omite la comprobación")
+        return None
+    if issuer and issuer != settings.jwt_issuer:
+        logger.error(
+            "GoTrue firma con iss=%s pero se espera %s: los tokens se rechazarán con 401. "
+            "Definí SUPABASE_JWT_ISSUER con el primero.",
+            issuer, settings.jwt_issuer,
+        )
+    return issuer
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings: Settings = app.state.settings
@@ -45,12 +72,20 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     indice = create_pinecone_index(_secret(settings.pinecone_api_key), settings.pinecone_index_name)
     if indice is None:
         logger.warning("Sin Pinecone configurado: el RAG usa el texto del CV")
-    app.state.gemini = GeminiGateway(create_gemini_client(_secret(settings.gemini_api_key)))
     app.state.pinecone = PineconeStore(indice) if indice else None
     app.state.embedder = Embedder() if indice else None
     app.state.smtp = SmtpSender(settings.smtp_email, _secret(settings.smtp_password))
     async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS) as http:
         app.state.http = http
+        # Un proveedor por feature, con fallback cruzado (ADR-15). Groq usa este mismo cliente HTTP.
+        app.state.ai = AiRouter({
+            "google": GeminiGateway(create_gemini_client(_secret(settings.gemini_api_key))),
+            "groq": GroqGateway(
+                http, _secret(settings.groq_api_key), api_url=settings.groq_api_url
+            ),
+        })
+        if not (settings.gemini_api_key or settings.groq_api_key):
+            logger.warning("Sin GEMINI_API_KEY ni GROQ_API_KEY: las features de IA responderán 503")
         app.state.gotrue = GoTrueClient(
             http,
             settings.auth_url,
@@ -67,6 +102,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             store_id=settings.lemon_store_id,
             variant_id=settings.lemon_variant_id,
         )
+        await warn_if_issuer_mismatch(settings)
         yield
     await close_pool()
 

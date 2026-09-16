@@ -3,7 +3,7 @@ tipo: git
 dominio: git
 estado: vigente
 rama: refactor/backend-supabase-data-layer
-actualizado: 2026-09-15
+actualizado: 2026-09-16
 tags: [veebot, git, ramas]
 ---
 
@@ -30,6 +30,14 @@ tags: [veebot, git, ramas]
 
 > [!note] Sin producción
 > La versión con MongoDB no tiene usuarios reales. Por eso sus fallos no se parchean sobre Mongo: desaparecen al reescribir cada endpoint en la rama del backend.
+
+## Correcciones posteriores a la integración
+| Rama | Alcance |
+|---|---|
+| `fix/docker-jwt-issuer` (2026-09-16, sin integrar) | El contenedor alcanza Supabase por `host.docker.internal`, pero GoTrue firma el `iss` con `127.0.0.1`: el onboarding devolvía 502 y todo lo autenticado 401. El `docker-compose.yml` fija `SUPABASE_JWT_ISSUER`, `main.py` avisa al arrancar si no coinciden y hay un test que lo verifica ([[Variables_Entorno]]) |
+| `fix/worker-resilience-and-ui` (2026-09-16, sin integrar) | Cinco arreglos surgidos de usar la app: **(1)** el worker moría con `PoolTimeout` y dejaba las 4 colas sin consumidor (aislamiento por cola + pool a 20); **(2)** `ai_scoring` reintentaba para siempre un tenant borrado (`ForeignKeyViolation`) y ahora descarta; **(3)** backoff de 60 s ante 429 en vez de quemar cuota ([[Colas_pgmq]]); **(4)** la ingesta corría `pypdf` y el chunking en el event loop y en serie — ahora con `to_thread` y concurrencia 8 (12 CVs en 7,4 s); **(5)** el sidebar mostraba el UUID del JWT en lugar del nombre y el botón "Ser Premium" no navegaba; **(6)** OrbStack mostraba **dos grupos** porque Compose pasa el nombre de proyecto a minúsculas y el CLI de Supabase respeta el `project_id` tal cual — se unificó en `veebot_saas` y se agregó el `Makefile` ([[Stack_Tecnologico]]) |
+
+| `feature/ai-multi-provider` (2026-09-16, **sin crear**: `git` bloqueado por la licencia de Xcode) | La cuota gratuita de Gemini (20 req/día) clavaba el scoring al 20 %. Se agrega `provider` a [[Tabla_Prompt_Templates]], un gateway de Groq y un router con fallback cruzado: scoring en `gemini-3.5-flash-lite` (llega a 100 CVs), conversacional en `llama-3.3-70b-versatile` ([[ADR_15_Proveedor_IA_Multi]] · [[Bitacora_feature-ai-multi-provider]]) |
 
 ## Absorbidas por `refactor/backend-supabase-data-layer`
 > ✅ **Al 2026-09-16 estos hallazgos están cerrados** en los checkpoints 3–5 ([[Bitacora_refactor-backend-supabase-data-layer]]): ninguna de estas ramas hace falta. La parte de frontend de `refactor/ai-gateway-backend` sigue pendiente.

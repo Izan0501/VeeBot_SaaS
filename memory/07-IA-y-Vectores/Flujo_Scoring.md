@@ -7,14 +7,14 @@ actualizado: 2026-09-16
 tags: [veebot, gemini, scoring]
 ---
 
-# 🎯 Flujo: scoring de CV (Gemini 2.5 Flash)
+# 🎯 Flujo: scoring de CV (Gemini 3.5 Flash-Lite)
 
 **Disparador:** cola `ai_scoring` o re-análisis manual. **Ejecuta:** backend con service role ([[ADR_05_IA_Solo_Backend]]).
 
 1. `consume_quota(tenant, 'cv_uploads')` al subir el CV (no al analizar); si devuelve `false`, 403 "Premium Feature" ([[Cuota_Atomica]]).
 2. Carga el prompt activo `cv_scoring` ([[Tabla_Prompt_Templates]]) y `tenant_settings.ai_niche` y el umbral ([[Tabla_Tenant_Settings]]).
 3. Entrada: `extracted_text` (hasta ~6000 caracteres o los chunks más relevantes).
-4. Llamada a Gemini en modo JSON con `response_schema`: `{role, score, skills[], summary, score_breakdown}`.
+4. Llamada al proveedor que indica el template (`provider`, hoy `google` con `gemini-3.5-flash-lite`) en modo JSON: `{role, score, skills[], summary, score_breakdown}`. Si está saturado, el router reintenta con Groq y lo registra ([[ADR_15_Proveedor_IA_Multi]]).
 5. Inserta [[Tabla_AI_Requests]] (éxito o error, tokens, latencia, costo).
 6. **Transacción:**
    - Inserta [[Tabla_Candidate_Analyses]]; el trigger baja el `is_current` del análisis anterior.

@@ -33,7 +33,7 @@ aliases: [Home, Inicio, Mapa VeeBot]
 - [[Planes_y_Limites]]: planes, cuotas y decisiones de producto pendientes.
 
 ## 2 · Decisiones (ADR)
-[[ADR_01_Supabase_Auth]] · [[ADR_02_Tenant_Obligatorio]] · [[ADR_03_Plan_vs_Rol]] · [[ADR_04_Visibilidad_Pool_Chats_Privados]] · [[ADR_05_IA_Solo_Backend]] · [[ADR_06_FKs_Compuestas]] · [[ADR_07_Estado_Descompuesto]] · [[ADR_08_Postgres_Fuente_de_Verdad]] · [[ADR_09_Settings_por_Tenant]] · [[ADR_10_Esquemas]] · [[ADR_11_Claves_y_JWT]] · [[ADR_12_Nomenclatura]] · [[ADR_13_Acceso_Datos_Backend]] · [[ADR_14_Auth_Proxy_Transitorio]]
+[[ADR_01_Supabase_Auth]] · [[ADR_02_Tenant_Obligatorio]] · [[ADR_03_Plan_vs_Rol]] · [[ADR_04_Visibilidad_Pool_Chats_Privados]] · [[ADR_05_IA_Solo_Backend]] · [[ADR_06_FKs_Compuestas]] · [[ADR_07_Estado_Descompuesto]] · [[ADR_08_Postgres_Fuente_de_Verdad]] · [[ADR_09_Settings_por_Tenant]] · [[ADR_10_Esquemas]] · [[ADR_11_Claves_y_JWT]] · [[ADR_12_Nomenclatura]] · [[ADR_13_Acceso_Datos_Backend]] · [[ADR_14_Auth_Proxy_Transitorio]] · [[ADR_15_Proveedor_IA_Multi]]
 
 ## 3 · Estado actual (MongoDB)
 [[Mongo_tenants]] · [[Mongo_users]] · [[Mongo_candidates]] · [[Mongo_chats]] · [[Mongo_twins_chat]] · [[Mongo_user_usage]] · [[Pinecone_Actual]] · [[Gemini_Actual]] · [[Email_Actual]]
@@ -74,7 +74,7 @@ aliases: [Home, Inicio, Mapa VeeBot]
 [[Mapeo_Mongo_SQL]] · [[ETL_Runbook]]
 
 ## 11 · Git
-[[Ramas_Git]] · [[Bitacora_refactor-db-structure]] · [[Bitacora_refactor-backend-supabase-data-layer]] · [[Migraciones_SQL]]
+[[Ramas_Git]] · [[Bitacora_refactor-db-structure]] · [[Bitacora_refactor-backend-supabase-data-layer]] · [[Bitacora_refactor-ai-gateway-backend]] · [[Bitacora_feature-ai-multi-provider]] · [[Migraciones_SQL]]
 
 ## 12 · Verificación
 [[Checklist_Verificacion]] · [[Inventario_Catalogo]]

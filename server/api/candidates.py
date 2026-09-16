@@ -3,6 +3,7 @@
 La ingesta es el flujo crítico ([[Pipeline_Vectorial]]): Storage primero y una sola transacción después,
 para que no queden candidatos sin archivo ni archivos sin candidato.
 """
+import asyncio
 import csv
 import hashlib
 import io
@@ -35,6 +36,7 @@ router = APIRouter(tags=["Candidates"])
 
 CVS_BUCKET = "cvs"
 MAX_PDF_BYTES = 10 * 1024 * 1024  # igual que el límite del bucket (Storage_Buckets_y_Politicas)
+INGEST_CONCURRENCY = 8  # CVs en vuelo a la vez: acota las conexiones del pool y las subidas a Storage
 EMAIL_PATTERN = re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
 QUOTA_DETAIL = "Premium Feature"
 
@@ -71,7 +73,7 @@ async def _ingest_one(
     if len(contenido) > MAX_PDF_BYTES:
         return {"file": file.filename, "status": "error", "msg": "El PDF supera los 10 MB."}
 
-    sha256 = hashlib.sha256(contenido).hexdigest()
+    sha256 = await asyncio.to_thread(lambda: hashlib.sha256(contenido).hexdigest())
     async with user_tx(auth) as conn:
         existente = await repo.find_by_sha256(conn, tenant.tenant_id, sha256)
     if existente:
@@ -86,12 +88,14 @@ async def _ingest_one(
 
     candidate_id, document_id = str(uuid.uuid4()), str(uuid.uuid4())
     storage_path = f"{tenant.tenant_id}/{candidate_id}/{document_id}.pdf"
-    extraccion = extract_text(contenido)
+    # pypdf es CPU puro y bloquea el event loop: con 100 CVs congelaba toda la API
+    extraccion = await asyncio.to_thread(extract_text, contenido)
     nombre = _candidate_name(file.filename or "")
 
     await storage.upload(CVS_BUCKET, storage_path, contenido, "application/pdf")
     try:
-        trozos = chunk_text(extraccion.text, tokenizer) if extraccion.ok else []
+        # El tokenizer también es CPU puro
+        trozos = await asyncio.to_thread(chunk_text, extraccion.text, tokenizer) if extraccion.ok else []
         async with system_tx(auth) as conn:
             await repo.insert_candidate(
                 conn, candidate_id=candidate_id, tenant_id=tenant.tenant_id, full_name=nombre,
@@ -140,18 +144,25 @@ async def upload_cvs(
     if not files:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "No se enviaron archivos.")
 
+    # Concurrencia acotada: el cuello de botella es Storage y Postgres, no la CPU.
+    # En serie, 100 CVs tardaban minutos con la API bloqueada.
+    limite = asyncio.Semaphore(INGEST_CONCURRENCY)
+
+    async def ingerir(file: UploadFile) -> dict[str, Any]:
+        async with limite:
+            return await _ingest_one(file, auth=auth, tenant=tenant, storage=storage, tokenizer=tokenizer)
+
+    resultados = await asyncio.gather(*(ingerir(file) for file in files), return_exceptions=True)
+
     creados: list[dict[str, Any]] = []
     errores: list[dict[str, Any]] = []
-    for file in files:
-        try:
-            resultado = await _ingest_one(file, auth=auth, tenant=tenant, storage=storage, tokenizer=tokenizer)
-        except HTTPException:
-            raise
-        except Exception as exc:
-            logger.exception("Falló la ingesta de un CV")
-            errores.append({"file": file.filename, "status": "error", "msg": type(exc).__name__})
-            continue
-        if resultado.get("status") == "error":
+    for file, resultado in zip(files, resultados, strict=True):
+        if isinstance(resultado, HTTPException):
+            raise resultado  # cuota agotada: corta todo el lote
+        if isinstance(resultado, BaseException):
+            logger.exception("Falló la ingesta de %s", file.filename, exc_info=resultado)
+            errores.append({"file": file.filename, "status": "error", "msg": type(resultado).__name__})
+        elif resultado.get("status") == "error":
             errores.append(resultado)
         else:
             creados.append(resultado)

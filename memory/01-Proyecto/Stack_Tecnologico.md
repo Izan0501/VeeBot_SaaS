@@ -16,14 +16,25 @@ tags: [veebot, stack, infraestructura]
 | `client/` | React 19, Vite 7, Tailwind, Framer Motion, Recharts, i18next, React Router 7 (:5173) |
 | `supabase/` | Configuración del CLI, migraciones y tests pgTAP ([[Migraciones_SQL]]) |
 | `memory/` | Esta bóveda ([[MOC_VeeBot]]) |
-| `docker-compose.yml` | **Solo backend** (2026-09-16): servicios `server` (uvicorn) y `worker` (`python -m workers`) en `veebot_net`. El frontend salió de Docker: corre en el host con `cd client && npm run dev` |
+| `docker-compose.yml` | **Solo backend** (2026-09-16): servicios `server` (uvicorn) y `worker` (`python -m workers`). Se unen a la **red del stack de Supabase** (`supabase_network_veebot_saas`, externa), así que llegan a `supabase_kong_veebot_saas:8000` y `supabase_db_veebot_saas:5432` por nombre. Declara `name: veebot_saas`, el **mismo** nombre de proyecto que usa el CLI de Supabase: así OrbStack muestra un solo grupo (ver abajo). **Fija `SUPABASE_JWT_ISSUER`** al que publica GoTrue ([[Variables_Entorno]]). El frontend corre en el host con `cd client && npm run dev` |
+| `Makefile` | Arranque en un comando (2026-09-16): `make up` (OrbStack → Supabase → `server` y `worker`), `make front`, `make logs`, `make down` (solo el backend), `make stop` (todo, incluido Supabase), `make test`, `make status` |
 | `.env` | Único archivo de configuración; **no** se versiona. El usuario eliminó `.env.example` el 2026-09-16: los nombres viven solo en [[Variables_Entorno]] |
+
+## Un solo grupo en OrbStack (2026-09-16)
+Docker Compose **normaliza el nombre de proyecto a minúsculas** y rechaza los que no lo estén (`invalid project name "VeeBot_SaaS": must consist only of lowercase alphanumeric characters, hyphens, and underscores`). El CLI de Supabase no pasa por ese binario: usa el `project_id` de `supabase/config.toml` tal cual y con él etiqueta `com.docker.compose.project` en contenedores **y volúmenes**. Con `project_id = "VeeBot_SaaS"` convivían dos grupos: `VeeBot_SaaS` (los 12 de Supabase) y `veebot_saas` (server y worker).
+
+El único punto de encuentro son las minúsculas: `project_id = "veebot_saas"` + `name: veebot_saas` en el compose → **un grupo de 14 contenedores**, que se levanta con `make up`.
+
+> [!warning] Consecuencias de compartir el nombre de proyecto
+> - `docker compose down` alcanza **también** a los 12 contenedores de Supabase. Los datos se conservan (volúmenes con nombre) y vuelven con `supabase start`. Para parar solo el backend: `make down`.
+> - **Nunca** pasar `--remove-orphans`: Compose considera "huérfanos" a los de Supabase porque no están en el `docker-compose.yml`.
+> - Renombrar el `project_id` **no** renombra los volúmenes: el CLI crea otros nuevos y vacíos, así que equivale a un `supabase db reset`. Y hay que pararlo **antes** de renombrar, porque el CLI localiza sus contenedores por el `project_id` vigente ([[Bitacora_refactor-ai-gateway-backend]]).
 
 ## Backend (`server/requirements.txt`, con versiones fijas desde el 2026-09-15)
 - **Web:** `fastapi`, `uvicorn`, `python-multipart`, `pydantic`, `pydantic-settings` (🆕, configuración), `email-validator` y `httpx`.
 - **Datos:** `psycopg[binary]` + `psycopg-pool`, con RLS por transacción ([[ADR_13_Acceso_Datos_Backend]]). **`pymongo` se retiró** en el checkpoint 5.
 - **Auth:** `PyJWT[crypto]` con el JWKS de Supabase ([[ADR_11_Claves_y_JWT]]). **`python-jose`, `passlib` y `bcrypt` se retiraron** ([[ADR_01_Supabase_Auth]]).
-- **IA:** `google-genai` (Gemini 2.5 Flash), detrás de `integrations/gemini.py` ([[ADR_05_IA_Solo_Backend]]).
+- **IA:** dos proveedores detrás de un router ([[ADR_15_Proveedor_IA_Multi]]): `google-genai` (Gemini 3.5 Flash-Lite) en `integrations/gemini.py` y **Groq** (`llama-3.3-70b-versatile`) en `integrations/groq.py`. Groq **no suma dependencia**: su API es compatible con OpenAI y se llama con el `httpx` compartido. El proveedor se elige por feature en [[Tabla_Prompt_Templates]] ([[ADR_05_IA_Solo_Backend]]).
 - **Vectores:** `pinecone`, `sentence-transformers` (`all-MiniLM-L6-v2`, 384 dimensiones) y `torch` CPU ([[Contrato_Pinecone]]).
 - **PDF:** `pypdf`. **`pdfplumber` se retiró.**
 - **Email y pagos:** `smtplib` y `httpx` (no hace falta `requests`). **`apscheduler` se retiró**: la limpieza la hace el cron de la base ([[Cron_y_Retencion]]).

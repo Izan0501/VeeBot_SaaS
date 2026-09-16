@@ -22,10 +22,15 @@ class Settings(BaseSettings):
     supabase_jwks_url: str | None = None
     supabase_jwt_issuer: str | None = None
     db_pool_min_size: int = 1
-    db_pool_max_size: int = 10
+    # Cada handler de cola abre varias transacciones cortas por mensaje y los workers corren 4 colas
+    # en paralelo: con 10 el pool se saturaba y `PoolTimeout` dejaba las colas sin consumidor.
+    db_pool_max_size: int = 20
 
     # IA y vectores
     gemini_api_key: SecretStr | None = None
+    # Groq es opcional (ADR-15): sin clave, el router manda todo a Gemini por fallback.
+    groq_api_key: SecretStr | None = None
+    groq_api_url: str = "https://api.groq.com/openai/v1"
     pinecone_api_key: SecretStr | None = None
     pinecone_index_name: str | None = None
 

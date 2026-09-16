@@ -217,3 +217,16 @@ async def test_onboarding_rechaza_subdominio_reservado_sin_dejar_usuario(api_cli
     async with system_tx() as conn:
         fila = await (await conn.execute("select id from auth.users where email = %s", (email,))).fetchone()
     assert fila is None, "si falla la RPC, el usuario creado se borra"
+
+
+async def test_el_issuer_de_gotrue_coincide_con_la_configuracion(settings, http_client):
+    """Si no coinciden, todo lo autenticado responde 401 aunque la red funcione ([[Variables_Entorno]])."""
+    from main import warn_if_issuer_mismatch
+
+    respuesta = await http_client.get(f"{settings.auth_url}/.well-known/openid-configuration")
+    assert respuesta.status_code == 200
+    assert respuesta.json()["issuer"] == settings.jwt_issuer, (
+        "GoTrue firma con otro `iss`: definí SUPABASE_JWT_ISSUER con el valor que publica GoTrue"
+    )
+    # La comprobación del arranque ve lo mismo y no lanza excepciones
+    assert await warn_if_issuer_mismatch(settings) == settings.jwt_issuer

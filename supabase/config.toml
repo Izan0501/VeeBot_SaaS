@@ -2,7 +2,10 @@
 # https://supabase.com/docs/guides/local-development/cli/config
 # A string used to distinguish different Supabase projects on the same host. Defaults to the
 # working directory name when running `supabase init`.
-project_id = "VeeBot_SaaS"
+# Minúsculas a propósito: Docker Compose rechaza los nombres de proyecto con mayúsculas, así que es
+# el único valor que puede compartir con el `name` del docker-compose.yml y dejar un solo grupo en
+# OrbStack (memory/01-Proyecto/Stack_Tecnologico.md). Cambiarlo crea volúmenes nuevos y vacíos.
+project_id = "veebot_saas"
 
 [api]
 enabled = true

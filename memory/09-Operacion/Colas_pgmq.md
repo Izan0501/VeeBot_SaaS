@@ -30,7 +30,9 @@ tags: [veebot, pgmq, colas, workers]
   - `ai_scoring`: [[Flujo_Scoring]] completo, en una transacción.
   - `email_outbox`: reclama el mensaje (`queued`/`failed` → `sending`) en una sola sentencia, envía por SMTP y marca `sent` o `failed`; se rinde tras 3 intentos ([[Flujo_Emails]]).
   - `storage_cleanup`: borra el objeto del bucket; si ya no está, no hace nada (idempotente).
-- **Idempotencia:** `upsert` vuelve a leer los chunks y solo procesa los que siguen `pending` o `failed`; un mensaje repetido no duplica vectores porque el ID es determinista ([[Contrato_Pinecone]]). `ai_scoring` no crea un análisis nuevo si ya hay uno vigente para ese documento.
+- **Idempotencia:** `upsert` vuelve a leer los chunks y solo procesa los que siguen `pending` o `failed`; un mensaje repetido no duplica vectores porque el ID es determinista ([[Contrato_Pinecone]]). `ai_scoring` no crea un análisis nuevo si ya hay uno vigente para ese documento. `ai_scoring` también **descarta** el mensaje si el tenant o el candidato ya no existen: reintentarlo solo daría `ForeignKeyViolation`.
+- **Backoff ante 429 (`RateLimited`):** si el proveedor de IA responde saturado, el router **primero prueba con el otro proveedor** ([[ADR_15_Proveedor_IA_Multi]]); solo si los dos están agotados el handler corta el lote y el bucle **pausa la cola 60 s**. Los mensajes vuelven solos al vencer su visibilidad. Sin esto, un lote de 10 mensajes quemaba 3 reintentos del gateway por mensaje: con 12 CVs se midieron **38 llamadas fallidas** contra la cuota ([[Planes_y_Limites]]).
+- **Aislamiento entre colas:** un error al leer una cola (por ejemplo `PoolTimeout`) se registra y se reintenta, y `asyncio.gather` usa `return_exceptions`. Antes, un fallo en cualquiera de las cuatro **mataba el proceso entero** y dejaba todo sin consumidor.
 - **Sin Pinecone configurado** el handler marca los chunks `failed` con `sync_error` y archiva el mensaje: no reintenta indefinidamente en desarrollo.
 
 ## Seguridad

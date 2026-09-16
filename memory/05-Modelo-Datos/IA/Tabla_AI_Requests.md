@@ -5,7 +5,7 @@ estado: verificado-local
 schema: public
 migracion: 20260914120500_ai.sql
 rama: fix/db-review-hardening
-actualizado: 2026-09-15
+actualizado: 2026-09-16
 tags: [veebot, tabla, ia, logs, costos]
 ---
 
@@ -18,7 +18,7 @@ tags: [veebot, tabla, ia, logs, costos]
 | user_id | uuid | FK→`auth.users` SET NULL | null = job del sistema |
 | feature | ai_feature | NN | — |
 | prompt_template_id | uuid | FK→[[Tabla_Prompt_Templates]] SET NULL | — |
-| provider / model | text | NN (`google` / `gemini-2.5-flash`) | — |
+| provider / model | text | NN (`google` o `groq` / el modelo usado) | Lo escribe el backend con **quién respondió de verdad**: si el fallback cambió de proveedor, queda el que sirvió, no el del template ([[ADR_15_Proveedor_IA_Multi]]) |
 | candidate_id | uuid | FK `(tenant_id, candidate_id)`→candidates SET NULL (candidate_id) | — |
 | conversation_id | uuid | FK `(tenant_id, conversation_id)`→[[Tabla_AI_Conversations]] SET NULL (conversation_id) | — |
 | status | ai_request_status | NN | — |

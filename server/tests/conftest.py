@@ -194,7 +194,7 @@ async def api_client(settings, db_pool, http_client, gotrue, storage, fake_gemin
     app = create_app(settings)
     app.state.http, app.state.gotrue, app.state.storage = http_client, gotrue, storage
     app.state.tokenizer = WhitespaceTokenizer()
-    app.state.gemini = fake_gemini
+    app.state.ai = fake_gemini
     app.state.smtp, app.state.lemon = fake_smtp, fake_lemon
     # Sin Pinecone: se ejercita la degradación documentada (RAG sobre `extracted_text`)
     app.state.pinecone = app.state.embedder = None

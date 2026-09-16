@@ -11,13 +11,13 @@ from typing import Any
 from fastapi import APIRouter, Body, Depends, Form, HTTPException, status
 from pydantic import BaseModel
 
-from api.deps import get_embedder, get_gemini, get_pinecone
+from api.deps import get_ai, get_embedder, get_pinecone
 from core.auth import get_auth
 from core.context import AuthContext, TenantContext
 from core.db import system_tx, user_tx
 from core.tenancy import get_tenant
 from domain import rag
-from integrations.gemini import ChatTurn, GeminiError
+from integrations.ai_base import AiError, ChatTurn
 from repositories import ai_requests, candidates as candidates_repo, chunks as chunks_repo
 from repositories import comparisons as comparisons_repo, conversations
 from repositories.prompts import get_active_prompt
@@ -68,7 +68,7 @@ def _history(rows: list[dict[str, Any]]) -> list[ChatTurn]:
 
 
 async def _log_failed_call(
-    *, tenant_id: str, template: Any, error: GeminiError, auth: AuthContext, **extra: Any
+    *, tenant_id: str, template: Any, error: AiError, auth: AuthContext, **extra: Any
 ) -> None:
     """En transacción aparte: la del flujo puede haberse revertido."""
     try:
@@ -88,7 +88,7 @@ async def dashboard_assistant(
     query: str = Form(...),
     tenant: TenantContext = Depends(get_tenant),
     auth: AuthContext = Depends(get_auth),
-    gemini: Any = Depends(get_gemini),
+    ai: Any = Depends(get_ai),
     store: Any = Depends(get_pinecone),
     embedder: Any = Depends(get_embedder),
 ) -> dict[str, Any]:
@@ -114,10 +114,10 @@ async def dashboard_assistant(
         contexto = rag.candidates_context(filas)
 
     try:
-        resultado = await gemini.generate(
+        resultado = await ai.generate(
             template, {"candidates_context": contexto, "user_message": query}, _history(historial)
         )
-    except GeminiError as error:
+    except AiError as error:
         await _log_failed_call(
             tenant_id=tenant.tenant_id, template=template, error=error, auth=auth, conversation_id=conversation_id
         )
@@ -180,7 +180,7 @@ async def digital_twin_chat(
     query: str = Form(...),
     tenant: TenantContext = Depends(get_tenant),
     auth: AuthContext = Depends(get_auth),
-    gemini: Any = Depends(get_gemini),
+    ai: Any = Depends(get_ai),
     store: Any = Depends(get_pinecone),
     embedder: Any = Depends(get_embedder),
 ) -> dict[str, Any]:
@@ -207,12 +207,12 @@ async def digital_twin_chat(
     )
 
     try:
-        resultado = await gemini.generate(
+        resultado = await ai.generate(
             template,
             {"candidate_name": nombre, "cv_context": contexto or "Sin información del CV.", "user_message": query},
             _history(historial),
         )
-    except GeminiError as error:
+    except AiError as error:
         await _log_failed_call(
             tenant_id=tenant.tenant_id, template=template, error=error, auth=auth,
             candidate_id=candidate_id, conversation_id=conversation_id,
@@ -295,7 +295,7 @@ async def compare_candidates(
     data: CompareRequest = Body(...),
     tenant: TenantContext = Depends(get_tenant),
     auth: AuthContext = Depends(get_auth),
-    gemini: Any = Depends(get_gemini),
+    ai: Any = Depends(get_ai),
     store: Any = Depends(get_pinecone),
     embedder: Any = Depends(get_embedder),
 ) -> dict[str, Any]:
@@ -347,8 +347,8 @@ async def compare_candidates(
         }
 
     try:
-        resultado = await gemini.generate(template, variables)
-    except GeminiError as error:
+        resultado = await ai.generate(template, variables)
+    except AiError as error:
         await _log_failed_call(tenant_id=tenant.tenant_id, template=template, error=error, auth=auth)
         raise
 
