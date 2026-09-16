@@ -1,9 +1,9 @@
 ---
 tipo: flujo
 dominio: ia
-estado: aprobado
-rama: refactor/db-structure
-actualizado: 2026-09-15
+estado: implementado
+rama: refactor/backend-supabase-data-layer
+actualizado: 2026-09-16
 tags: [veebot, gemini, asistente, rag]
 ---
 
@@ -16,3 +16,7 @@ tags: [veebot, gemini, asistente, rag]
 5. Se insertan [[Tabla_AI_Requests]] y los mensajes en [[Tabla_AI_Messages]].
 
 Reemplaza `/analyze`, `/chats/save` y `/chats/history` ([[Mongo_chats]]). Limpiar el chat = DELETE de la conversación (solo el dueño).
+
+## Detalles de implementación (checkpoint 4)
+- Sin Pinecone (o sin resultados) el contexto son los candidatos mejor puntuados de [[Vista_Candidate_List]], con el mismo formato: nombre, rol, score y hasta 5 skills.
+- `usage_count` de `GET /chats/history` sale de `usage_counters` (`ai_dashboard_queries`), no de contar mensajes: borrar el chat no devuelve consultas.

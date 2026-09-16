@@ -3,7 +3,7 @@ tipo: proyecto
 dominio: proyecto
 estado: vigente
 rama: refactor/backend-supabase-data-layer
-actualizado: 2026-09-15
+actualizado: 2026-09-16
 tags: [veebot, configuracion, seguridad]
 ---
 
@@ -11,6 +11,9 @@ tags: [veebot, configuracion, seguridad]
 
 > [!danger] Esta nota nunca contiene valores
 > Solo se registran nombres, ubicación y destino. Los valores locales de Supabase salen de `supabase status`.
+
+> [!note] Sin `.env.example` (2026-09-16)
+> El usuario lo eliminó: esta nota es la única lista de nombres. `server/core/settings.py` lee el `.env` de la raíz del repositorio.
 
 ## Actuales
 | Variable | Archivo | Uso | Destino |

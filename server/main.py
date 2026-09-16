@@ -1,65 +1,95 @@
+"""Aplicación FastAPI sobre Supabase (Arquitectura_Backend).
+
+El `lifespan` abre el pool de Postgres, un `httpx.AsyncClient` compartido por GoTrue y Storage, y los
+clientes de IA y vectores; así no se crea nada al importar el módulo y los tests pueden armar la app con
+clientes propios (falsos donde corresponda).
+
+Las rutas de emails y pagos vuelven en el checkpoint 5: hasta entonces siguen en `routes/`, sobre Mongo,
+y no se montan porque el token ya es un JWT de Supabase.
+"""
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from pydantic import SecretStr
 
-# import Services
-from services import cleanup_expired_candidates
+from api import ai, auth, candidates, onboarding, retired
+from core.db import close_pool, open_pool
+from core.errors import install_error_handlers
+from core.settings import Settings, get_settings
+from integrations.embeddings import Embedder
+from integrations.gemini import GeminiGateway, create_gemini_client
+from integrations.gotrue import GoTrueClient
+from integrations.pinecone_store import PineconeStore, create_pinecone_index
+from integrations.storage import StorageClient
 
-# import Routes
-from routes import auth, candidates, features, payments, communications, onboarding
+logger = logging.getLogger("veebot.main")
+logging.basicConfig(level=logging.INFO)
+HTTP_TIMEOUT_SECONDS = 20.0
 
-# ── App Initialization ──────────────────────────────────────────────────────
-# max_request_body_size: 500 MB — soporta hasta ~100 PDFs por carga
-_500_MB = 500 * 1024 * 1024
 
-app = FastAPI(
-    title="VeeBot API - AI Recruiter",
-)
+def _secret(valor: SecretStr | None) -> str | None:
+    return valor.get_secret_value() if valor is not None else None
 
-# ── CORS ─────────────────────────────────────────────────────────────────────
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:3000",
-    ],
-    # Covers any *.localhost:5173 origin (tenant subdomains in local dev)
-    allow_origin_regex=r"http://[a-z0-9\-]+\.localhost:5173",
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
-# ── Multipart upload size (Starlette level) ──────────────────────────────────
-# Starlette expone FORM_MAX_SIZE a través de FormData.
-# El límite real lo controlamos desde uvicorn con --limit-max-requests
-# y desde el servidor con el header Content-Length. El semaphore en el
-# endpoint ya controla la concurrencia en el procesamiento.
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    settings: Settings = app.state.settings
+    await open_pool(
+        settings.database_url.get_secret_value(),
+        min_size=settings.db_pool_min_size,
+        max_size=settings.db_pool_max_size,
+    )
+    indice = create_pinecone_index(_secret(settings.pinecone_api_key), settings.pinecone_index_name)
+    if indice is None:
+        logger.warning("Sin Pinecone configurado: el RAG usa el texto del CV")
+    app.state.gemini = GeminiGateway(create_gemini_client(_secret(settings.gemini_api_key)))
+    app.state.pinecone = PineconeStore(indice) if indice else None
+    app.state.embedder = Embedder() if indice else None
+    async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS) as http:
+        app.state.http = http
+        app.state.gotrue = GoTrueClient(
+            http,
+            settings.auth_url,
+            settings.supabase_publishable_key.get_secret_value(),
+            settings.supabase_secret_key.get_secret_value(),
+        )
+        app.state.storage = StorageClient(
+            http, settings.storage_url, settings.supabase_secret_key.get_secret_value()
+        )
+        yield
+    await close_pool()
 
-# ── Cleanup Scheduler ────────────────────────────────────────────────────────
-scheduler = AsyncIOScheduler()
 
-@app.on_event("startup")
-async def start_scheduler():
-    scheduler.add_job(cleanup_expired_candidates, "interval", hours=24)
-    scheduler.start()
-    print("⏰ Scheduler de limpieza automática activado (Ciclo: 24h)")
-    cleanup_expired_candidates()
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    app = FastAPI(title="VeeBot API - AI Recruiter", lifespan=lifespan)
+    app.state.settings = settings
 
-@app.on_event("shutdown")
-async def stop_scheduler():
-    scheduler.shutdown()
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_origin_regex=settings.cors_origin_regex,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    install_error_handlers(app)
 
-# ── Route Inclusions ──────────────────────────────────────────────────────────
-app.include_router(auth.router, tags=["Auth"])
-app.include_router(onboarding.router, tags=["Onboarding"])
-app.include_router(candidates.router, tags=["Candidates"])
-app.include_router(features.router, tags=["Features"])
-app.include_router(payments.router, tags=["Payments"])
-app.include_router(communications.router, tags=["Communications"])
+    app.include_router(auth.router)
+    app.include_router(onboarding.router)
+    app.include_router(candidates.router)
+    app.include_router(ai.router)
+    app.include_router(retired.router)
 
-# ── Health Check ──────────────────────────────────────────────────────────────
-@app.get("/")
-def read_root():
-    return {"status": "online", "message": "VeeBot API is running 🚀"}
+    @app.get("/")
+    def read_root() -> dict[str, str]:
+        return {"status": "online", "message": "VeeBot API is running 🚀"}
+
+    return app
+
+
+app = create_app()

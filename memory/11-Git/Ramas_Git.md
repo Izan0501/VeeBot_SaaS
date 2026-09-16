@@ -15,7 +15,7 @@ tags: [veebot, git, ramas]
 ## Rama activa
 | Rama | Base | Merge a | Alcance |
 |---|---|---|---|
-| `refactor/backend-supabase-data-layer` | `dev` (`2939300`) | `dev`, en la misma ventana que `refactor/ai-gateway-backend` | Reescritura de `server/` sobre Supabase ([[Bitacora_refactor-backend-supabase-data-layer]] · [[ADR_13_Acceso_Datos_Backend]] · [[ADR_14_Auth_Proxy_Transitorio]] · [[Contrato_API_Compat]] · [[H19_Runtime_Python_Divergente]]) |
+| `refactor/backend-supabase-data-layer` | `dev` (`47fa552`) | `dev`, en la misma ventana que `refactor/ai-gateway-backend` | Reescritura de `server/` sobre Supabase ([[Bitacora_refactor-backend-supabase-data-layer]] · [[ADR_13_Acceso_Datos_Backend]] · [[ADR_14_Auth_Proxy_Transitorio]] · [[Contrato_API_Compat]] · [[H19_Runtime_Python_Divergente]]) |
 
 ## Integradas en `dev`
 | Rama | Commits | Alcance |
@@ -26,7 +26,7 @@ tags: [veebot, git, ramas]
 ## Próximas ramas (decididas por el usuario el 2026-09-15)
 | Rama | Base | Alcance |
 |---|---|---|
-| `refactor/ai-gateway-backend` | Apilada sobre la rama del backend | **Solo frontend:** ImportData, Dashboard, DigitalTwin y Comparator pasan a usar la IA del backend; se retiran `geminiClient.js`, `VITE_GEMINI_API_KEY` y `groq-sdk`. Se integra en `dev` junto con el backend ([[ADR_05_IA_Solo_Backend]] · [[H16_Gemini_Config_Ignorada]]) |
+| `refactor/ai-gateway-backend` | Apilada sobre la rama del backend | **Solo frontend:** ImportData, Dashboard, DigitalTwin y Comparator pasan a usar la IA del backend; se retiran `geminiClient.js`, `VITE_GEMINI_API_KEY` y `groq-sdk`. Se integra en `dev` junto con el backend ([[ADR_05_IA_Solo_Backend]] · [[H16_Gemini_Config_Ignorada]]). **Lista para empezar** desde el 2026-09-16: los endpoints de IA que consume el frontend ya existen ([[Bitacora_refactor-backend-supabase-data-layer]]) |
 
 > [!note] Sin producción
 > La versión con MongoDB no tiene usuarios reales. Por eso sus fallos no se parchean sobre Mongo: desaparecen al reescribir cada endpoint en la rama del backend.
