@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { LogOut, Menu, Crown, Zap } from 'lucide-react';
 import { m, AnimatePresence } from 'framer-motion';
 
@@ -12,24 +12,22 @@ import { SidebarFooter } from './SidebarFooter';
 
 const Sidebar = ({ onOpenModal, toggleTheme, currentTheme, userRole }) => {
     const routerLocation = useLocation();
-    const { logout } = useAuth();
+    const navigate = useNavigate();
+    const { logout, user } = useAuth();
     const { tenant } = useTenant();
 
-    const [userEmail, setUserEmail] = useState(() => {
-        const token = localStorage.getItem('token');
-        if (!token) return 'Usuario';
-        try {
-            const payload = JSON.parse(atob(token.split('.')[1]));
-            return payload.sub || 'Usuario';
-        } catch (e) {
-            return 'Usuario';
-        }
-    });
+    // Antes se decodificaba el JWT y se mostraba `payload.sub`, que con Supabase es el UUID
+    // del usuario (con el JWT viejo era el email). Los datos ya vienen de GET /auth/me.
+    const userEmail = user?.email || 'Usuario';
+    const userName  = user?.name || userEmail.split('@')[0];
+
     const [isMobileMenuOpen, setIsMobile]   = useState(false);
     const [isCollapsed, setIsCollapsed]     = useState(false);
     const [showLogoutModal, setShowLogout]  = useState(false);
 
-    const isPremium = userRole === 'Premium' || userRole === 'Admin' || userRole === 'Reclutador';
+    // El plan es la fuente de verdad; `role` es la etiqueta legacy que deriva de él (H17)
+    const isPremium = user?.plan === 'agency' || ['Premium', 'Admin', 'Reclutador'].includes(userRole);
+    const goToUpgrade = useCallback(() => navigate('/upgrade'), [navigate]);
 
     const planConfig = isPremium ? {
         label:     'PRO MEMBER',
@@ -154,10 +152,12 @@ const Sidebar = ({ onOpenModal, toggleTheme, currentTheme, userRole }) => {
                     userRole={userRole}
                 />
 
-                <SidebarFooter 
+                <SidebarFooter
                     isPremium={isPremium}
                     planConfig={planConfig}
                     userEmail={userEmail}
+                    userName={userName}
+                    onUpgrade={goToUpgrade}
                     toggleTheme={toggleTheme}
                     currentTheme={currentTheme}
                     handleLogoutClick={handleLogoutClick}
