@@ -25,7 +25,7 @@ tags: [veebot, tabla, ia, logs, costos]
 | attempt_count | smallint | NN, default 1, CK ≥ 1 | reintentos 429/503 |
 | http_status / error_code / error_message | integer / text / text | null | — |
 | finish_reason | text | null | STOP, MAX_TOKENS, SAFETY… |
-| prompt_tokens / output_tokens / thinking_tokens / cached_tokens / total_tokens | integer | CK ≥ 0 | `usage_metadata` de Gemini |
+| prompt_tokens / output_tokens / thinking_tokens / cached_tokens / total_tokens | integer | CK ≥ 0 | `usage_metadata` de Gemini. Con Groq, `thinking_tokens` son los `reasoning_tokens` de los gpt-oss y se **restan** de `output_tokens`, porque su `completion_tokens` los incluye ([[ADR_15_Proveedor_IA_Multi]]) |
 | latency_ms | integer | CK ≥ 0 | — |
 | cost_usd | numeric(12,6) | CK ≥ 0 | con la tarifa vigente |
 | request_sha256 | text | CK hex | caché y deduplicación, sin guardar el prompt |

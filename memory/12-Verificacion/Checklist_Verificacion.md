@@ -58,7 +58,8 @@ tags: [veebot, verificacion, pgtap, checklist]
 - [x] **E2E con Gemini real** (`uvicorn` + `python -m workers` + PDFs sintéticos, sin Pinecone): onboarding, branding público, upload, scoring real, twin, asistente, versus con caché, export CSV, borrado de candidato con limpieza de Storage y borrado de cuenta.
 - [x] **Un solo grupo en OrbStack** (2026-09-16): 14 contenedores con el proyecto `veebot_saas` y `docker compose ls` con un único proyecto ([[Stack_Tecnologico]]).
 - [x] **Proveedor de IA por feature** (2026-09-16, migración 17): 17 migraciones desde cero, **90 pasados / 1 salteado** en pytest, 77/77 pgTAP, `db lint` sin errores y E2E real contra el contenedor con scoring en **3,0 s** (score 85) y cero residuos ([[ADR_15_Proveedor_IA_Multi]] · [[Bitacora_feature-ai-multi-provider]]).
-- [ ] **Falta `GROQ_API_KEY`**: las features conversacionales funcionan por fallback a Gemini, pero no se probó Groq en vivo ([[Variables_Entorno]]).
+- [x] **`GROQ_API_KEY` cargada** (2026-09-16): la key da acceso a 13 modelos y **no** incluye `llama-3.3-70b-versatile`. Se eligió `openai/gpt-oss-120b`, con `json_object` y `json_schema` estricto verificados en vivo (migración 18).
+- [x] **Groq en vivo** (2026-09-16): asistente, twin y versus respondieron `succeeded` con `provider = groq`; el versus devolvió JSON válido y su segunda llamada salió de caché. **92 pasados / 1 salteado**, scoring de 2 CVs en 4,0 s y cero residuos ([[Bitacora_feature-ai-multi-provider]]).
 - [ ] **E2E completo en una sola corrida.** La cuota gratuita de Gemini se agota (`429 RESOURCE_EXHAUSTED`) a las ~15 llamadas: los últimos pasos se verificaron en corridas distintas.
 - [x] Sin residuos después de cada corrida: tenants, usuarios, candidatos, documentos, chunks, análisis, conversaciones, `ai_requests`, comparaciones, emails, entrevistas, suscripciones, webhooks, contactos, colas y objetos de Storage en 0.
 

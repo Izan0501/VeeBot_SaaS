@@ -61,10 +61,17 @@ class AiScoringHandler:
         try:
             resultado = await self._ai.generate(template, {"cv_text": rag.truncate(texto, CV_TEXT_CHARS)})
         except AiError as error:
-            async with system_tx() as conn:
-                await ai_requests.log_failure(
-                    conn, tenant_id=tenant_id, template=template, error=error, candidate_id=candidate_id
-                )
+            # El registro va en su propia transacción y **no puede tumbar el handler**: entre el chequeo
+            # de existencia del tenant y esta línea el tenant puede haberse borrado, y entonces el insert
+            # en `ai_requests` falla con ForeignKeyViolation. Sin este try, la excepción sube al runner y
+            # el mensaje se reintenta para siempre (medido el 2026-09-16 con el teardown de los tests).
+            try:
+                async with system_tx() as conn:
+                    await ai_requests.log_failure(
+                        conn, tenant_id=tenant_id, template=template, error=error, candidate_id=candidate_id
+                    )
+            except Exception:
+                logger.exception("No se pudo registrar el ai_request fallido de %s", candidate_id)
             if error.request_status in RETRYABLE_STATUSES:
                 # Pausa toda la cola: seguir con el lote solo quemaría cuota con más 429
                 raise RateLimited(f"la IA respondió {error.code}") from error

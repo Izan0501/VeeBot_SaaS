@@ -41,9 +41,11 @@ Mismos prompts, esquemas y temperaturas: solo cambian proveedor y modelo ([[ADR_
 | feature | versión | proveedor | modelo | Por qué |
 |---|---|---|---|---|
 | cv_scoring | 3 | google | gemini-3.5-flash-lite | Volumen: ~1.000 req/día y sin tope diario de tokens, los 100 CVs entran |
-| versus | 2 | groq | llama-3.3-70b-versatile | Pocas llamadas y mejor razonamiento comparativo |
-| digital_twin | 2 | groq | llama-3.3-70b-versatile | Ídem, conversacional |
-| dashboard_assistant | 2 | groq | llama-3.3-70b-versatile | Ídem, conversacional |
+| versus | 3 | groq | openai/gpt-oss-120b | Pocas llamadas y mejor razonamiento comparativo |
+| digital_twin | 3 | groq | openai/gpt-oss-120b | Ídem, conversacional |
+| dashboard_assistant | 3 | groq | openai/gpt-oss-120b | Ídem, conversacional |
+
+Las v2 de esas tres features quedaron **inactivas**: apuntaban a `llama-3.3-70b-versatile`, que Groq retiró. Lo corrige la migración 18 (`20260916210000_groq_model_gpt_oss.sql`).
 
 > [!note] El `provider` es una preferencia, no una garantía
 > Si el proveedor del template está saturado o sin clave, el router usa el otro y lo deja registrado en [[Tabla_AI_Requests]].

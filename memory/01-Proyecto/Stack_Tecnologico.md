@@ -34,7 +34,7 @@ El único punto de encuentro son las minúsculas: `project_id = "veebot_saas"` +
 - **Web:** `fastapi`, `uvicorn`, `python-multipart`, `pydantic`, `pydantic-settings` (🆕, configuración), `email-validator` y `httpx`.
 - **Datos:** `psycopg[binary]` + `psycopg-pool`, con RLS por transacción ([[ADR_13_Acceso_Datos_Backend]]). **`pymongo` se retiró** en el checkpoint 5.
 - **Auth:** `PyJWT[crypto]` con el JWKS de Supabase ([[ADR_11_Claves_y_JWT]]). **`python-jose`, `passlib` y `bcrypt` se retiraron** ([[ADR_01_Supabase_Auth]]).
-- **IA:** dos proveedores detrás de un router ([[ADR_15_Proveedor_IA_Multi]]): `google-genai` (Gemini 3.5 Flash-Lite) en `integrations/gemini.py` y **Groq** (`llama-3.3-70b-versatile`) en `integrations/groq.py`. Groq **no suma dependencia**: su API es compatible con OpenAI y se llama con el `httpx` compartido. El proveedor se elige por feature en [[Tabla_Prompt_Templates]] ([[ADR_05_IA_Solo_Backend]]).
+- **IA:** dos proveedores detrás de un router ([[ADR_15_Proveedor_IA_Multi]]): `google-genai` (Gemini 3.5 Flash-Lite) en `integrations/gemini.py` y **Groq** (`openai/gpt-oss-120b`) en `integrations/groq.py`. Groq **no suma dependencia**: su API es compatible con OpenAI y se llama con el `httpx` compartido. El proveedor se elige por feature en [[Tabla_Prompt_Templates]] ([[ADR_05_IA_Solo_Backend]]).
 - **Vectores:** `pinecone`, `sentence-transformers` (`all-MiniLM-L6-v2`, 384 dimensiones) y `torch` CPU ([[Contrato_Pinecone]]).
 - **PDF:** `pypdf`. **`pdfplumber` se retiró.**
 - **Email y pagos:** `smtplib` y `httpx` (no hace falta `requests`). **`apscheduler` se retiró**: la limpieza la hace el cron de la base ([[Cron_y_Retencion]]).

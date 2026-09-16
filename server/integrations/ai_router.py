@@ -18,7 +18,7 @@ DEFAULT_PROVIDER = "google"
 # Al cambiar de proveedor hay que cambiar de modelo: el otro no conoce el nombre del modelo del template.
 FALLBACK_MODELS: dict[str, str] = {
     "google": "gemini-3.5-flash-lite",
-    "groq": "llama-3.3-70b-versatile",
+    "groq": "openai/gpt-oss-120b",
 }
 # Solo estas fallas justifican probar con el otro proveedor: un prompt inválido falla igual en los dos.
 FALLBACK_CODES = frozenset({"not_configured"})

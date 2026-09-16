@@ -101,8 +101,10 @@ def request_hash(provider: str, model: str, system_instruction: str, turns: list
 def load_json_lenient(text: str) -> Any:
     """Tolera respuestas envueltas en un bloque de código.
 
-    Hace falta con Groq: `llama-3.3-70b-versatile` no soporta `json_schema`, solo modo JSON básico, así
-    que el esquema del template es un contrato que validamos nosotros y no una garantía del proveedor.
+    Hace falta con Groq: el gateway pide modo JSON básico (`json_object`), así que el esquema del
+    template es un contrato que validamos nosotros y no una garantía del proveedor. `openai/gpt-oss-120b`
+    soporta además `json_schema` estricto, pero eso exige `additionalProperties: false` en el esquema
+    guardado, que hoy no lo trae (ADR-15).
     """
     try:
         return json.loads(text)

@@ -3,8 +3,9 @@
 Su API es compatible con OpenAI, así que no hace falta ningún SDK: se llama con el `httpx.AsyncClient`
 compartido del lifespan. Misma firma que `GeminiGateway.generate`, para que `ai_router` los use igual.
 
-Límite del plan gratuito de `llama-3.3-70b-versatile`: 1.000 req/día, 30 RPM y **100k tokens/día**. El
-techo de tokens es el que manda: por eso el scoring masivo se queda en Gemini ([[Planes_y_Limites]]).
+Cuota gratuita medida en los headers `x-ratelimit-*`: **1.000 requests y 8.000 tokens por ventana**. El
+techo de tokens es el que manda —~3 CVs por minuto— y por eso el scoring masivo se queda en Gemini
+([[Planes_y_Limites]]). Modelo activo: `openai/gpt-oss-120b`.
 """
 import asyncio
 import time
@@ -114,7 +115,12 @@ class GroqGateway:
 
         uso = cuerpo.get("usage") or {}
         prompt_tokens = uso.get("prompt_tokens")
+        # Los gpt-oss razonan antes de responder y `completion_tokens` **incluye** esos tokens. Se separan
+        # para que las columnas de `ai_requests` signifiquen lo mismo que con Gemini.
+        razonamiento = (uso.get("completion_tokens_details") or {}).get("reasoning_tokens")
         output_tokens = uso.get("completion_tokens")
+        if output_tokens is not None and razonamiento:
+            output_tokens = max(0, output_tokens - razonamiento)
         return AiResult(
             text=texto,
             data=datos,
@@ -123,13 +129,13 @@ class GroqGateway:
             finish_reason=finish_reason,
             prompt_tokens=prompt_tokens,
             output_tokens=output_tokens,
-            thinking_tokens=None,  # Groq no reporta tokens de razonamiento en estos modelos
+            thinking_tokens=razonamiento,
             cached_tokens=None,
             total_tokens=uso.get("total_tokens"),
             latency_ms=latency_ms,
             attempt_count=attempt,
             request_sha256=sha256,
-            cost_usd=estimate_cost_usd(template.model, prompt_tokens, output_tokens, None),
+            cost_usd=estimate_cost_usd(template.model, prompt_tokens, output_tokens, razonamiento),
         )
 
     def _payload(

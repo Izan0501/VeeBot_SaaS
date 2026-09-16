@@ -2,6 +2,7 @@
 import pytest
 
 from core.db import system_tx
+from integrations.ai_base import AiError
 from integrations.gemini import GeminiError
 from integrations.pinecone_store import PineconeStore, candidate_prefix, vector_id
 from repositories import queues
@@ -179,6 +180,41 @@ async def test_ai_scoring_analiza_auto_rechaza_y_es_idempotente(api_client, user
             "select count(*) as n from public.candidate_analyses where tenant_id = %s::uuid", (user.tenant_id,)
         )).fetchone()
     assert total["n"] == 1
+
+
+async def test_ai_scoring_sobrevive_a_un_tenant_borrado_mientras_llamaba_a_la_ia(api_client, user_factory):
+    """La carrera real: el tenant existe al empezar y desaparece antes de registrar el fallo.
+
+    `log_failure` insertaba entonces en `ai_requests` con una FK que ya no apunta a nada, la
+    `ForeignKeyViolation` subía al runner y el mensaje se reintentaba para siempre. Medido el
+    2026-09-16 con el teardown de los tests borrando tenants mientras el worker estaba en vuelo.
+    """
+    user = await user_factory()
+    await _purgar(queues.AI_SCORING)
+    await _subir(api_client, user)
+
+    class BorraElTenantYFalla:
+        """Reproduce la carrera de forma determinista: borra el tenant y recién entonces falla."""
+
+        def __init__(self, tenant_id: str) -> None:
+            self.tenant_id = tenant_id
+            self.calls: list[str] = []
+
+        async def generate(self, template, variables, history=None):
+            self.calls.append(template.feature)
+            async with system_tx() as conn:
+                await conn.execute("delete from public.tenants where id = %s::uuid", (self.tenant_id,))
+            raise AiError(
+                "La IA no pudo responder a este contenido.", 422, code="blocked", request_status="blocked",
+                attempt_count=1, latency_ms=10, request_sha256="c" * 64, provider="google",
+            )
+
+    fake = BorraElTenantYFalla(user.tenant_id)
+    stats = await drain_once(queues.AI_SCORING, AiScoringHandler(fake))
+
+    assert fake.calls == ["cv_scoring"], "la IA se llamó una vez"
+    assert stats.errors == [], f"ninguna excepción debe subir al runner, y subió: {stats.errors}"
+    assert (stats.archived, stats.retried) == (1, 0), "un fallo no reintentable se archiva, no gira"
 
 
 async def test_ai_scoring_reintenta_si_la_ia_esta_saturada(api_client, user_factory):
