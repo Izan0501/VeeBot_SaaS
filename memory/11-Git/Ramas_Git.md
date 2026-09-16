@@ -32,6 +32,8 @@ tags: [veebot, git, ramas]
 > La versión con MongoDB no tiene usuarios reales. Por eso sus fallos no se parchean sobre Mongo: desaparecen al reescribir cada endpoint en la rama del backend.
 
 ## Absorbidas por `refactor/backend-supabase-data-layer`
+> ✅ **Al 2026-09-16 estos hallazgos están cerrados** en los checkpoints 3–5 ([[Bitacora_refactor-backend-supabase-data-layer]]): ninguna de estas ramas hace falta. La parte de frontend de `refactor/ai-gateway-backend` sigue pendiente.
+
 | Rama que ya no se abre | Hallazgos |
 |---|---|
 | `fix/secure-password-reset` | [[H03_Escalada_Privilegios_y_Reset]] |

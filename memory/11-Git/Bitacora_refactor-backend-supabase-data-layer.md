@@ -18,7 +18,7 @@ tags: [veebot, bitacora, backend]
 | 2 | ADRs, `core/` (settings, pool, JWT/JWKS, tenant), integraciones y repositorios transversales | ✅ 2026-09-15 |
 | 3 | Auth (proxy), onboarding y candidatos, con el `main.py` nuevo | ✅ 2026-09-16 |
 | 4 | IA (twin, asistente, versus) y workers de colas | ✅ 2026-09-16 |
-| 5 | Emails (render y envío), pagos (Lemon Squeezy), limpieza de Mongo, Docker y tests E2E | ⏳ |
+| 5 | Emails (render y envío), pagos (Lemon Squeezy), limpieza de Mongo, Docker y tests E2E | ✅ 2026-09-16 |
 | 6 | Frontend en `refactor/ai-gateway-backend` | ⏳ |
 
 ## 2026-09-15: arranque
@@ -131,10 +131,48 @@ tags: [veebot, bitacora, backend]
 - Cubierto: contexto del asistente tomado del pool, historial con roles `user`/`ai`, cuota de starter agotada al 4.º mensaje sin llegar a la IA, borrar el chat sin devolver cuota, twin con el CV en el contexto y el turno anterior como historial, twin de otro tenant en 404, borrar la memoria sin devolver cuota, fallo `rate_limited` registrado y sin mensajes huérfanos, Versus con 400 (mismo candidato), 404 (ajeno), 409 (sin análisis) y 403 en starter, caché que no vuelve a llamar a Gemini ni consume cuota y que se reorienta al invertir el orden, `vector_sync` con IDs y metadata del [[Contrato_Pinecone]] sin PII, degradación sin Pinecone, borrado por prefijo desde el trigger, reconcile que borra huérfanos y re-encola lo pendiente, mensaje envenenado abandonado tras 5 intentos, y `ai_scoring` con auto-rechazo, motivo en el historial de etapas, skills deduplicadas e idempotencia.
 - Sin residuos: usuarios, tenants, candidatos, chunks, análisis, conversaciones, mensajes, `ai_requests`, comparaciones, colas, suscripciones y objetos de Storage quedaron en 0.
 
-**Pendiente para el checkpoint 5**
-- Emails ([[Flujo_Emails]]) con render escapado ([[H18_HTML_Injection_Emails]]), plantillas y `email_outbox`.
-- Pagos ([[Lemon_Squeezy]]): checkout, webhook idempotente con degradación ([[H11_Webhook_Sin_Degradacion]]) y portal.
-- Limpieza de Mongo (`database.py`, `security.py`, `services.py`, `config.py`, `utils.py`, `routes/`), Dockerfile `python:3.14-slim` y servicio `worker` en compose ([[H19_Runtime_Python_Divergente]]).
-- E2E del recorrido completo con Gemini real y `python -m workers`.
-
 > Ya se puede abrir `refactor/ai-gateway-backend` (Parte C): los endpoints de IA que consume el frontend existen ([[Ramas_Git]]).
+
+## 2026-09-16: checkpoint 5 · emails, pagos, limpieza y Docker ✅
+
+**Código nuevo en `server/`**
+- `api/emails.py`: plantillas (GET/POST), envío al candidato, reporte de talento y formulario de contacto ([[Flujo_Emails]]).
+- `api/payments.py`: checkout, webhook y portal ([[Lemon_Squeezy]]).
+- `domain/email_render.py`: render con `html.escape` en cada valor y asunto sin CR/LF ([[H18_HTML_Injection_Emails]]).
+- `integrations/smtp.py` y `integrations/lemon.py`; `repositories/emails.py` y `repositories/billing.py`.
+- `workers/email_outbox.py` y `workers/storage_cleanup.py`: ya corren las **cuatro** colas ([[Colas_pgmq]]).
+- `scripts/init_pinecone.py` reemplaza a `init_db.py`.
+
+**Limpieza de Mongo (cierra la convivencia)**
+- Se borraron `database.py`, `security.py`, `services.py`, `config.py`, `utils.py`, `schemas.py`, `init_db.py` y todo `routes/`. Ningún módulo nuevo los importaba, así que el borrado fue directo.
+- `requirements.txt` sin `pymongo`, `python-jose`, `passlib`, `bcrypt`, `apscheduler`, `requests`, `pdfplumber` ni `python-dotenv`.
+
+**Infraestructura (pedido del usuario: frontend fuera de Docker)**
+- `docker-compose.yml` queda **solo con backend**: `server` (uvicorn) y `worker` (`python -m workers`), con ancla YAML compartida. Se borraron `client/Dockerfile` y `client/.dockerignore`, y `vite.config.js` perdió `host: true` y el polling del watcher.
+- El frontend se levanta en el host con `cd client && npm run dev`; resuelve la API con `VITE_API_URL` o `http://127.0.0.1:8000`, que es el puerto que publica el contenedor.
+- **Trampa resuelta:** dentro del contenedor `127.0.0.1` es el propio contenedor. El compose apunta a `host.docker.internal` por defecto y admite `SUPABASE_URL_DOCKER`/`DATABASE_URL_DOCKER` para la nube ([[Variables_Entorno]]).
+- Dockerfile en `python:3.14-slim`, sin `build-essential`, con usuario sin privilegios: **cierra [[H19_Runtime_Python_Divergente]]**.
+
+**Decisiones tomadas al implementar**
+- El envío es **asíncrono**: la petición deja `email_messages` en `queued` y encola `email_outbox`. Así el cambio de etapa, la entrevista y el registro entran en una sola transacción y un SMTP caído no pierde el email.
+- `/contact` no usa `email_messages` (esa tabla exige tenant): guarda en [[Tabla_Contact_Submissions]] y avisa en el momento. Si SMTP falla, el mensaje ya quedó guardado.
+- El webhook **falla cerrado**: sin `custom_data.tenant_id`, con otra variante o con un evento no manejado responde `{"status": "ignored"}` y no toca ninguna suscripción. El plan se resuelve comparando el `variant_id` del payload con `LEMON_VARIANT_ID`, porque el seed de [[Tabla_Plans]] tiene `lemon_variant_id` en null.
+- El reclamo del outbox (`queued`/`failed` → `sending`) es una sola sentencia: dos workers no envían el mismo email.
+
+**Bug real encontrado por el E2E** (y el más interesante del checkpoint)
+- `DELETE /auth/me` fallaba con 409 en cuanto el tenant tenía **cualquier** fila de `subscriptions`, incluso expirada: la FK es `ON DELETE RESTRICT`.
+- Primer intento de arreglo (marcar `pending_deletion` y dejar el borrado al cron) **rompió otra cosa**: al borrar el usuario, la membresía cae por CASCADE y `private.guard_last_owner` rechaza que se vaya el último owner de un tenant que sigue existiendo → GoTrue devolvía 5xx y el endpoint, 502.
+- Antes de eso descarté por evidencia una hipótesis equivocada: revisé todas las FKs a `auth.users` y ninguna es RESTRICT/NO ACTION.
+- **Solución:** el mismo orden que usa `private.purge_pending_tenants()` — suscripciones terminadas → tenant → usuario. Queda como test de regresión en `test_borrar_cuenta_con_suscripciones` y documentado en [[Contrato_API_Compat]] y [[Cron_y_Retencion]].
+
+**Verificación**
+- `pytest`: **81 passed, 1 skipped** (11 casos nuevos de emails y pagos, más 2 de borrado de cuenta).
+- Cubierto: plantillas del sistema y del tenant, viewer sin permiso (403), escape del nombre de archivo malicioso y del mensaje de contacto, etapa + entrevista + motivo en el historial + encolado, fallback al reclutador sin email del candidato, cuota `emails_sent` (403 en starter), reporte con 409 sin análisis, worker que reintenta y no reenvía lo ya enviado, checkout/portal solo admin, firma inválida registrada con 401, payload repetido idempotente, alta que deja `plan = agency` / `role = Premium`, expiración que vuelve a `starter`/`Free`, y los tres casos de falla cerrada.
+- **Imagen Docker construida** (`docker compose build server`, 1,42 GB): dentro corre `python 3.14.7`, `fastapi 0.136.0`, `psycopg 3.3.5` y `torch 2.11.0+cpu`, las mismas versiones que el venv.
+- **E2E con Gemini real** (`uvicorn` + `python -m workers` + PDFs sintéticos, sin Pinecone para no escribir en el índice real del usuario): onboarding, branding público, `/auth/me`, upload de 2 CVs, **scoring real** (Ana 70–75 "Alto Potencial", Juan 0–18 "Bajo Potencial"), degradación `failed / pinecone no configurado`, detalle con el CV completo, Digital Twin, asistente, Versus y su caché invertida, export CSV, `ai_requests` con las 5 features en `succeeded`, borrado de candidato con limpieza del objeto por el worker, 409 con suscripción viva y borrado completo tras cancelar.
+- **Límite del E2E:** ninguna corrida completó los 15 pasos en un mismo proceso. La cuota gratuita de Gemini se agotó (`429 RESOURCE_EXHAUSTED` verificado con una llamada directa), así que Versus y el borrado final se verificaron en corridas distintas. El camino de Versus con Gemini real pasó en la corrida previa al arreglo del borrado.
+- Residuos en 0 tras cada corrida: tenants, usuarios, candidatos, emails, suscripciones, webhooks, contactos, colas y objetos de Storage (solo quedan las 3 plantillas del sistema, que son seed).
+
+**Pendiente para el checkpoint 6 (Parte C)**
+- Frontend en `refactor/ai-gateway-backend`: `ImportData`, `useDashboard`, `DigitalTwin` y `Comparator` pasan a los endpoints del backend; se borran `geminiClient.js`, `VITE_GEMINI_API_KEY` y `groq-sdk`.
+- Verificación: `npm run build`, lint y el recorrido de B7 desde la UI.

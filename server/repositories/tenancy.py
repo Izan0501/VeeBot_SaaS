@@ -137,8 +137,19 @@ async def sole_owner_tenants(conn: AsyncConnection, user_id: str) -> list[dict[s
     )).fetchall()
 
 
-async def delete_tenants(conn: AsyncConnection, tenant_ids: list[str]) -> int:
+async def purge_tenants(conn: AsyncConnection, tenant_ids: list[str]) -> int:
+    """Borra los tenants en el mismo orden que `private.purge_pending_tenants()` ([[Cron_y_Retencion]]).
+
+    Las suscripciones van primero porque su FK es **ON DELETE RESTRICT**: un tenant que alguna vez tuvo
+    suscripción no se puede borrar de una. El comprobante contable queda en
+    `platform.billing_webhook_events`, cuyo `tenant_id` es SET NULL.
+
+    Y el tenant tiene que desaparecer **antes** que el usuario: al borrar `auth.users` la membresía cae
+    por CASCADE, y `private.guard_last_owner` rechaza que se vaya el último owner de un tenant que sigue
+    existiendo.
+    """
     if not tenant_ids:
         return 0
+    await conn.execute("delete from public.subscriptions where tenant_id = any(%s::uuid[])", (tenant_ids,))
     cursor = await conn.execute("delete from public.tenants where id = any(%s::uuid[])", (tenant_ids,))
     return cursor.rowcount

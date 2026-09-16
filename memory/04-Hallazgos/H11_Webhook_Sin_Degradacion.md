@@ -2,9 +2,9 @@
 tipo: hallazgo
 dominio: billing
 severidad: alta
-estado: resuelto-en-modelo
-rama: refactor/db-structure
-actualizado: 2026-09-14
+estado: cerrado
+rama: refactor/backend-supabase-data-layer
+actualizado: 2026-09-16
 tags: [veebot, hallazgo, lemonsqueezy]
 ---
 
@@ -24,5 +24,9 @@ tags: [veebot, hallazgo, lemonsqueezy]
 - Idempotencia con `payload_sha256` en [[Tabla_Billing_Webhook_Events]].
 - Custom data `{tenant_id}` ([[Lemon_Squeezy]]).
 
-## Rama sugerida
-`feature/lemonsqueezy-subscription-lifecycle` ([[Ramas_Git]]).
+## Resolución ✅ (checkpoint 5, 2026-09-16)
+- `server/api/payments.py` valida la firma sobre el body crudo, registra el evento con su sha256 (idempotente) y **solo** identifica el tenant por `meta.custom_data.tenant_id`.
+- Maneja los eventos de baja: `subscription_cancelled`, `subscription_expired` y `subscription_payment_failed` actualizan el estado, y al expirar el tenant vuelve a starter.
+- Falla cerrado: sin `tenant_id`, con otra variante o con un evento desconocido responde `{"status": "ignored"}` y no toca ninguna suscripción.
+- Verificado en `server/tests/test_api_payments.py`: firma inválida (401 y registro), payload repetido (`duplicate`), alta que deja `plan = agency` y `role = Premium`, y expiración que devuelve a `starter`/`Free`.
+- La rama `feature/lemonsqueezy-subscription-lifecycle` queda absorbida en su parte de servidor ([[Ramas_Git]]).

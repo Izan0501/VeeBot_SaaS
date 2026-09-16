@@ -2,9 +2,9 @@
 tipo: hallazgo
 dominio: email
 severidad: alta
-estado: abierto
-rama: refactor/db-structure
-actualizado: 2026-09-14
+estado: cerrado
+rama: refactor/backend-supabase-data-layer
+actualizado: 2026-09-16
 tags: [veebot, hallazgo, email, xss]
 ---
 
@@ -19,6 +19,8 @@ tags: [veebot, hallazgo, email, xss]
 ## Impacto
 Phishing o contenido engañoso enviado desde el dominio de VeeBot; posible HTML malicioso en el buzón de soporte.
 
-## Resolución
-- `email_messages.body_html_rendered` se genera con escape ([[Flujo_Emails]]).
-- Rama `fix/email-html-escaping` ([[Ramas_Git]]).
+## Resolución ✅ (checkpoint 5, 2026-09-16)
+- `server/domain/email_render.py` escapa **todos** los valores con `html.escape` antes de armar el HTML, y el asunto viaja en texto plano sin CR/LF (también evita inyección de cabeceras SMTP).
+- `email_messages.body_html_rendered` guarda el HTML ya escapado ([[Flujo_Emails]]).
+- Verificado en `server/tests/test_api_emails.py`: un CV llamado `ana_<script>alert(1)</script>.pdf` sale como `&lt;script&gt;` en el cuerpo, y un mensaje de contacto con `<b>` queda escapado.
+- La rama `fix/email-html-escaping` queda absorbida por el refactor del backend ([[Ramas_Git]]).

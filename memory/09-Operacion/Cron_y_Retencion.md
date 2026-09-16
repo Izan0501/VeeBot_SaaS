@@ -18,6 +18,11 @@ tags: [veebot, pg_cron, retencion, gdpr]
 | `invitations_expire` | `30 3 * * *` | Borra invitaciones sin aceptar vencidas hace más de 7 días |
 | `tenant_purge` | `0 6 * * *` | Tenants en `pending_deletion` con `deleted_at` de hace más de 30 días y sin suscripción vigente: borra sus suscripciones terminadas y luego el tenant (el trigger encola `delete_namespace`) |
 
+> [!important] `DELETE /auth/me` purga en el acto, con el mismo orden
+> Cuando el usuario es único owner y no hay suscripción vigente, el backend borra **las suscripciones terminadas y después el tenant**, igual que `purge_pending_tenants`, y recién entonces el usuario en Auth ([[Contrato_API_Compat]]). Los dos pasos son obligatorios: la FK de `subscriptions` es `ON DELETE RESTRICT` y `guard_last_owner` no deja que se vaya el último owner de un tenant vivo.
+>
+> `pending_deletion` queda para el camino diferido (suspensión o baja administrativa de una organización), que es lo que recoge este cron.
+
 ## Cálculo de `expires_at` (trigger `candidate_set_expires_at`)
 La retención efectiva usa el **plan vigente como tope** (🔁 R11, R28):
 

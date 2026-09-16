@@ -81,6 +81,13 @@ async def cleanup_users(user_ids: list[str], gotrue: Any, storage: Any = None) -
         tenant_ids = [row["id"] for row in rows]
         await conn.execute("delete from public.subscriptions where tenant_id = any(%s::uuid[])", (tenant_ids,))
         await conn.execute("delete from public.tenants where id = any(%s::uuid[])", (tenant_ids,))
+        # Un tenant borrado por la API queda en `pending_deletion` con `created_by` nulo: lo purga el cron
+        # (`tenant_purge`) recién a los 30 días, así que acá se limpia a mano.
+        await conn.execute(
+            "delete from public.subscriptions where tenant_id in "
+            "(select id from public.tenants where status = 'pending_deletion')"
+        )
+        await conn.execute("delete from public.tenants where status = 'pending_deletion'")
         objetos = await (await conn.execute(
             "select bucket_id, name from storage.objects "
             "where not exists (select 1 from public.tenants t where t.id::text = split_part(name, '/', 1))"
@@ -160,19 +167,41 @@ def fake_gemini():
 
 
 @pytest.fixture(scope="session")
-async def api_client(settings, db_pool, http_client, gotrue, storage, fake_gemini):
+def fake_smtp():
+    """SMTP falso: los tests no mandan correos reales ni necesitan credenciales."""
+    from tests.helpers import FakeSmtp
+
+    return FakeSmtp()
+
+
+@pytest.fixture(scope="session")
+def fake_lemon():
+    from tests.helpers import FakeLemon
+
+    return FakeLemon()
+
+
+@pytest.fixture(scope="session")
+async def api_client(settings, db_pool, http_client, gotrue, storage, fake_gemini, fake_smtp, fake_lemon):
     """App real por ASGI, con los clientes de los fixtures: no abre puertos ni repite el pool."""
     from httpx import ASGITransport, AsyncClient
+    from pydantic import SecretStr
 
+    from core.settings import get_settings as get_settings_dependency
     from main import create_app
-    from tests.helpers import WhitespaceTokenizer
+    from tests.helpers import LEMON_VARIANT_ID, WEBHOOK_SECRET, WhitespaceTokenizer
 
     app = create_app(settings)
     app.state.http, app.state.gotrue, app.state.storage = http_client, gotrue, storage
     app.state.tokenizer = WhitespaceTokenizer()
     app.state.gemini = fake_gemini
+    app.state.smtp, app.state.lemon = fake_smtp, fake_lemon
     # Sin Pinecone: se ejercita la degradación documentada (RAG sobre `extracted_text`)
     app.state.pinecone = app.state.embedder = None
+    # El webhook firma con un secreto de prueba: nunca se usa el valor real del .env
+    app.dependency_overrides[get_settings_dependency] = lambda: settings.model_copy(
+        update={"lemon_webhook_secret": SecretStr(WEBHOOK_SECRET), "lemon_variant_id": LEMON_VARIANT_ID}
+    )
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://veebot.test") as client:
         yield client
 

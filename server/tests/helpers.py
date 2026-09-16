@@ -49,6 +49,66 @@ class WhitespaceTokenizer:
         return {"offset_mapping": [(m.start(), m.end()) for m in re.finditer(r"\S+", text)]}
 
 
+# Valores de prueba para el webhook de Lemon Squeezy: no se usa nada del .env real
+WEBHOOK_SECRET = "test-webhook-secret"
+LEMON_VARIANT_ID = "999999"
+
+
+class FakeSmtp:
+    """Emisor SMTP falso: registra los envíos y puede simular fallos."""
+
+    sender_email = "soporte@veebot-qa.dev"
+
+    def __init__(self) -> None:
+        self.sent: list[dict[str, Any]] = []
+        self.configured = True
+        self.fail: BaseException | None = None
+
+    def reset(self) -> None:
+        self.sent.clear()
+        self.configured = True
+        self.fail = None
+
+    async def send(self, *, to: str, subject: str, html_body: str, from_name: str = "VeeBot AI") -> str:
+        if self.fail is not None:
+            raise self.fail
+        self.sent.append({"to": to, "subject": subject, "html": html_body, "from_name": from_name})
+        return f"<{len(self.sent)}@veebot-qa.dev>"
+
+
+class FakeLemon:
+    """Pasarela falsa: devuelve URLs fijas y registra con qué datos se la llamó."""
+
+    checkout_url = "https://veebot.lemonsqueezy.com/checkout/test"
+    portal_url = "https://app.lemonsqueezy.com/billing/test"
+    fallback_portal_url = "https://app.lemonsqueezy.com/my-orders"
+
+    def __init__(self) -> None:
+        self.checkouts: list[dict[str, Any]] = []
+        self.portals: list[str | None] = []
+        self.configured = True
+        self.variant_id = LEMON_VARIANT_ID
+
+    def reset(self) -> None:
+        self.checkouts.clear()
+        self.portals.clear()
+
+    async def create_checkout(self, *, tenant_id: str, user_id: str, email: str | None) -> str:
+        self.checkouts.append({"tenant_id": tenant_id, "user_id": user_id, "email": email})
+        return self.checkout_url
+
+    async def customer_portal_url(self, customer_id: str | None) -> str:
+        self.portals.append(customer_id)
+        return self.portal_url if customer_id else self.fallback_portal_url
+
+
+def lemon_signature(body: bytes) -> str:
+    import hashlib
+    import hmac
+
+    return hmac.new(WEBHOOK_SECRET.encode(), body, hashlib.sha256).hexdigest()
+
+
 def gemini_result(text: str = "respuesta de prueba", data: Any = None, *, model: str = "gemini-2.5-flash") -> Any:
     """`GeminiResult` con tokens fijos, para que los tests comparen valores exactos."""
     from integrations.gemini import GeminiResult

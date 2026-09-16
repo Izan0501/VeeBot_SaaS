@@ -28,7 +28,8 @@ tags: [veebot, pgmq, colas, workers]
 - Handlers:
   - `vector_sync`: `upsert` (embebe los chunks `pending` y los marca `synced`), `delete_prefix`, `delete_namespace` y `reconcile`.
   - `ai_scoring`: [[Flujo_Scoring]] completo, en una transacción.
-  - `email_outbox` y `storage_cleanup` llegan en el checkpoint 5.
+  - `email_outbox`: reclama el mensaje (`queued`/`failed` → `sending`) en una sola sentencia, envía por SMTP y marca `sent` o `failed`; se rinde tras 3 intentos ([[Flujo_Emails]]).
+  - `storage_cleanup`: borra el objeto del bucket; si ya no está, no hace nada (idempotente).
 - **Idempotencia:** `upsert` vuelve a leer los chunks y solo procesa los que siguen `pending` o `failed`; un mensaje repetido no duplica vectores porque el ID es determinista ([[Contrato_Pinecone]]). `ai_scoring` no crea un análisis nuevo si ya hay uno vigente para ese documento.
 - **Sin Pinecone configurado** el handler marca los chunks `failed` con `sync_error` y archiva el mensaje: no reintenta indefinidamente en desarrollo.
 

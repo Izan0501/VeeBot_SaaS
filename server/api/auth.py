@@ -177,11 +177,15 @@ async def change_password(
 async def delete_account(
     auth: AuthContext = Depends(get_auth), gotrue: GoTrueClient = Depends(get_gotrue)
 ) -> dict[str, str]:
-    """Borra los tenants donde es único owner (cascadas y colas) y después el usuario en Auth."""
+    """Borra los tenants donde es único owner (cascadas y colas) y después el usuario en Auth.
+
+    El orden importa: primero las suscripciones terminadas (FK RESTRICT), después el tenant y recién
+    entonces el usuario, porque `guard_last_owner` no deja que se vaya el último owner de un tenant vivo.
+    """
     async with system_tx(auth) as conn:
         propios = await tenancy.sole_owner_tenants(conn, auth.user_id)
         if any(fila["has_live_subscription"] for fila in propios):
             raise HTTPException(status.HTTP_409_CONFLICT, LIVE_SUBSCRIPTION_DETAIL)
-        await tenancy.delete_tenants(conn, [fila["tenant_id"] for fila in propios])
+        await tenancy.purge_tenants(conn, [fila["tenant_id"] for fila in propios])
     await gotrue.admin_delete_user(auth.user_id)
     return {"message": "Cuenta eliminada permanentemente."}

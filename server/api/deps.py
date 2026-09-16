@@ -17,6 +17,15 @@ def get_storage(request: Request) -> StorageClient:
     return request.app.state.storage
 
 
+def get_smtp(request: Request) -> Any:
+    """Emisor SMTP. Si no hay credenciales, `configured` es False y el envío queda `failed`."""
+    return request.app.state.smtp
+
+
+def get_lemon(request: Request) -> Any:
+    return request.app.state.lemon
+
+
 def get_gemini(request: Request) -> Any:
     """Gateway de Gemini (ADR-05). Si no hay clave, el gateway responde 503 al usarse."""
     return request.app.state.gemini

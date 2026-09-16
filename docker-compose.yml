@@ -1,27 +1,39 @@
+# Solo el backend corre en contenedores (OrbStack). El frontend se levanta en el host con
+# `cd client && npm run dev`, porque resuelve la API con VITE_API_URL o http://127.0.0.1:8000.
+#
+# Dentro del contenedor, 127.0.0.1 es el propio contenedor: para llegar al stack local de Supabase
+# (que corre en el host) se usa host.docker.internal. Si apuntás a un proyecto en la nube, definí
+# SUPABASE_URL_DOCKER y DATABASE_URL_DOCKER en el .env con esas URLs.
+x-server: &server
+  build: ./server
+  env_file:
+    - .env
+  environment:
+    SUPABASE_URL: ${SUPABASE_URL_DOCKER:-http://host.docker.internal:54321}
+    DATABASE_URL: ${DATABASE_URL_DOCKER:-postgresql://postgres:postgres@host.docker.internal:54322/postgres}
+  volumes:
+    - ./server:/app
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  dns:
+    - 8.8.8.8
+    - 8.8.4.4
+  networks:
+    - veebot_net
+
 services:
   server:
-    build: ./server
+    <<: *server
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
     ports:
       - "8000:8000"
-    volumes:
-      - ./server:/app
-    env_file:
-      - .env
-    dns:
-      - 8.8.8.8
-      - 8.8.4.4
-    networks:
-      - veebot_net
 
-  client:
-    build: ./client
-    ports:
-      - "5173:5173"
-    volumes:
-      - ./client:/app
-      - /app/node_modules
-    networks:
-      - veebot_net
+  # Consumidores de las colas pgmq (memory/09-Operacion/Colas_pgmq.md)
+  worker:
+    <<: *server
+    command: ["python", "-m", "workers"]
+    depends_on:
+      - server
 
 networks:
   veebot_net:

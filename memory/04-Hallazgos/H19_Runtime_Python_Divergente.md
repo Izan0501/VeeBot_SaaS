@@ -2,9 +2,9 @@
 tipo: hallazgo
 dominio: operacion
 severidad: media
-estado: abierto
+estado: cerrado
 rama: refactor/backend-supabase-data-layer
-actualizado: 2026-09-15
+actualizado: 2026-09-16
 tags: [veebot, hallazgo, python, docker, dependencias]
 ---
 
@@ -19,7 +19,9 @@ tags: [veebot, hallazgo, python, docker, dependencias]
 - La imagen de Docker y el entorno local resuelven versiones distintas de las mismas librerías. Con 3.9, pip retrocede a versiones viejas (torch 2.11 ya no se publica para 3.9) y el comportamiento puede diferir entre local y contenedor.
 - Los builds no son reproducibles: cada `pip install` puede traer otra versión.
 
-## Resolución
-- En `refactor/backend-supabase-data-layer` ([[Ramas_Git]]): Dockerfile y venv con la misma versión de Python (3.14) y `requirements.txt` con versiones fijas.
-- Avance (2026-09-15, checkpoint 2): `requirements.txt` ya tiene versiones fijas y los tests usan `requirements-dev.txt`. Falta alinear el Dockerfile (checkpoint 5).
+## Resolución ✅ (checkpoint 5, 2026-09-16)
+- `requirements.txt` con versiones fijas desde el checkpoint 2; las de desarrollo, en `requirements-dev.txt`.
+- Dockerfile en `python:3.14-slim`, sin `build-essential` (todo resuelve por wheels), con usuario sin privilegios y sin `--reload` en la imagen.
+- **Verificado construyendo la imagen** (`docker compose build server`, 1,42 GB): dentro del contenedor corre `python 3.14.7`, `fastapi 0.136.0`, `psycopg 3.3.5` y `torch 2.11.0+cpu`, las mismas versiones que el venv local.
+- Se retiraron del `requirements.txt` `pymongo`, `python-jose`, `passlib`, `bcrypt`, `apscheduler`, `requests`, `pdfplumber` y `python-dotenv`, junto con los módulos que los usaban.
 - Ver [[Stack_Tecnologico]].
