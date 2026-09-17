@@ -3,7 +3,7 @@ tipo: git
 dominio: git
 estado: vigente
 rama: fix/dockerignore-merge-markers
-actualizado: 2026-09-16
+actualizado: 2026-09-17
 tags: [veebot, git, ramas]
 ---
 
@@ -15,10 +15,10 @@ tags: [veebot, git, ramas]
 ## Rama activa
 | Rama | Base | Merge a | Alcance |
 |---|---|---|---|
-| `fix/dockerignore-merge-markers` | `dev` (`69e632c`) | `dev` | El `.dockerignore` de la raíz arrastraba marcadores de conflicto sin resolver desde `87717da` |
+| `feature/supabase-cloud-project` | `dev` | `dev` | Subida del esquema al proyecto Supabase hospedado `veebot-saas` (`uwbjwwrrncpnxideqbmd`): las 18 migraciones por `apply_migration` del MCP, nota nueva [[Entorno_Nube]] y correcciones de notas ([[Variables_Entorno]] afirmaba que en la nube no hacía falta definir `SUPABASE_JWT_ISSUER`, y el MOC decía 16 migraciones y 81 tests) |
 
 ## Integradas en `dev`
-> Verificado con `git merge-base --is-ancestor` el 2026-09-16: **las siete están contenidas en `dev`**, cuyo tip es `69e632c`. La columna "Tip" es el último commit de cada rama.
+> Verificado con `git merge-base --is-ancestor`: **todas están contenidas en `dev`**, cuyo tip es `c4e3307` (2026-09-17). La columna "Tip" es el último commit de cada rama.
 
 | Rama | Tip | Alcance |
 |---|---|---|
@@ -29,6 +29,7 @@ tags: [veebot, git, ramas]
 | `fix/docker-jwt-issuer` | `0dd54fe` | `SUPABASE_JWT_ISSUER` fijado en el compose, con aviso al arrancar y test ([[Variables_Entorno]]) |
 | `fix/worker-resilience-and-ui` | `6328e3d` | Resiliencia del worker, ingesta concurrente, sidebar y un solo grupo en OrbStack ([[Colas_pgmq]] · [[Stack_Tecnologico]]) |
 | `feature/ai-multi-provider` | `3664dba` | Proveedor de IA por feature con fallback cruzado; migraciones 17 y 18 ([[ADR_15_Proveedor_IA_Multi]] · [[Bitacora_feature-ai-multi-provider]]) |
+| `fix/dockerignore-merge-markers` | `4a714a8` | El `.dockerignore` de la raíz arrastraba marcadores de conflicto sin resolver desde `87717da` (2026-04-22), único archivo del repo con ellos, más la puesta al día del registro de ramas |
 
 > [!note] Sin producción
 > La versión con MongoDB no tiene usuarios reales. Por eso sus fallos no se parchean sobre Mongo: desaparecen al reescribir cada endpoint en la rama del backend.
@@ -62,4 +63,5 @@ tags: [veebot, git, ramas]
 | `fix/analytics-date-parsing` | Fechas ISO en Analytics (el backend ya expone `created_at` ISO) | [[H14_Fechas_Sin_Anio]] |
 | `feature/plan-entitlements-ui` | El frontend lee los entitlements en vez de listas de roles | [[H17_Roles_Premium_Inconsistentes]] |
 | `fix/contact-rate-limit` | Rate limit o captcha en `/contact` | [[Tabla_Contact_Submissions]] |
+| `fix/candidate-analyses-document-index` | El FK `candidate_analyses_document_fk` es `(tenant_id, document_id, candidate_id)` pero `candidate_analyses_document_idx` solo cubre `(tenant_id, document_id)`: queda sin índice que lo cubra. Lo detectó el advisor de rendimiento de Supabase al subir el esquema; el hueco existe igual en local | Detectado el 2026-09-17 ([[Entorno_Nube]] · [[Indices]]) |
 | `fix/eslint-react-doctor-plugin` | `npm run lint` falla en **36 archivos** con `Definition for rule 'react-doctor/…' was not found`: las directivas `eslint-disable` referencian un plugin que no está en `eslint.config.js` ni en `package.json`. Hay que instalarlo o quitar las directivas | Detectado el 2026-09-16 en la Parte C ([[Bitacora_refactor-ai-gateway-backend]]) |

@@ -49,6 +49,8 @@ tags: [veebot, configuracion, seguridad]
 > [!danger] En Docker hay que fijar `SUPABASE_JWT_ISSUER` (2026-09-16)
 > GoTrue firma los tokens con el `iss` de **su** URL externa (`http://127.0.0.1:54321/auth/v1`), pero el contenedor la alcanza por `host.docker.internal`. Si el issuer se deriva de `SUPABASE_URL`, la verificación falla y **`POST /onboarding` responde 502 y todo lo autenticado 401**, aunque la red funcione perfecto.
 >
-> El `docker-compose.yml` ya lo fija por defecto. Al apuntar a un proyecto en la nube, `SUPABASE_URL` y el issuer coinciden y no hace falta tocarlo. Detectado levantando el stack completo; rama `fix/docker-jwt-issuer`.
+> El `docker-compose.yml` lo fija **por defecto en `http://127.0.0.1:54321/auth/v1`**. Detectado levantando el stack completo; rama `fix/docker-jwt-issuer`.
+>
+> ⚠️ **Al apuntar a un proyecto en la nube hay que definirlo sí o sí** (`https://<ref>.supabase.co/auth/v1`), junto con `SUPABASE_URL_DOCKER` y `DATABASE_URL_DOCKER`. Si no, el contenedor sigue usando los valores locales del compose y falla igual pero al revés ([[Entorno_Nube]]).
 
 > Las claves legacy `anon` y `service_role` dejan de funcionar a fin de 2026: se usan las nuevas desde el primer día.

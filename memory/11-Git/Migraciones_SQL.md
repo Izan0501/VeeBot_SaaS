@@ -10,7 +10,8 @@ tags: [veebot, migraciones, sql, supabase]
 # 🧾 Migraciones SQL (`supabase/migrations/`)
 
 > Se aplican en orden de nombre. Cada migración implementa las notas indicadas; si difieren, manda la nota ([[Protocolo_Agente]]).
-> **Estado:** las 18 migraciones se aplicaron con `supabase db reset` y se verificaron en local el 2026-09-16, con 77/77 pgTAP y `db lint` sin errores ([[Checklist_Verificacion]]). Nombres exactos de cada objeto: [[Inventario_Catalogo]].
+> **Estado:** las 18 migraciones se aplicaron con `supabase db reset` y se verificaron en local el 2026-09-16, con 77/77 pgTAP y `db lint` sin errores ([[Checklist_Verificacion]]).
+> **En la nube (2026-09-17):** las mismas 18 están aplicadas en el proyecto hospedado `veebot-saas` (`uwbjwwrrncpnxideqbmd`), con los **mismos nombres** en `supabase_migrations.schema_migrations`, así que un `db push` futuro no reaplica nada ([[Entorno_Nube]]). Nombres exactos de cada objeto: [[Inventario_Catalogo]].
 
 | # | Archivo | Implementa | Estado |
 |---|---|---|---|
