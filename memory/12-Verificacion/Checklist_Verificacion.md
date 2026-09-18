@@ -78,6 +78,17 @@ tags: [veebot, verificacion, pgtap, checklist]
 - [ ] **`npm run lint` en verde.** Falla desde antes de esta rama: 36 archivos usan directivas de un plugin `react-doctor` ausente. En los 7 archivos tocados bajó de 24 a 19 errores. Rama: `fix/eslint-react-doctor-plugin`.
 - [ ] **Click-through manual de la UI** contra el backend vivo (lo hace el usuario).
 
+## Spinner de marca y estados de carga (2026-09-17)
+> `npm --prefix client run build` · `npm --prefix client run lint` ([[Bitacora_feature-ui-spinner-v]] · [[Frontend_Paginas]]).
+
+- [x] **`npm run build` en verde**: 3.066 módulos en 2,61 s. La advertencia de chunks > 500 kB es previa.
+- [x] **Lint sin regresión, medido y no supuesto**: 278 problemas con los cambios y **278 sin ellos**, comparando con `git stash` de por medio. De esos, **153 son el ruido del plugin `react-doctor` ausente** y casi todo el resto es `'m' is defined but never used` repetido en ~80 archivos, porque la config no reconoce `m` usado como `<m.div>`.
+- [x] **11/11** archivos que usan `<VeeSpinner>` lo importan; `Loader2` quedó fuera de `ProtectedLayout`.
+- [x] Los 3 `animate-spin` restantes en `Settings.jsx` (líneas 272, 402, 441) son los de **botón**: fuera de alcance a propósito.
+- [ ] **Revisión visual en claro y oscuro** de los 8 sitios (lo hace el usuario).
+- [ ] **Con *Reducir movimiento* activado** en macOS: el spinner debe quedar quieto y legible. Es la **única** animación del proyecto que respeta esa preferencia.
+- [ ] El dashboard ya no debe mostrar "No encontramos a nadie" ni ceros mientras la base responde, y la app no debe quedar en blanco al recargar con sesión iniciada.
+
 ## Matriz cross-tenant (pgTAP 001)
 - [x] B1 no ve ni modifica nada de T1: candidatos, análisis, vista, plantillas, logs de IA y tenant.
 - [x] A2 (recruiter) no ve las conversaciones ni los mensajes de A1.

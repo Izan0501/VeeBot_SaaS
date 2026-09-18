@@ -2,6 +2,9 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Users, Target, Award, Zap } from 'lucide-react';
 
+// --- IMPORTS DE COMPONENTES ---
+import VeeSpinner from '../components/common/VeeSpinner';
+
 // --- IMPORTS DE UTILIDADES ---
 import { normalizeRole, parseDate } from '../utils/analyticsUtils';
 
@@ -143,10 +146,7 @@ const Analytics = () => {
 
     if (loading) return (
         <div className="min-h-screen flex justify-center items-center bg-slate-50 dark:bg-slate-950">
-            <div className="flex flex-col items-center gap-4">
-                <div className="size-16 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-                <p className="text-indigo-600 font-medium animate-pulse">Analizando Datos…</p>
-            </div>
+            <VeeSpinner size={56} label="Analizando Datos…" />
         </div>
     );
 

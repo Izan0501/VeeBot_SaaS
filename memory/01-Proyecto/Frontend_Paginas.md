@@ -2,8 +2,8 @@
 tipo: proyecto
 dominio: proyecto
 estado: vigente
-rama: refactor/db-structure
-actualizado: 2026-09-14
+rama: feature/ui-spinner-v
+actualizado: 2026-09-17
 tags: [veebot, frontend, react, paginas]
 ---
 
@@ -40,3 +40,31 @@ tags: [veebot, frontend, react, paginas]
 - En Onboarding, el campo etiquetado "Color de Acento" se envía como `branding.secondary_color`; Settings, en cambio, guarda `accent_color`. [[Tabla_Tenant_Branding]] conserva los tres colores.
 - `TenantContext` lee `data.logo_url`, pero la API devuelve `company_logo_url`, así que el logo nunca se muestra. El destino es `logo_path` en el bucket `tenant-assets` ([[Storage_Buckets_y_Politicas]]).
 - La tabla de candidatos busca el email en claves inexistentes (`metadata.email`, `contact_info.email`…). El destino es solo `candidates.email` ([[Tabla_Candidatos]]).
+
+## Estados de carga (2026-09-17, `feature/ui-spinner-v`)
+
+> Motivo: al pasar la base a la nube ([[Entorno_Nube]]) cada consulta pasó de un socket local a un pooler en `us-east-1`. La latencia se volvió visible y quedó expuesto que **dos pantallas no mostraban carga: mostraban una respuesta equivocada**.
+
+### Componente único: `client/src/components/common/VeeSpinner.jsx`
+Una "V" que se dibuja sola con `stroke-dashoffset` y sigue de largo hasta borrarse, para **no insinuar un porcentaje** en esperas indeterminadas.
+
+| Prop | Por defecto | Uso |
+|---|---|---|
+| `size` | `40` | px. 40 en pantalla completa, 20 en línea |
+| `label` | — | Texto en español con `…`. Sin él no se renderiza rótulo |
+| `layout` | `'stack'` | `stack` (rótulo debajo) o `inline` (al lado). **No** controla el fondo: cada sitio conserva el suyo |
+
+- **Keyframes en `index.css`, no en Framer Motion.** `<LazyMotion>` solo envuelve `<Routes>` (`App.jsx:71`), pero `TenantProvider` y `AuthProvider` se montan fuera, en `main.jsx`: ahí un `m.*` renderiza pero **no anima**. Es la razón de que el spinner sea CSS.
+- **Es la única animación del proyecto que respeta `prefers-reduced-motion`**; las ~25 restantes de `index.css` la ignoran.
+- Agrega `role="status"` + `aria-live="polite"`, inexistentes en todo el cliente hasta ahora.
+- Color `#63f1c5` → `#a855f7`. El menta no está en la paleta Tailwind, pero es el teal del robot de `public/Favicon.png`, **el único activo de marca del proyecto** (no hay ningún `.svg`). Elegido por el usuario sobre el lienzo de diseño.
+- `useId()` por instancia: sin eso, dos spinners en pantalla comparten el mismo degradado.
+
+### Dónde se usa
+Reemplaza el indicador y **conserva el contenedor, el fondo y el copy** de cada sitio: `TenantContext` (arranque), `ProtectedLayout` (puerta de auth), `Analytics`, `Settings`, `EmailTemplates` y los 3 paneles de gráficos (`QualityBarChart`, `RolesPieChart`, `TrendChart`).
+
+Los ~14 spinners de botón y los inline **siguen con `Loader2`**: quedaron fuera de alcance a propósito.
+
+### Las dos pantallas que mentían
+- `AuthContext.jsx`: era `{!loading && children}` — **pantalla blanca** en toda la app hasta que respondía `/auth/me`.
+- `useDashboard.jsx`: el reducer no tenía bandera de carga, así que `CandidatesTable` mostraba **"No encontramos a nadie"** y `StatsGrid` ceros mientras la base respondía.

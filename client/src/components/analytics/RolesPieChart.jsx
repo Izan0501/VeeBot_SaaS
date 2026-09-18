@@ -2,6 +2,7 @@
 import React from 'react';
 import { m } from 'framer-motion';
 import { Suspense } from 'react';
+import VeeSpinner from '../common/VeeSpinner';
 
 const RechartsRolesPieChart = React.lazy(() => import('recharts').then(mod => {
     const { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } = mod;
@@ -62,7 +63,7 @@ const RolesPieChart = ({ roleData, total, hasData }) => {
             <div className="flex-1 min-h-[250px] relative">
                 {hasData ? (
                     <>
-                        <Suspense fallback={<div className="h-full flex items-center justify-center text-slate-400">Cargando gráfico…</div>}>
+                        <Suspense fallback={<div className="h-full flex items-center justify-center"><VeeSpinner size={28} label="Cargando gráfico…" /></div>}>
                             <RechartsRolesPieChart roleData={roleData} CustomTooltip={CustomTooltip} COLORS={COLORS} />
                         </Suspense>
                         <div className="absolute inset-0 flex items-center justify-center pointer-events-none flex-col">
