@@ -15,7 +15,7 @@ tags: [veebot, git, ramas]
 ## Rama activa
 | Rama | Base | Merge a | Alcance |
 |---|---|---|---|
-| `feature/supabase-cloud-project` | `dev` | `dev` | Subida del esquema al proyecto Supabase hospedado `veebot-saas` (`uwbjwwrrncpnxideqbmd`): las 18 migraciones por `apply_migration` del MCP, nota nueva [[Entorno_Nube]] y correcciones de notas ([[Variables_Entorno]] afirmaba que en la nube no hacía falta definir `SUPABASE_JWT_ISSUER`, y el MOC decía 16 migraciones y 81 tests) |
+| `feature/ui-spinner-v` | `dev` | `dev` | Spinner de marca (una "V" que se dibuja sola) en `components/common/VeeSpinner.jsx`, sus keyframes en `index.css`, los 8 estados de pantalla/sección completa, y las **dos banderas de carga que faltaban**: `AuthContext` dejaba la app en blanco y el reducer de `useDashboard` hacía que el dashboard mostrara "No encontramos a nadie" y ceros mientras la base respondía ([[Frontend_Paginas]] → Estados de carga) |
 
 ## Integradas en `dev`
 > Verificado con `git merge-base --is-ancestor`: **todas están contenidas en `dev`**, cuyo tip es `c4e3307` (2026-09-17). La columna "Tip" es el último commit de cada rama.
@@ -30,6 +30,7 @@ tags: [veebot, git, ramas]
 | `fix/worker-resilience-and-ui` | `6328e3d` | Resiliencia del worker, ingesta concurrente, sidebar y un solo grupo en OrbStack ([[Colas_pgmq]] · [[Stack_Tecnologico]]) |
 | `feature/ai-multi-provider` | `3664dba` | Proveedor de IA por feature con fallback cruzado; migraciones 17 y 18 ([[ADR_15_Proveedor_IA_Multi]] · [[Bitacora_feature-ai-multi-provider]]) |
 | `fix/dockerignore-merge-markers` | `4a714a8` | El `.dockerignore` de la raíz arrastraba marcadores de conflicto sin resolver desde `87717da` (2026-04-22), único archivo del repo con ellos, más la puesta al día del registro de ramas |
+| `feature/supabase-cloud-project` | `92cac2a` | Subida del esquema al proyecto hospedado `veebot-saas` (`uwbjwwrrncpnxideqbmd`): las 18 migraciones por `apply_migration` del MCP, [[Entorno_Nube]] y la conexión de la app verificada de punta a punta |
 
 > [!note] Sin producción
 > La versión con MongoDB no tiene usuarios reales. Por eso sus fallos no se parchean sobre Mongo: desaparecen al reescribir cada endpoint en la rama del backend.
@@ -65,3 +66,12 @@ tags: [veebot, git, ramas]
 | `fix/contact-rate-limit` | Rate limit o captcha en `/contact` | [[Tabla_Contact_Submissions]] |
 | `fix/candidate-analyses-document-index` | El FK `candidate_analyses_document_fk` es `(tenant_id, document_id, candidate_id)` pero `candidate_analyses_document_idx` solo cubre `(tenant_id, document_id)`: queda sin índice que lo cubra. Lo detectó el advisor de rendimiento de Supabase al subir el esquema; el hueco existe igual en local | Detectado el 2026-09-17 ([[Entorno_Nube]] · [[Indices]]) |
 | `fix/eslint-react-doctor-plugin` | `npm run lint` falla en **36 archivos** con `Definition for rule 'react-doctor/…' was not found`: las directivas `eslint-disable` referencian un plugin que no está en `eslint.config.js` ni en `package.json`. Hay que instalarlo o quitar las directivas | Detectado el 2026-09-16 en la Parte C ([[Bitacora_refactor-ai-gateway-backend]]) |
+| `perf/latencia-nube` | **La causa real de la lentitud percibida**, no el spinner. Medir la ida y vuelta por el pooler de `us-east-1`, revisar N+1 en el listado de candidatos y cerrar el índice compuesto que ya falta | 2026-09-17 ([[Entorno_Nube]] · [[Indices]]) |
+| `fix/tailwind-brand-default` | `bg-brand`, `text-brand` y `text-brand-secondary/60` **no generan CSS**: el objeto `brand` de `tailwind.config.js` no tiene clave `DEFAULT`. Se usan en 6 archivos (`DashboardHeader`, `TenantLogo`, `SidebarHeader`, `Sidebar`, `SidebarFooter`) | 2026-09-17 |
+| `fix/dead-animation-classes` | 6 clases `animate-*` referenciadas en ~15 archivos y **definidas en ningún lado** (`animate-spin-slow`, `animate-gradient-x`, `animate-pulse-slow`, `animate-shine-slow`, `animate-blob`, `animate-in`); además `.animate-float-1/2` está definida **dos veces** en `index.css` | 2026-09-17 |
+| `fix/candidates-table-ref-muerto` | `Dashboard.jsx` pasa `ref={tableRef}` a `CandidatesTable`, pero el componente **no desestructura `ref`**: el ref nunca se conecta | 2026-09-17 |
+| `fix/settings-opaque-spinner` | `Settings.jsx:441` gira un anillo **sin segmento transparente**, así que el giro es invisible. Quedó fuera del alcance de [[Frontend_Paginas]] → Estados de carga (solo pantallas completas) | 2026-09-17 |
+| `fix/navbar-marca-ajena` | `Navbar.jsx:271-273` declara `alt` y `aria-label` con el nombre de **otra marca** ("Axon Crafts") en el logo de la landing | 2026-09-17 |
+| `fix/importdata-status-msg` | `ImportData.jsx` calcula 4 mensajes de estado ("Subiendo archivos…", "Analizando N CVs…"…) que **nunca se renderizan**: el panel muestra siempre el texto fijo | 2026-09-17 |
+| `fix/aria-label-boilerplate` | ~100 `aria-label="Interactive control"` genéricos, incluso sobre un `<aside>`. No describen nada y ensucian el árbol de accesibilidad | 2026-09-17 |
+| `docs/readme-post-migracion` | El `README.md` sigue describiendo MongoDB, `server/routes/`, `server/services/`, `security.py`, `init_db.py` y un `.env` dentro de `server/`: nada de eso existe tras la migración | 2026-09-17 |

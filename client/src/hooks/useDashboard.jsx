@@ -32,6 +32,7 @@ const applyPayload = (current, payload) =>
 const dashboardReducer = (state, action) => {
     switch (action.type) {
         case 'SET_CANDIDATES':        return { ...state, candidates:        applyPayload(state.candidates,        action.payload) };
+        case 'SET_LOADING':           return { ...state, loading:           applyPayload(state.loading,          action.payload) };
         case 'SET_SELECTED_LETTER':   return { ...state, selectedLetter:    applyPayload(state.selectedLetter,   action.payload) };
         case 'SET_SEARCH_TERM':       return { ...state, searchTerm:        applyPayload(state.searchTerm,       action.payload) };
         case 'SET_IS_FILTER_MENU_OPEN': return { ...state, isFilterMenuOpen: applyPayload(state.isFilterMenuOpen, action.payload) };
@@ -86,6 +87,7 @@ export const useDashboard = (isModalOpen) => {
     // ── State ───────────────────────────────────────────────────────────────
     const [state, dispatch] = useReducer(dashboardReducer, {
         candidates:           [],
+        loading:              true,
         selectedLetter:       'Todos',
         searchTerm:           '',
         isFilterMenuOpen:     false,
@@ -99,7 +101,7 @@ export const useDashboard = (isModalOpen) => {
     });
 
     const {
-        candidates, selectedLetter, searchTerm, isFilterMenuOpen,
+        candidates, loading, selectedLetter, searchTerm, isFilterMenuOpen,
         showClearModal, clearing, messages, usageCount,
         chatQuery, isThinking, prevModalOpenState,
     } = state;
@@ -120,6 +122,10 @@ export const useDashboard = (isModalOpen) => {
             if (Array.isArray(data)) dispatch({ type: 'SET_CANDIDATES', payload: data });
         } catch (error) {
             console.error('Error fetching candidates:', error);
+        } finally {
+            // Se apaga pase lo que pase: si la llamada falla, la tabla debe
+            // mostrar su vacío real en vez de girar para siempre.
+            dispatch({ type: 'SET_LOADING', payload: false });
         }
     }
 
@@ -340,7 +346,7 @@ export const useDashboard = (isModalOpen) => {
 
     return {
         // State
-        candidates, selectedLetter, searchTerm, isFilterMenuOpen,
+        candidates, loading, selectedLetter, searchTerm, isFilterMenuOpen,
         showClearModal, clearing, messages, usageCount,
         chatQuery, isThinking,
         // Derived

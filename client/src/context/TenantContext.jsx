@@ -7,6 +7,7 @@ import React, {
   useInsertionEffect,
   useMemo,
 } from 'react';
+import VeeSpinner from '../components/common/VeeSpinner';
 import { API_URL } from '../api/config';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -144,16 +145,8 @@ export function TenantProvider({ children }) {
 // Defined outside TenantProvider to satisfy `rerender-no-inline-components`
 function TenantLoadingScreen() {
   return (
-    <div
-      className="fixed inset-0 flex items-center justify-center bg-[#080C14]"
-      aria-label="Loading tenant branding"
-    >
-      <div className="flex flex-col items-center gap-4">
-        <div className="size-10 rounded-2xl border-2 border-white/10 border-t-white/60 animate-spin" />
-        <p className="text-xs text-white/30 tracking-widest uppercase font-semibold">
-          Iniciando portal…
-        </p>
-      </div>
+    <div className="fixed inset-0 flex items-center justify-center bg-[#080C14]">
+      <VeeSpinner label="Iniciando portal…" />
     </div>
   );
 }

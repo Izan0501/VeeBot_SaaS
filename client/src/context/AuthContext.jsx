@@ -2,6 +2,7 @@
 import React, { use, createContext, useState, useEffect } from 'react';
 import { authAPI } from '../api/auth';
 import { logoutAndRedirect } from '../utils/domain';
+import VeeSpinner from '../components/common/VeeSpinner';
 
 const AuthContext = createContext();
 
@@ -112,7 +113,11 @@ export const AuthProvider = ({ children }) => {
 
     return (
         <AuthContext.Provider /* eslint-disable-next-line react-doctor/jsx-no-constructed-context-values */ value={{ user, setUser, login, logout, loading }}>
-            {!loading && children}
+            {loading ? (
+                <div className="fixed inset-0 flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+                    <VeeSpinner label="Verificando sesión…" />
+                </div>
+            ) : children}
         </AuthContext.Provider>
     );
 };

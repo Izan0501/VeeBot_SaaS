@@ -17,13 +17,13 @@ tags: [veebot, stack, infraestructura]
 | `supabase/` | Configuración del CLI, migraciones y tests pgTAP ([[Migraciones_SQL]]) |
 | `memory/` | Esta bóveda ([[MOC_VeeBot]]) |
 | `docker-compose.yml` | **Solo backend** (2026-09-16): servicios `server` (uvicorn) y `worker` (`python -m workers`). Se unen a la **red del stack de Supabase** (`supabase_network_veebot_saas`, externa), así que llegan a `supabase_kong_veebot_saas:8000` y `supabase_db_veebot_saas:5432` por nombre. Declara `name: veebot_saas`, el **mismo** nombre de proyecto que usa el CLI de Supabase: así OrbStack muestra un solo grupo (ver abajo). **Fija `SUPABASE_JWT_ISSUER`** al que publica GoTrue ([[Variables_Entorno]]). El frontend corre en el host con `cd client && npm run dev` |
-| `Makefile` | Arranque en un comando (2026-09-16): `make up` (OrbStack → Supabase → `server` y `worker`), `make front`, `make logs`, `make down` (solo el backend), `make stop` (todo, incluido Supabase), `make test`, `make status` |
+| ~~`Makefile`~~ | ⚠️ **Eliminado por el usuario** (2026-09-17). Ya no existe `make up` ni ningún otro target: el arranque es `orb start` → `supabase start` → `docker compose up -d server worker`. En modo nube solo hacen falta los dos últimos contenedores ([[Entorno_Nube]]) |
 | `.env` | Único archivo de configuración; **no** se versiona. El usuario eliminó `.env.example` el 2026-09-16: los nombres viven solo en [[Variables_Entorno]] |
 
 ## Un solo grupo en OrbStack (2026-09-16)
 Docker Compose **normaliza el nombre de proyecto a minúsculas** y rechaza los que no lo estén (`invalid project name "VeeBot_SaaS": must consist only of lowercase alphanumeric characters, hyphens, and underscores`). El CLI de Supabase no pasa por ese binario: usa el `project_id` de `supabase/config.toml` tal cual y con él etiqueta `com.docker.compose.project` en contenedores **y volúmenes**. Con `project_id = "VeeBot_SaaS"` convivían dos grupos: `VeeBot_SaaS` (los 12 de Supabase) y `veebot_saas` (server y worker).
 
-El único punto de encuentro son las minúsculas: `project_id = "veebot_saas"` + `name: veebot_saas` en el compose → **un grupo de 14 contenedores**, que se levanta con `make up`.
+El único punto de encuentro son las minúsculas: `project_id = "veebot_saas"` + `name: veebot_saas` en el compose → **un grupo de 14 contenedores**.
 
 > [!warning] Consecuencias de compartir el nombre de proyecto
 > - `docker compose down` alcanza **también** a los 12 contenedores de Supabase. Los datos se conservan (volúmenes con nombre) y vuelven con `supabase start`. Para parar solo el backend: `make down`.

@@ -2,8 +2,8 @@
 tipo: indice
 dominio: proyecto
 estado: vigente
-rama: dev
-actualizado: 2026-09-16
+rama: feature/ui-spinner-v
+actualizado: 2026-09-17
 tags: [veebot, moc, memoria-agente]
 aliases: [Home, Inicio, Mapa VeeBot]
 ---
@@ -24,6 +24,7 @@ aliases: [Home, Inicio, Mapa VeeBot]
 | IA del frontend | ✅ `refactor/ai-gateway-backend`, integrada en `dev`: las 4 pantallas usan los endpoints del backend, sin `geminiClient.js` ni `VITE_GEMINI_API_KEY` | [[Bitacora_refactor-ai-gateway-backend]] · [[Frontend_Paginas]] |
 | Proveedor de IA (Gemini + Groq) | ✅ `feature/ai-multi-provider`, integrada en `dev`: `provider` por feature con fallback cruzado; scoring en `gemini-3.5-flash-lite` y conversacional en `openai/gpt-oss-120b`, **los dos probados contra la API real**. **92 tests** · 77/77 pgTAP | [[ADR_15_Proveedor_IA_Multi]] · [[Bitacora_feature-ai-multi-provider]] |
 | Entorno local en un solo grupo | ✅ OrbStack muestra **14 contenedores** bajo el proyecto `veebot_saas` (12 de Supabase + `server` + `worker`) | [[Stack_Tecnologico]] |
+| Spinner de marca y estados de carga | ✅ `feature/ui-spinner-v`: una "V" que se dibuja sola en los **8 estados de pantalla/sección completa**, más las **dos banderas de carga que faltaban** — la app quedaba en blanco y el dashboard mostraba un vacío falso mientras la nube respondía | [[Frontend_Paginas]] · [[Bitacora_feature-ui-spinner-v]] |
 
 ## 1 · Proyecto
 - [[Stack_Tecnologico]]: monorepo, dependencias e infraestructura.

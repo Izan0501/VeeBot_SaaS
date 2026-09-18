@@ -4,6 +4,7 @@ import React from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import { Search, X, Filter, ChevronDown, Mail, Trash2, Sparkles, MoreHorizontal, ArrowRight } from 'lucide-react';
 import StatusBadge from '../common/StatusBadge';
+import VeeSpinner from '../common/VeeSpinner';
 
 const containerVariants = {
         hidden: { opacity: 0 },
@@ -20,7 +21,7 @@ const itemVariants = {
 
 
 const CandidatesTable = ({
-    searchTerm, setSearchTerm, filterMenuRef, isFilterMenuOpen, setIsFilterMenuOpen,
+    loading, searchTerm, setSearchTerm, filterMenuRef, isFilterMenuOpen, setIsFilterMenuOpen,
     selectedLetter, setSelectedLetter, filteredCandidates, alphabet, handleSendEmail, handleDelete
 }) => {
 
@@ -144,7 +145,15 @@ const CandidatesTable = ({
                             initial="hidden"
                             animate="visible"
                         >
-                            {filteredCandidates.length === 0 ? (
+                            {loading ? (
+                                <tr>
+                                    <td colSpan="5" className="px-6 py-32">
+                                        <div className="flex items-center justify-center">
+                                            <VeeSpinner label="Cargando candidatos…" />
+                                        </div>
+                                    </td>
+                                </tr>
+                            ) : filteredCandidates.length === 0 ? (
                                 <tr>
                                     <td colSpan="5" className="px-6 py-32 text-center">
                                         <div className="flex flex-col items-center justify-center">

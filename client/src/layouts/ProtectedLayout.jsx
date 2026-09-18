@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
 
 // --- IMPORTS DE COMPONENTES ---
 import Sidebar from '../components/common/Sidebar';
+import VeeSpinner from '../components/common/VeeSpinner';
 
 // --- IMPORTS DE CONTEXTO ---
 import { useAuth } from '../context/AuthContext';
@@ -54,7 +54,7 @@ const ProtectedLayout = ({ children, isModalOpen, setIsModalOpen }) => {
     if (loading) {
         return (
             <div className="h-screen w-full flex items-center justify-center bg-slate-950 text-white">
-                <Loader2 className="animate-spin" size={40} />
+                <VeeSpinner />
             </div>
         );
     }

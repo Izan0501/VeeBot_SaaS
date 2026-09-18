@@ -15,7 +15,7 @@ import {
 const Dashboard = ({ isModalOpen, setIsModalOpen }) => {
     const {
         // State
-        candidates, selectedLetter, searchTerm, isFilterMenuOpen,
+        candidates, loading, selectedLetter, searchTerm, isFilterMenuOpen,
         showClearModal, clearing, messages, usageCount,
         chatQuery, isThinking,
         // Derived
@@ -53,9 +53,11 @@ const Dashboard = ({ isModalOpen, setIsModalOpen }) => {
                     candidates={candidates}
                     avgScore={avgScore}
                     lowMatchCount={lowMatchCount}
+                    loading={loading}
                 />
 
                 <CandidatesTable
+                    loading={loading}
                     searchTerm={searchTerm}
                     setSearchTerm={setSearchTerm}
                     filterMenuRef={filterMenuRef}
