@@ -71,7 +71,7 @@ aliases: [Home, Inicio, Mapa VeeBot]
 [[Flujo_Emails]] · [[Lemon_Squeezy]]
 
 ## 9 · Operación
-[[Colas_pgmq]] · [[Cron_y_Retencion]] · [[Entorno_Nube]]
+[[Colas_pgmq]] · [[Cron_y_Retencion]] · [[Entorno_Nube]] · [[Entorno_Desarrollo]]
 
 ## 10 · Migración de datos
 [[Mapeo_Mongo_SQL]] · [[ETL_Runbook]]

@@ -2,8 +2,8 @@
 tipo: proyecto
 dominio: proyecto
 estado: vigente
-rama: refactor/backend-supabase-data-layer
-actualizado: 2026-09-16
+rama: feature/docker-dev-local
+actualizado: 2026-11-02
 tags: [veebot, configuracion, seguridad]
 ---
 
@@ -45,6 +45,9 @@ tags: [veebot, configuracion, seguridad]
 | `CORS_ORIGINS`, `CORS_ORIGIN_REGEX` | No | Orígenes permitidos; por defecto, los de desarrollo actuales |
 | `SUPABASE_URL_DOCKER`, `DATABASE_URL_DOCKER` | No | **Solo para `docker-compose.yml`**: dentro del contenedor `127.0.0.1` es el propio contenedor, así que por defecto apuntan a los servicios de la red de Supabase por nombre (`supabase_kong_veebot_saas:8000` y `supabase_db_veebot_saas:5432`). Se definen para hablar con un proyecto en la nube ([[Stack_Tecnologico]]) |
 | `SUPABASE_NETWORK` | No | Nombre de la red externa que crea `supabase start`. Por defecto `supabase_network_veebot_saas`; los nombres derivan del `project_id` de `supabase/config.toml`, **no** de la carpeta ([[Stack_Tecnologico]]) |
+
+> [!note] Desarrollo con Postgres local (2026-11-02)
+> `docker-compose.dev.yml` no carga `.env`. Lee `SUPABASE_PUBLISHABLE_KEY` y `SUPABASE_SECRET_KEY` de `.env.development.local` (claves locales, sin versionar) y de `.env` solo `GEMINI_API_KEY` y `GROQ_API_KEY` ([[Entorno_Desarrollo]]).
 
 > [!danger] En Docker hay que fijar `SUPABASE_JWT_ISSUER` (2026-09-16)
 > GoTrue firma los tokens con el `iss` de **su** URL externa (`http://127.0.0.1:54321/auth/v1`), pero el contenedor la alcanza por `host.docker.internal`. Si el issuer se deriva de `SUPABASE_URL`, la verificación falla y **`POST /onboarding` responde 502 y todo lo autenticado 401**, aunque la red funcione perfecto.
