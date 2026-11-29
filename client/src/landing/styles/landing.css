@@ -3,6 +3,11 @@
    botón de menú se animan con transform, opacity y clip-path. */
 
 .vb .vwrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
+/* Encabezados compartidos por las secciones. */
+.vb .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink2); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.vb .eyebrow .i { font-size: 13px; }
+.vb .h2 { font-size: clamp(36px, 4.6vw, 60px); line-height: 1.04; font-weight: 800; letter-spacing: -.03em; }
+.vb .lede { font-size: 18px; line-height: 1.6; color: var(--ink2); }
 
 /* ── Navbar ─────────────────────────────────────────────────────────────── */
 .vb .nb { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: center; pointer-events: none; }
