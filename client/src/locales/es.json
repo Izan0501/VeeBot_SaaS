@@ -62,6 +62,41 @@
         "footer": "Mostrando {{count}} candidatos • Ordenados por relevancia IA"
       },
       "toast": "{{count}} CVs procesados correctamente."
+    },
+    "data": {
+      "eyebrow": "Data Intelligence",
+      "title": "Del caos del PDF <em>al orden del Excel.</em>",
+      "lede": "Los reclutadores aman Excel, pero odian cargar datos. VeeBot extrae automáticamente nombre, email, skills y puntaje, permitiéndote <strong>exportar todo a CSV con un clic</strong>.",
+      "points": [
+        "Extracción automática de datos de contacto.",
+        "Tabla comparativa lado a lado.",
+        "Ordenamiento por Score de relevancia.",
+        "Compatible con ATS (Greenhouse, Lever)."
+      ],
+      "link": "Ver ejemplo de exportación",
+      "figure": "La tabla de candidatos del dashboard se convierte en una hoja de Excel y luego en un archivo CSV",
+      "tableHeads": [
+        "Candidato",
+        "Match IA",
+        "Estado",
+        "Fecha"
+      ],
+      "sheetHeads": [
+        "ID",
+        "Nombre",
+        "Rol Detectado",
+        "Score",
+        "Estado",
+        "Fecha",
+        "Skills"
+      ],
+      "file": "veebot_export_2026-11-02.csv",
+      "chipLabel": "Exportar",
+      "status": {
+        "hi": "Alto Potencial",
+        "mid": "Medio Potencial",
+        "lo": "Bajo Potencial"
+      }
     }
   }
 }

@@ -62,6 +62,41 @@
         "footer": "Showing {{count}} candidates • Sorted by AI relevance"
       },
       "toast": "{{count}} CVs processed successfully."
+    },
+    "data": {
+      "eyebrow": "Data Intelligence",
+      "title": "From PDF chaos <em>to Excel order.</em>",
+      "lede": "Recruiters love Excel but hate data entry. VeeBot automatically extracts name, email, skills and score, letting you <strong>export everything to CSV in one click</strong>.",
+      "points": [
+        "Automatic extraction of contact details.",
+        "Side-by-side comparison table.",
+        "Sorting by relevance score.",
+        "Works with ATSs (Greenhouse, Lever)."
+      ],
+      "link": "See an export example",
+      "figure": "The dashboard's candidate table turns into an Excel sheet and then into a CSV file",
+      "tableHeads": [
+        "Candidate",
+        "AI Match",
+        "Status",
+        "Date"
+      ],
+      "sheetHeads": [
+        "ID",
+        "Name",
+        "Detected Role",
+        "Score",
+        "Status",
+        "Date",
+        "Skills"
+      ],
+      "file": "veebot_export_2026-11-02.csv",
+      "chipLabel": "Export",
+      "status": {
+        "hi": "High Potential",
+        "mid": "Medium Potential",
+        "lo": "Low Potential"
+      }
     }
   }
 }

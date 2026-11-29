@@ -2,7 +2,7 @@
 tipo: proyecto
 dominio: frontend
 estado: implementado
-rama: refactor/m1-navbar-hero
+rama: refactor/m2-data-morph
 actualizado: 2026-11-29
 tags: [veebot, frontend, landing, 3d, rendimiento]
 ---
@@ -16,8 +16,8 @@ Reimplementación de la landing según el prototipo **"VeeBot Prototipo 3D"** (a
 |---|---|---|---|
 | M0 | `refactor/m0-engine-foundation` | Motor, calidad por tier, code splitting, sin cambios visibles | Integrado en `dev` (PR #2) |
 | M0b | `refactor/m0b-engine-without-r3f` | Motor sin R3F: three imperativo, niveles de material en runtime, monitor de FPS propio | Integrado en `dev` (PR #3) |
-| M1 | `refactor/m1-navbar-hero` | Navbar + hero con el iPhone de la ingesta | Implementado, pendiente de PR |
-| M2 | `refactor/m2-data-morph` | Tabla → Excel → CSV en CSS | — |
+| M1 | `refactor/m1-navbar-hero` | Navbar + hero con el iPhone de la ingesta | Integrado en `dev` (PR #4) |
+| M2 | `refactor/m2-data-morph` | Tabla → Excel → CSV en CSS | Implementado, pendiente de PR |
 | M3 | `refactor/m3-metrics-mac` | MacBook *pinned* con las pantallas del dashboard | — |
 | M4 | `refactor/m4-comparator` | iPhone del comparador | — |
 | M5 | `refactor/m5-digital-twin` | Grid Digital Twin | — |
@@ -67,6 +67,19 @@ Chromium sin GPU (SwiftShader); carga con 3 corridas y mediana, CPU 4×, móvil 
   - Desaparece a medida que M2–M6 reemplacen esas secciones.
 - **Pendientes de decisión**: la precarga de la fuente (90 KB) le suma ~440 ms al LCP móvil cuando el bundle compite por ancho de banda. Con la carga diferida, M1 queda en 1.90 s con la precarga.
 - **Claves en inglés pendientes de revisión**: todas las de `landing.*` en `en.json`.
+
+## M2 · Data Intelligence (tabla → Excel → CSV)
+- **Componente**: `sections/DataSection.tsx` reemplaza a `components/landing/DataIntelligence.jsx`, que se borró. Estilos en `styles/data.css` y filas de muestra en `screens/sampleData.ts`.
+- **Animación solo con CSS**, como el prototipo: `--p` (tabla → hoja) y `--q` (hoja → archivo) mueven todo.
+  - Las calcula `engine/usePinProgress`: progreso del tramo desde el layout cacheado, suavizado en la fase `write` del driver, y escrito solo cuando cambia.
+  - Con `?poster=1` queda en 0.46. En reposo, el tramo no pide cuadros.
+- **Auditoría** (`clip-path` animado de `.mp-card`): con CPU 4× el cuadro cuesta ~4.6 ms (estilo 1.7, layout 0.2, pintura 0.7, capas 0.55, rAF 1.4). Se mantiene como en el prototipo.
+- **Verificación (2026-11-29)**:
+  - Paridad con el prototipo en 5 puntos del tramo (0, 0.3, 0.46, 0.75 y 1) a 1440, en oscuro y a 390.
+  - JS inicial: 159.3 KB gzip.
+  - LCP desktop / móvil: 380 / 1944 ms. CLS: 0.
+  - Las escrituras de la sección no fuerzan layout. Los reflows forzados del scroll siguen siendo los de M1 (Lenis × secciones viejas).
+- **Claves en inglés pendientes de revisión**: `landing.data.*`.
 
 ## Estructura (`client/src/landing/`)
 | Carpeta | Contenido |

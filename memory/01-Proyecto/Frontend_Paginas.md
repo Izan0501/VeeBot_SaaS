@@ -76,7 +76,7 @@ Los ~14 spinners de botón y los inline **siguen con `Loader2`**: quedaron fuera
 - `/__engine`: banco de pruebas del motor 3D, **solo en desarrollo** ([[Landing_Motor3D]]).
 
 ## Landing nueva (2026-11-29, `refactor/m1-navbar-hero`)
-- El navbar y el hero son los del prototipo (`client/src/landing/sections/`). Las secciones 2–7 siguen siendo las de `components/landing/` hasta M2–M6.
+- El navbar, el hero y la sección Data (M2) son los del prototipo (`client/src/landing/sections/`). Las secciones 3–7 siguen siendo las de `components/landing/` hasta M3–M6.
 - Se borraron `components/common/Navbar.jsx`, `components/landing/HeroSection.jsx` y `hooks/useActiveSection.js`, que solo usaba la landing.
 - Chunks: el inicial lleva el navbar, el hero y el núcleo del driver (158.5 KB gzip). Van aparte, diferidos:
   - el motor (`LandingRuntime`);

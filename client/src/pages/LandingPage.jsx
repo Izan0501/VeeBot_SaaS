@@ -1,6 +1,6 @@
 import React from 'react';
 import Hero             from '../landing/sections/Hero';
-import DataIntelligence from '../components/landing/DataIntelligence';
+import DataSection      from '../landing/sections/DataSection';
 import DigitalTwinSection from '../components/landing/DigitalTwinSection';
 import ComparatorSection  from '../components/landing/ComparatorSection';
 import AnalyticsSection   from '../components/landing/AnalyticsSection';
@@ -15,7 +15,7 @@ const LandingPage = () => {
       <Hero />
 
       {/* 2. Data Intelligence */}
-      <DataIntelligence />
+      <DataSection />
 
       {/* 3. Analytics Preview */}
       <AnalyticsSection />

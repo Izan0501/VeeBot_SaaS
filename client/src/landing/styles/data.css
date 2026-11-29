@@ -1,0 +1,81 @@
+/* 2. Data Intelligence (prototipo: veebot.css → "2. Data Intelligence"): la tabla del dashboard se convierte en
+   una hoja de Excel (--p) y la hoja en un archivo CSV (--q). Las dos variables las escribe el driver desde el
+   progreso del scroll (usePinProgress); todo lo demás es CSS. Valores literales del prototipo. */
+
+.vb .data { position: relative; background: var(--bg2); color: var(--ink); border-block: 1px solid var(--line2); }
+.vb .data-g { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
+.vb .data-t { position: sticky; top: 0; height: calc(var(--vh) * 1px); display: flex; flex-direction: column; justify-content: center; padding-top: 40px; }
+.vb .data-t .eyebrow { background: var(--xl-soft); color: var(--xl); border-color: var(--xl-line); align-self: flex-start; margin-bottom: 24px; }
+.vb .data-t .h2 { margin-bottom: 24px; font-size: clamp(34px, 3.7vw, 54px); }
+.vb .data-t .h2 span { color: var(--xl); display: block; }
+.vb .data-t .lede { margin-bottom: 32px; }
+.vb .data-t .lede strong { color: var(--ink); font-weight: 700; }
+.vb .ck { display: flex; flex-direction: column; gap: 14px; margin-bottom: 32px; }
+.vb .ck li { display: flex; align-items: flex-start; gap: 12px; color: var(--ink2); font-weight: 500; font-size: 16px; }
+.vb .ck b { margin-top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--xl-soft); color: var(--xl); display: grid; place-items: center; font-size: 14px; flex: none; }
+.vb .ck .i { stroke-width: 3; }
+.vb .lnk-x { display: inline-flex; align-items: center; gap: 8px; color: var(--xl); font-weight: 700; font-size: 18px; align-self: flex-start; transition: transform .2s; }
+.vb .lnk-x:hover { transform: translateX(5px); }
+.vb .lnk-x .i { font-size: 20px; }
+
+.vb .mp-pin { height: calc(var(--vh) * 3.4px * var(--pin-k)); }
+.vb .mp-st { position: sticky; top: 0; height: calc(var(--vh) * 1px); display: flex; align-items: center; justify-content: center; perspective: 1400px; overflow: visible; }
+.vb .mp {
+  --p: 0; --q: 0; container: mp / inline-size; position: relative; width: 100%; height: 480px; transform-style: preserve-3d;
+  transform: rotateY(calc(-9deg * (1 - var(--q)) + -24deg * var(--q))) rotateX(calc(14deg * var(--q))) rotateZ(calc(2deg * (1 - var(--q)) + -5deg * var(--q))) scale(calc(1 - .16 * var(--q)));
+}
+.vb .mp-card {
+  position: absolute; inset: 0; background: var(--surface); border-radius: calc(24px * (1 - var(--p)) + 6px * var(--p)); border: 1px solid var(--line); box-shadow: var(--shadow-lg); overflow: hidden;
+  clip-path: polygon(calc(19% * var(--q)) 0, calc(100% - 19% * var(--q) - 58px * var(--q)) 0, calc(100% - 19% * var(--q)) calc(58px * var(--q)), calc(100% - 19% * var(--q)) 100%, calc(19% * var(--q)) 100%);
+}
+.vb .mp-a { opacity: calc(1 - var(--p) * 2.2); position: absolute; inset: 0; pointer-events: none; }
+.vb .mp-b { opacity: clamp(0, calc((var(--p) - .35) * 2.4), 1); position: absolute; inset: 0; pointer-events: none; }
+.vb .mp-h { position: absolute; top: 0; left: 0; right: 0; height: 44px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.vb .mp-h span { position: absolute; top: 15px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ink3); }
+.vb .mp-ra { position: absolute; left: 0; right: 0; height: 72px; border-bottom: 1px solid var(--line2); }
+.vb .mp-av { position: absolute; left: 3cqw; top: 14px; width: 44px; height: 44px; border-radius: 14px; background: var(--surface2); border: 1px solid var(--line); display: grid; place-items: center; font-size: 16px; font-weight: 800; color: var(--ink2); }
+.vb .mp-bar { position: absolute; left: 44cqw; top: 42px; width: 15cqw; height: 8px; border-radius: 4px; background: var(--surface2); overflow: hidden; }
+.vb .mp-bar i { display: block; height: 100%; width: var(--s); background: var(--c); border-radius: 4px; }
+.vb .mp-pill { position: absolute; left: 62.5cqw; top: 25px; width: 23cqw; height: 22px; border-radius: 999px; border: 1px solid; background: var(--pb); border-color: var(--pl); }
+.vb .mp-date { position: absolute; left: 86.4cqw; top: 22px; width: 11.6cqw; height: 28px; border-radius: 7px; border: 1px solid var(--line2); background: var(--bg); }
+.vb .mx-rb { position: absolute; top: 0; left: 0; right: 0; height: 46px; background: #107C41; color: #fff; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-size: 13px; font-weight: 700; }
+.vb .mx-rb .i { font-size: 18px; }
+.vb .mx-rb small { font-size: 11px; font-weight: 500; opacity: .8; }
+.vb .mx-col { position: absolute; top: 46px; height: 20px; background: var(--surface2); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 10px; color: var(--ink3); display: grid; place-items: center; font-weight: 500; }
+.vb .mx-row { position: absolute; left: 0; width: 5cqw; height: 26px; background: var(--surface2); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 10px; color: var(--ink3); display: grid; place-items: center; font-weight: 500; }
+.vb .mx-hd { position: absolute; left: 5cqw; right: 0; top: 66px; height: 26px; background: var(--xl-soft); }
+.vb .mx-gv { position: absolute; top: 66px; bottom: 0; width: 1px; background: var(--line2); }
+.vb .mx-gh { position: absolute; left: 5cqw; right: 0; height: 1px; background: var(--line2); }
+.vb .mx-sel { position: absolute; border: 2px solid #107C41; left: 12cqw; top: 92px; width: 22cqw; height: 26px; }
+.vb .mx-tab { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: var(--surface2); border-top: 1px solid var(--line); display: flex; align-items: center; gap: 0; padding-left: 5cqw; font-size: 11px; font-weight: 600; color: var(--ink2); }
+.vb .mx-tab span { background: var(--surface); padding: 0 14px; height: 100%; display: grid; place-items: center; border-right: 1px solid var(--line); border-left: 1px solid var(--line); color: var(--xl); }
+.vb .mc-t {
+  --t: clamp(0, calc((var(--p) - var(--d, 0)) / .62), 1);
+  position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: 0 0; font-size: 13px; color: var(--c0, var(--ink)); font-weight: var(--w0, 500);
+  transform: translate(calc(var(--x0) * 1cqw * (1 - var(--t)) + var(--x1) * 1cqw * var(--t)), calc(var(--y0) * 1px * (1 - var(--t)) + var(--y1) * 1px * var(--t))) scale(calc(var(--z0, 1) * (1 - var(--t)) + var(--z1, .85) * var(--t)));
+}
+.vb .mc-t .mc-u { opacity: calc(1 - var(--t) * 3); }
+.vb .mc-x { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 11px; color: var(--ink2); font-weight: 500; transform: translate(calc(var(--x1) * 1cqw), calc(var(--y1) * 1px)); }
+.vb .mc-xh { font-weight: 700; color: var(--xl); }
+.vb .fl-back { position: absolute; inset: 0; opacity: var(--q); clip-path: polygon(19% 0, calc(81% - 58px) 0, 81% 58px, 81% 100%, 19% 100%); background: var(--surface2); border: 1px solid var(--line); }
+.vb .fl-back.a { transform: translateZ(-14px); }
+.vb .fl-back.b { transform: translateZ(-28px); }
+.vb .fl-ear { position: absolute; top: 0; left: calc(81% - 58px); width: 58px; height: 58px; background: var(--xl-soft); border-radius: 0 0 0 10px; opacity: var(--q); box-shadow: -3px 3px 8px rgba(11, 37, 48, .14); transform: translateZ(1px); clip-path: polygon(0 0, 100% 100%, 0 100%); }
+.vb .fl-tag { position: absolute; left: 19%; right: 19%; bottom: 0; height: 96px; background: #107C41; color: #fff; opacity: calc(var(--q) * var(--q)); display: flex; flex-direction: column; justify-content: center; padding: 0 22px; transform: translateZ(2px); }
+.vb .fl-tag b { font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+.vb .fl-tag small { font-size: 13px; font-weight: 500; margin-top: 6px; opacity: .9; }
+.vb .mp-chip { position: absolute; right: -8px; bottom: -22px; background: #107C41; color: #fff; padding: 12px 20px; border-radius: 16px; display: flex; align-items: center; gap: 12px; transform: translateZ(60px) translateY(calc(24px * (1 - var(--q)))); opacity: var(--q); box-shadow: 0 18px 36px -10px rgba(16, 124, 65, .55); }
+.vb .mp-chip span { padding: 6px; background: rgba(255, 255, 255, .18); border-radius: 8px; font-size: 20px; display: block; }
+.vb .mp-chip p { font-size: 10px; text-transform: uppercase; font-weight: 700; letter-spacing: .06em; opacity: .85; }
+.vb .mp-chip b { font-size: 14px; font-weight: 700; display: block; line-height: 1; margin-top: 2px; }
+
+@container mp (max-width: 480px) { .vb .mc-t { font-size: 10px; } .vb .mc-x { font-size: 9px; } .vb .mp-h span { font-size: 9px; } }
+
+@media (max-width: 1023px) {
+  .vb .data-g { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .vb .data-t { position: static; height: auto; padding: 96px 0 0; text-align: center; align-items: center; }
+  .vb .data-t .eyebrow, .vb .lnk-x { align-self: center; }
+  .vb .ck { text-align: left; align-self: center; }
+  .vb .mp { height: 420px; }
+}
+@media (max-width: 640px) { .vb .mp-st { perspective: 900px; } }
