@@ -1,5 +1,9 @@
 // Catálogo de materiales compartidos, por tier. Valores portados literalmente del prototipo
 // (`M()` = Standard metálico, `P()` = Physical con clearcoat). Un material por aspecto, nunca por mesh.
+//
+// Niveles de material: `full` (Physical en todo, = prototipo), `glass` (Physical solo en vidrio y lentes) y
+// `none` (Standard). Al arrancar se crean el nivel del tier y los inferiores, para que el monitor de rendimiento
+// pueda bajar (y volver a subir) sin crear materiales en runtime. Los que no cambian entre niveles se comparten.
 
 import { MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, type Material, type Texture } from 'three';
 import type { QualityConfig } from '../engine/quality';
@@ -47,7 +51,11 @@ function make(kind: Kind, spec: Spec, q: QualityConfig, env: Texture | null): Me
   return new MeshStandardMaterial(base);
 }
 
-/** Qué materiales Physical se conservan por tier: `full` todos, `glass` solo vidrio frontal y lentes. */
+export type MatLevel = 'full' | 'glass' | 'none';
+/** De mayor a menor calidad. */
+export const MAT_LEVELS: readonly MatLevel[] = ['full', 'glass', 'none'];
+
+/** Qué materiales Physical se conservan en el nivel `glass`: vidrio frontal y lentes. */
 const GLASS = new Set(['phoneFront', 'lensGlass', 'lensCoat', 'lidGlass']);
 
 const PHYSICAL_SPECS = {
@@ -80,58 +88,77 @@ export const PHONE_VARIANTS = {
 } as const;
 export type PhoneVariant = keyof typeof PHONE_VARIANTS;
 
-export interface PhoneMaterials {
-  frame: Material;
-  back: Material;
-  plate: Material;
-}
+type SharedKey = keyof typeof PHYSICAL_SPECS | keyof typeof STANDARD_SPECS;
+export type MatKey = SharedKey | `${PhoneVariant}.${'frame' | 'back' | 'plate'}` | 'macGrill' | 'shadowPhone' | 'shadowMac';
 
 export interface MaterialCatalog {
-  shared: Record<keyof typeof PHYSICAL_SPECS | keyof typeof STANDARD_SPECS, Material>;
-  phone: Record<PhoneVariant, PhoneMaterials>;
-  macGrill: Material;
-  shadowPhone: Material;
-  shadowMac: Material;
-  dispose: () => void;
+  /** Niveles creados al arrancar, de mayor a menor (el primero es el del tier). */
+  readonly levels: readonly MatLevel[];
+  /** Material de `key` en `level` (por defecto, el nivel en uso). */
+  get(key: MatKey, level?: MatLevel): Material;
+  /** Materiales distintos de un nivel, para precompilarlos antes de usarlos. */
+  all(level: MatLevel): Material[];
+  level: MatLevel;
+  dispose(): void;
 }
 
 export function createMaterials(q: QualityConfig, env: Texture | null): MaterialCatalog {
-  const physical = (name: string): Kind => (q.physical === 'full' || (q.physical === 'glass' && GLASS.has(name)) ? 'physical' : 'standard');
-  const all: Material[] = [];
-  const textures: Texture[] = [];
-  const keep = <T extends Material>(m: T): T => {
-    all.push(m);
+  const levels = MAT_LEVELS.slice(MAT_LEVELS.indexOf(q.physical === 'full' ? 'full' : q.physical === 'glass' ? 'glass' : 'none'));
+  const kindAt = (name: string, level: MatLevel): Kind => (level === 'full' || (level === 'glass' && GLASS.has(name)) ? 'physical' : 'standard');
+
+  // Un material por (clave, tipo): si una clave es Standard en dos niveles, ambos comparten la misma instancia.
+  const byKind = new Map<string, Material>();
+  const one = (key: MatKey, kind: Kind, create: () => Material): Material => {
+    const id = `${key}|${kind}`;
+    let m = byKind.get(id);
+    if (!m) {
+      m = create();
+      byKind.set(id, m);
+    }
     return m;
   };
 
-  const shared = {} as MaterialCatalog['shared'];
-  for (const [name, spec] of Object.entries(PHYSICAL_SPECS)) shared[name as keyof typeof PHYSICAL_SPECS] = keep(make(physical(name), spec, q, env));
-  for (const [name, spec] of Object.entries(STANDARD_SPECS)) shared[name as keyof typeof STANDARD_SPECS] = keep(make('standard', spec, q, env));
-
-  const phone = {} as MaterialCatalog['phone'];
-  for (const [variant, c] of Object.entries(PHONE_VARIANTS) as [PhoneVariant, (typeof PHONE_VARIANTS)[PhoneVariant]][]) {
-    phone[variant] = {
-      frame: keep(make('standard', M({ color: c.frame, roughness: 0.3, envMapIntensity: 1.15 }), q, env)),
-      back: keep(make(physical('back'), P({ color: c.back, roughness: 0.52, metalness: 0.15, clearcoat: 0.25, clearcoatRoughness: 0.55, envMapIntensity: 0.85 }), q, env)),
-      plate: keep(make(physical('plate'), P({ color: c.back, roughness: 0.22, metalness: 0.2, clearcoat: 0.7 }), q, env)),
-    };
-  }
-
   const grill = grillTexture();
   const shadow = shadowTexture(q.shadowRes);
-  textures.push(grill, shadow);
-  const macGrill = keep(new MeshStandardMaterial({ map: grill, envMap: env, metalness: q.envSize === 0 ? 0.5 : 0.85, roughness: 0.42 }));
-  const shadowMat = (opacity: number) => keep(new MeshBasicMaterial({ map: shadow, transparent: true, opacity, depthWrite: false, toneMapped: false }));
+  const sets = new Map<MatLevel, Map<MatKey, Material>>();
 
-  return {
-    shared,
-    phone,
-    macGrill,
-    shadowPhone: shadowMat(0.2),
-    shadowMac: shadowMat(0.22),
+  for (const level of levels) {
+    const set = new Map<MatKey, Material>();
+    for (const [name, spec] of Object.entries(PHYSICAL_SPECS)) {
+      const kind = kindAt(name, level);
+      set.set(name as MatKey, one(name as MatKey, kind, () => make(kind, spec, q, env)));
+    }
+    for (const [name, spec] of Object.entries(STANDARD_SPECS)) {
+      set.set(name as MatKey, one(name as MatKey, 'standard', () => make('standard', spec, q, env)));
+    }
+    for (const [variant, c] of Object.entries(PHONE_VARIANTS) as [PhoneVariant, (typeof PHONE_VARIANTS)[PhoneVariant]][]) {
+      const backKind = kindAt('back', level);
+      const plateKind = kindAt('plate', level);
+      set.set(`${variant}.frame`, one(`${variant}.frame`, 'standard', () => make('standard', M({ color: c.frame, roughness: 0.3, envMapIntensity: 1.15 }), q, env)));
+      set.set(`${variant}.back`, one(`${variant}.back`, backKind, () => make(backKind, P({ color: c.back, roughness: 0.52, metalness: 0.15, clearcoat: 0.25, clearcoatRoughness: 0.55, envMapIntensity: 0.85 }), q, env)));
+      set.set(`${variant}.plate`, one(`${variant}.plate`, plateKind, () => make(plateKind, P({ color: c.back, roughness: 0.22, metalness: 0.2, clearcoat: 0.7 }), q, env)));
+    }
+    set.set('macGrill', one('macGrill', 'standard', () => new MeshStandardMaterial({ map: grill, envMap: env, metalness: q.envSize === 0 ? 0.5 : 0.85, roughness: 0.42 })));
+    const shadowMat = (opacity: number) => new MeshBasicMaterial({ map: shadow, transparent: true, opacity, depthWrite: false, toneMapped: false });
+    set.set('shadowPhone', one('shadowPhone', 'standard', () => shadowMat(0.2)));
+    set.set('shadowMac', one('shadowMac', 'standard', () => shadowMat(0.22)));
+    sets.set(level, set);
+  }
+
+  const catalog: MaterialCatalog = {
+    levels,
+    level: levels[0]!,
+    get(key, level = catalog.level) {
+      const m = sets.get(level)?.get(key);
+      if (!m) throw new Error(`Material ${key} sin nivel ${level}`);
+      return m;
+    },
+    all: (level) => [...new Set(sets.get(level)?.values() ?? [])],
     dispose: () => {
-      all.forEach((m) => m.dispose());
-      textures.forEach((t) => t.dispose());
+      byKind.forEach((m) => m.dispose());
+      grill.dispose();
+      shadow.dispose();
     },
   };
+  return catalog;
 }

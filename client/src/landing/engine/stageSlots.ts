@@ -75,11 +75,20 @@ export function registerStage(opts: StageSlotOptions): () => void {
     main.untrack();
     pin?.untrack();
     slots.delete(opts.id);
+    // Sin etapas registradas (la landing se desmontó), los observers se desconectan del todo.
+    if (slots.size === 0) {
+      visibleIO?.disconnect();
+      nearIO?.disconnect();
+      visibleIO = nearIO = null;
+    }
     notify();
   };
 }
 
 export const getSlots = (): StageSlot[] => [...slots.values()];
+
+/** Para QA: etapas registradas y si los IntersectionObserver siguen vivos. */
+export const slotStats = (): { slots: number; observing: boolean } => ({ slots: slots.size, observing: visibleIO !== null });
 
 export function subscribeSlots(cb: () => void): () => void {
   listeners.add(cb);

@@ -1,7 +1,7 @@
 // Vista 3D de una ranura: escena, cámara, rectángulo en viewport (calculado, nunca leído del DOM),
 // progreso suavizado y pantallas proyectadas. La lógica de cada sección vive en su `Controller`.
 
-import { AmbientLight, DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, type Object3D, type Texture } from 'three';
+import { AmbientLight, DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, type InstancedMesh, type Object3D, type Texture } from 'three';
 import type { Assets } from '../three/assets';
 import { debugState } from './debug';
 import type { Frame } from './FrameDriver';
@@ -34,6 +34,18 @@ export interface Controller {
 
 export type ControllerFactory = (stage: StageRuntime, assets: Assets) => Controller;
 
+/**
+ * Iluminación del prototipo; sin entorno (tier bajo) se suma una hemisférica. La usan las etapas y la escena
+ * de precompilación de materiales: tiene que ser idéntica para que los shaders compilados coincidan.
+ */
+export function addStageLights(scene: Scene, hasEnv: boolean): void {
+  scene.add(new AmbientLight('#ffffff', 0.25));
+  const key = new DirectionalLight('#ffffff', 1.5);
+  key.position.set(-6, 12, 14);
+  scene.add(key);
+  if (!hasEnv) scene.add(new HemisphereLight('#e3ecec', '#2f383c', 1.6));
+}
+
 export class StageRuntime {
   readonly slot: StageSlot;
   readonly effects: RuntimeEffects;
@@ -55,12 +67,7 @@ export class StageRuntime {
     this.effects = effects;
     this.camera = new PerspectiveCamera(slot.fov, 1, 1, 400);
     // El entorno va en cada material (envMap), no en scene.environment: ver materials.ts.
-    // Iluminación del prototipo; sin entorno (tier bajo) se suma una hemisférica.
-    this.scene.add(new AmbientLight('#ffffff', 0.25));
-    const key = new DirectionalLight('#ffffff', 1.5);
-    key.position.set(-6, 12, 14);
-    this.scene.add(key);
-    if (!env) this.scene.add(new HemisphereLight('#e3ecec', '#2f383c', 1.6));
+    addStageLights(this.scene, env !== null);
   }
 
   /** Registra una pantalla DOM (`[data-pl=name]` dentro de `.st-dom`). */
@@ -105,8 +112,15 @@ export class StageRuntime {
     return active;
   }
 
+  /**
+   * Libera la etapa. Geometrías y materiales son de `assets` y se liberan con ellos; lo único propio de la etapa
+   * en GPU son los búferes de instancias (teclado de la Mac). Las pantallas vuelven a su estado DOM.
+   */
   dispose(): void {
     this.controller?.dispose?.();
+    this.scene.traverse((o) => (o as InstancedMesh).isInstancedMesh && (o as InstancedMesh).dispose());
+    this.screens.forEach((s) => s.reset());
+    this.screens.length = 0;
     this.scene.clear();
   }
 }

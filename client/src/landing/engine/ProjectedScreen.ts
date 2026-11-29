@@ -66,6 +66,14 @@ export class ScreenProjector {
     return true;
   }
 
+  /** Devuelve el elemento a su estado DOM (sin transform ni visibilidad inline): lo usa el modo no3d. */
+  reset(): void {
+    this.el.style.transform = '';
+    this.el.style.visibility = '';
+    this.el.style.willChange = '';
+    this.has = this.shown = this.moving = false;
+  }
+
   /** `will-change` solo mientras se mueve: se apaga cuando la vista queda quieta. */
   setMoving(moving: boolean): void {
     if (moving === this.moving) return;

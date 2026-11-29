@@ -99,5 +99,10 @@ export function applyTier(tier: Tier): void {
   document.documentElement.dataset.tier = tier;
 }
 
+/** Al desmontar la landing: el atributo no debe quedar en otras rutas. */
+export function clearTier(): void {
+  delete document.documentElement.dataset.tier;
+}
+
 export const lowerTier = (t: Tier): Tier => TIERS[Math.max(0, TIERS.indexOf(t) - 1)] ?? 'low';
 export const higherTier = (t: Tier): Tier => TIERS[Math.min(TIERS.length - 1, TIERS.indexOf(t) + 1)] ?? 'high';

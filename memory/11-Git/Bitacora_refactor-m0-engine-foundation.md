@@ -32,6 +32,6 @@ tags: [veebot, bitacora, frontend, landing, 3d]
   - `position: sticky` crea contexto de apilado y el canvas tapaba las pantallas de las etapas *pinned*: contrato `.st-sticky`.
 - **Pendientes:**
   - Medir FPS y draw calls en hardware real (procedimiento en [[Landing_Motor3D]]).
-  - Decidir si se mantiene R3F (≈106 KB gzip más en el chunk 3D).
-  - Decisión 7: sidebar de la Mac del showcase (antes de M3).
+  - ~~Decidir si se mantiene R3F (≈106 KB gzip más en el chunk 3D).~~ Se quitó: [[Bitacora_refactor-m0b-engine-without-r3f]].
+  - ~~Decisión 7: sidebar de la Mac del showcase (antes de M3).~~ Decidido: el sidebar nuevo del prototipo.
   - Alinear [[Protocolo_Agente]] y [[Ramas_Git]] con la regla de recomendar commits sin ejecutarlos.

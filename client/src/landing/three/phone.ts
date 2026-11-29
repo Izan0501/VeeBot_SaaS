@@ -1,9 +1,9 @@
 // iPhone Pro procedural (70.6 × 146.6 × 8.25 mm; 1 unidad = 1 cm), portado de `buildPhone` del prototipo.
 // Las geometrías se crean una vez por tier y las comparten los dos iPhone (hero y comparador).
 
-import { BoxGeometry, CylinderGeometry, Group, Mesh, Object3D, PlaneGeometry, type BufferGeometry, type Material } from 'three';
+import { BoxGeometry, CylinderGeometry, Group, Mesh, Object3D, PlaneGeometry, type BufferGeometry } from 'three';
 import type { QualityConfig } from '../engine/quality';
-import type { MaterialCatalog, PhoneVariant } from './materials';
+import type { MatKey, MaterialCatalog, PhoneVariant } from './materials';
 import { slab, type Segments } from './shapes';
 
 export const PHONE = { W: 7.06, H: 14.66, D: 0.825, R: 1.14, screenW: 6.62, screenCss: { w: 390, h: 844 } } as const;
@@ -67,52 +67,53 @@ export interface PhoneModel {
 /** Arma un iPhone con geometrías y materiales compartidos: solo crea Mesh y grupos. */
 export function buildPhone(g: PhoneGeometry, mats: MaterialCatalog, variant: PhoneVariant): PhoneModel {
   const group = new Group();
-  const m = mats.phone[variant];
-  const s = mats.shared;
-  const add = (geo: BufferGeometry, mat: Material, x = 0, y = 0, z = 0, parent: Object3D = group): Mesh => {
-    const o = new Mesh(geo, mat);
+  const add = (geo: BufferGeometry, key: MatKey, x = 0, y = 0, z = 0, parent: Object3D = group): Mesh => {
+    const o = new Mesh(geo, mats.get(key));
+    // La clave permite cambiar el material de nivel sin recrear nada (monitor de rendimiento).
+    o.userData.matKey = key;
     o.position.set(x, y, z);
     parent.add(o);
     return o;
   };
+  const frame: MatKey = `${variant}.frame`;
 
-  add(g.body, m.frame);
-  add(g.front, s.phoneFront, 0, 0, D / 2 - 0.003);
-  add(g.back, m.back, 0, 0, -D / 2 + 0.003);
+  add(g.body, frame);
+  add(g.front, 'phoneFront', 0, 0, D / 2 - 0.003);
+  add(g.back, `${variant}.back`, 0, 0, -D / 2 + 0.003);
 
   // Botones y bandas de antena
-  add(g.btn.action, m.frame, -W / 2 - 0.018, 4.42);
-  add(g.btn.volume, m.frame, -W / 2 - 0.018, 3.02);
-  add(g.btn.volume, m.frame, -W / 2 - 0.018, 1.68);
-  add(g.btn.power, m.frame, W / 2 + 0.018, 2.32);
-  add(g.btn.control, m.frame, W / 2 + 0.018, -2.05);
+  add(g.btn.action, frame, -W / 2 - 0.018, 4.42);
+  add(g.btn.volume, frame, -W / 2 - 0.018, 3.02);
+  add(g.btn.volume, frame, -W / 2 - 0.018, 1.68);
+  add(g.btn.power, frame, W / 2 + 0.018, 2.32);
+  add(g.btn.control, frame, W / 2 + 0.018, -2.05);
   for (const [bx, by] of [[-W / 2, 5.95], [W / 2, 5.95], [-W / 2, -5.95], [W / 2, -5.95]] as const) {
-    add(g.band, s.phoneBand, bx + (bx > 0 ? 0.002 : -0.002), by);
+    add(g.band, 'phoneBand', bx + (bx > 0 ? 0.002 : -0.002), by);
   }
-  add(g.port, s.phonePort, 0, -H / 2 - 0.001, 0);
+  add(g.port, 'phonePort', 0, -H / 2 - 0.001, 0);
 
   // Módulo de cámaras
   const cam = new Group();
   cam.position.set(-1.62, 5.26, -D / 2 - 0.012);
   group.add(cam);
-  add(g.plate, m.plate, 0, 0, -0.02, cam);
+  add(g.plate, `${variant}.plate`, 0, 0, -0.02, cam);
   for (const [lx, ly] of [[-0.82, 0.9], [-0.82, -0.9], [0.9, 0]] as const) {
     const lens = new Group();
     lens.position.set(lx, ly, -0.07);
     lens.rotation.x = Math.PI / 2;
     cam.add(lens);
-    add(g.lensOuter, m.frame, 0, -0.07, 0, lens);
-    add(g.lensRing, s.lensRing, 0, -0.156, 0, lens);
-    add(g.lensGlass, s.lensGlass, 0, -0.164, 0, lens);
-    add(g.lensCoat, s.lensCoat, 0, -0.172, 0, lens);
+    add(g.lensOuter, frame, 0, -0.07, 0, lens);
+    add(g.lensRing, 'lensRing', 0, -0.156, 0, lens);
+    add(g.lensGlass, 'lensGlass', 0, -0.164, 0, lens);
+    add(g.lensCoat, 'lensCoat', 0, -0.172, 0, lens);
   }
-  for (const [geo, mat, dx, dy] of [[g.flash, s.flash, 1.15, 1.12], [g.lidar, s.lidar, 1.15, -1.12], [g.mic, s.mic, 0.28, 1.3]] as const) {
-    add(geo, mat, dx, dy, -0.082, cam).rotation.x = Math.PI / 2;
+  for (const [geo, key, dx, dy] of [[g.flash, 'flash', 1.15, 1.12], [g.lidar, 'lidar', 1.15, -1.12], [g.mic, 'mic', 0.28, 1.3]] as const) {
+    add(geo, key, dx, dy, -0.082, cam).rotation.x = Math.PI / 2;
   }
 
   const screen = new Object3D();
   screen.position.z = D / 2 + 0.012;
   group.add(screen);
-  add(g.shadow, mats.shadowPhone, 0, 0, -1.6);
+  add(g.shadow, 'shadowPhone', 0, 0, -1.6);
   return { group, screen };
 }
