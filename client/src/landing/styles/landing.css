@@ -1,0 +1,130 @@
+/* Landing nueva: navbar y hero (prototipo: veebot.css → LANDING). Valores literales del prototipo, salvo las
+   animaciones que movían layout (auditoría de M0): el navbar compacto, el indicador de links y la posición del
+   botón de menú se animan con transform, opacity y clip-path. */
+
+.vb .vwrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
+
+/* ── Navbar ─────────────────────────────────────────────────────────────── */
+.vb .nb { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: center; pointer-events: none; }
+
+/* Píldora del estado compacto: siempre tiene su geometría final (740 × 60 a 24 px del borde) y aparece con
+   opacity y scale, en lugar de animar width, height y top como el prototipo. */
+.vb .nb-shell {
+  position: absolute; top: 24px; left: 50%; width: 740px; height: 60px; margin-left: -370px;
+  border-radius: 999px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  box-shadow: 0 16px 40px -12px rgba(7, 24, 31, .4);
+  opacity: 0; transform: translateY(-24px) scale(1.73, 1.33); pointer-events: none;
+  transition: opacity .7s cubic-bezier(.4, 0, .2, 1), transform .7s cubic-bezier(.4, 0, .2, 1);
+}
+/* El desenfoque solo en tiers medio y alto; en el bajo, la píldora es casi opaca. */
+:root:not([data-tier=low]) .vb .nb-shell { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+:root[data-tier=low] .vb .nb-shell { background: color-mix(in srgb, var(--surface) 96%, transparent); }
+.vb .nb[data-scrolled=true] .nb-shell { opacity: 1; transform: none; pointer-events: auto; }
+
+.vb .nb-in {
+  position: relative; width: 100%; max-width: 1280px; height: 80px; padding: 0 24px;
+  display: flex; justify-content: space-between; align-items: center; pointer-events: auto;
+  container-type: inline-size;
+  transition: transform .7s cubic-bezier(.4, 0, .2, 1);
+}
+/* Prototipo: alto 80 → 60 y top 0 → 24; el centro de los items baja 14 px. */
+.vb .nb[data-scrolled=true] .nb-in { transform: translateY(14px); }
+.vb .nb-side { flex: 1; display: flex; }
+.vb .nb-side.r { justify-content: flex-end; }
+.vb .nb-fade { display: flex; align-items: center; gap: 12px; transition: opacity .7s cubic-bezier(.4, 0, .2, 1), transform .7s cubic-bezier(.4, 0, .2, 1); }
+.vb .nb[data-scrolled=true] .nb-fade { opacity: 0; transform: translateY(32px) scale(.95); pointer-events: none; }
+.vb .nb-logo { width: 56px; height: 56px; display: grid; place-items: center; margin-left: 8px; }
+.vb .nb-logo img { height: 44px; width: auto; }
+.vb .nb-mid { display: flex; align-items: center; flex-shrink: 0; }
+.vb .nb-pill {
+  position: relative; display: flex; align-items: center; padding: 6px; border-radius: 999px;
+  background: color-mix(in srgb, var(--surface2) 60%, transparent); border: 1px solid var(--line);
+  transition: background-color .7s, border-color .7s;
+}
+.vb .nb[data-scrolled=true] .nb-pill { background-color: transparent; border-color: transparent; }
+
+/* Indicador del link activo: ocupa todo el ancho de la píldora y se recorta al link con clip-path
+   (--l y --r: márgenes izquierdo y derecho en px). El borde es la capa de abajo, 1 px más grande. */
+.vb .nb-glide { position: absolute; top: 4px; bottom: 4px; left: 0; right: 0; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.vb .nb-glide::before, .vb .nb-glide::after {
+  content: ''; position: absolute; inset: 0;
+  transition: clip-path .5s cubic-bezier(.16, 1, .3, 1);
+}
+.vb .nb-glide::before { background: var(--line); clip-path: inset(0 var(--r, 100%) 0 var(--l, 0) round 999px); }
+.vb .nb-glide::after { background: var(--surface); clip-path: inset(1px calc(var(--r, 100%) + 1px) 1px calc(var(--l, 0px) + 1px) round 999px); }
+.vb .nb-glide[data-on=true] { opacity: 1; }
+/* La primera ubicación (al cargar) es directa, sin recorrido. */
+.vb .nb-glide:not([data-ready])::before, .vb .nb-glide:not([data-ready])::after { transition: none; }
+.vb .nb-l { position: relative; z-index: 1; padding: 8px 16px; font-weight: 500; font-size: 15px; color: var(--ink2); border-radius: 999px; transition: color .3s; white-space: nowrap; }
+.vb .nb-l:hover, .vb .nb-l[aria-current] { color: var(--accent); }
+.vb .nb-div { width: 1px; height: 24px; background: var(--line); margin: 0 16px; transition: opacity .7s; }
+.vb .nb[data-scrolled=true] .nb-div { opacity: 0; }
+.vb .nb-lang { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--ink2); text-transform: uppercase; border: 1px solid transparent; transition: background-color .2s; }
+.vb .nb-lang:hover { background: var(--surface2); }
+.vb .nb-lang .i { font-size: 16px; }
+.vb .nb-login { font-size: 14px; font-weight: 700; padding: 8px 12px; transition: color .2s; }
+.vb .nb-login:hover { color: var(--accent); }
+.vb .nb-cta { display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: var(--inv); color: var(--inv-on) !important; font-size: 14px; font-weight: 700; border-radius: 12px; white-space: nowrap; transition: transform .2s, background-color .2s; }
+.vb .nb-cta:hover { transform: scale(1.05); background: var(--accent); color: var(--accent-on) !important; }
+.vb .nb-cta:active { transform: scale(.95); }
+.vb .nb-cta .i { font-size: 14px; }
+.vb .nb-tg { display: none; position: absolute; right: 24px; width: 40px; height: 40px; border-radius: 50%; background: var(--surface2); font-size: 18px; place-items: center; color: var(--ink); transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
+.vb .nb-menu { display: none; }
+
+/* ── Hero ───────────────────────────────────────────────────────────────── */
+.vb .hero { position: relative; min-height: calc(var(--vh) * 1px); display: flex; align-items: center; overflow: hidden; background: var(--bg); color: var(--ink); }
+.vb .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; padding-top: 96px; padding-bottom: 120px; width: 100%; }
+.vb .hero-t { font-size: clamp(38px, 5.35vw, 80px); line-height: 1; font-weight: 800; font-stretch: 94%; letter-spacing: -.032em; margin-bottom: 32px; white-space: nowrap; }
+.vb .hero-t span { color: var(--accent); display: inline-block; }
+.vb .hero-p { font-size: clamp(18px, 1.5vw, 20px); line-height: 1.6; color: var(--ink2); margin-bottom: 48px; max-width: 672px; }
+.vb .hero-p strong { color: var(--ink); font-weight: 600; }
+.vb .btn-p { display: inline-flex; align-items: center; gap: 12px; padding: 16px 32px; background: var(--inv); color: var(--inv-on) !important; border-radius: 12px; font-size: 18px; font-weight: 800; letter-spacing: -.01em; transition: transform .2s, background-color .2s, color .2s; }
+.vb .btn-p:hover { transform: scale(1.02); background: var(--accent); color: var(--accent-on) !important; }
+.vb .btn-p:active { transform: scale(.98); }
+.vb .btn-p .i { font-size: 20px; transition: transform .2s; }
+.vb .btn-p:hover .i { transform: translateX(4px); }
+.vb .trust { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 12px 24px; font-size: 14px; font-weight: 500; color: var(--ink3); }
+.vb .trust li { display: flex; align-items: center; gap: 8px; }
+.vb .trust b { padding: 4px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 14px; }
+.vb .hero-st { position: relative; height: min(calc(var(--vh) * .86px), 820px); min-height: 560px; }
+.vb .wave { position: absolute; bottom: -1px; left: 0; width: 100%; line-height: 0; z-index: 3; pointer-events: none; }
+.vb .wave svg { display: block; width: calc(100% + 3px); height: 100px; }
+.vb .wave path { fill: var(--bg2); }
+
+/* Hoja de CV que entra al iPhone (plano proyectado; el tamaño lo fija el motor). */
+.vb .cvp { width: 210px; height: 297px; background: #FFFFFF; color: #0B2530; border-radius: 6px; padding: 20px; box-shadow: 0 20px 40px -12px rgba(7, 24, 31, .35); border: 1px solid #DDE4E3; display: flex; flex-direction: column; gap: 9px; font-size: 11px; overflow: hidden; }
+.vb .cvp b { font-size: 15px; font-weight: 800; letter-spacing: -.012em; line-height: 1.1; }
+.vb .cvp small { color: #587079; font-size: 10.5px; font-weight: 500; margin-top: -5px; }
+.vb .cvp i { display: block; height: 5px; background: #E2E9E8; border-radius: 3px; width: var(--w, 100%); }
+.vb .cvp hr { border: 0; border-top: 1px solid #E2E9E8; margin: 3px 0; width: 100%; }
+.vb .cvp em { margin-top: auto; align-self: flex-start; background: #B8322B; color: #fff; font-style: normal; font-weight: 800; font-size: 10px; padding: 3px 7px; border-radius: 4px; letter-spacing: .03em; }
+
+/* Sin WebGL: solo la pantalla, sin las hojas. */
+[data-no3d] .vb .hero .pl:not(.pl-screen) { display: none; }
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 1023px) {
+  .vb .nb-mid { display: none; }
+  .vb .nb-tg { display: grid; }
+  .vb .nb-shell { width: 75px; margin-left: -37.5px; }
+  /* El botón pasa de la derecha al centro. cqw mide la caja de contenido (sin los 24 px de padding): el centro
+     del botón está en 24 + 100cqw − 20 y el de la barra en 24 + 50cqw, así que se corre 20 px − 50cqw. */
+  .vb .nb[data-scrolled=true] .nb-tg { transform: translateX(calc(20px - 50cqw)); }
+  .vb .nb[data-menu=true] + .nb-menu { display: flex; }
+  .vb .nb-menu { position: fixed; top: 80px; left: 0; right: 0; z-index: 49; flex-direction: column; gap: 8px; padding: 24px; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-lg); color: var(--ink); }
+  .vb .nb-menu a { padding: 14px 16px; border-radius: 16px; font-size: 18px; font-weight: 500; color: var(--ink2); }
+  .vb .nb-menu a:hover { background: var(--surface2); }
+  .vb .nb-menu .nb-m-cta { background: var(--inv); color: var(--inv-on) !important; text-align: center; font-weight: 700; border-radius: 12px; }
+  .vb .nb-menu .nb-m-login { text-align: center; font-weight: 700; border: 1px solid var(--line); border-radius: 12px; }
+  .vb .nb-menu .nb-m-sep { height: 1px; background: var(--line); margin: 8px 16px; }
+  .vb .hero-grid { grid-template-columns: minmax(0, 1fr); padding-top: 128px; padding-bottom: 160px; gap: 24px; text-align: center; }
+  .vb .hero-p { margin-inline: auto; }
+  .vb .trust { justify-content: center; }
+  .vb .hero-st { height: 600px; }
+}
+@media (max-width: 640px) {
+  .vb .wave svg { height: 60px; }
+  .vb .nb-side.r .nb-fade { display: none; }
+}
+@media (max-width: 370px) { .hero-t { white-space: normal; } }

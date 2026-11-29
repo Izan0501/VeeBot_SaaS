@@ -28,11 +28,34 @@ function gpuBenchmarks() {
   }
 }
 
+// Precarga de la fuente del hero (Archivo, latino, eje wdth) solo en la landing: un script inline en el <head>
+// agrega el <link rel="preload"> si la ruta es "/", con la URL con hash del build. En dev no hace nada.
+function landingFontPreload() {
+  return {
+    name: 'veebot-landing-font-preload',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, ctx) {
+        const asset = Object.values(ctx.bundle ?? {}).find((f) => f.type === 'asset' && /archivo-latin-wdth-normal.*\.woff2$/.test(f.fileName))
+        if (!asset) return []
+        const href = JSON.stringify(`/${asset.fileName}`)
+        return [{
+          tag: 'script',
+          injectTo: 'head-prepend',
+          children: `if(location.pathname==='/'){var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='anonymous';l.href=${href};document.head.appendChild(l)}`,
+        }]
+      },
+    },
+  }
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     gpuBenchmarks(),
+    landingFontPreload(),
     // `npm run analyze` genera dist/stats.html: sirve para verificar que three no entre al chunk inicial.
     mode === 'analyze' && visualizer({ filename: 'dist/stats.html', gzipSize: true, template: 'treemap' }),
   ].filter(Boolean),

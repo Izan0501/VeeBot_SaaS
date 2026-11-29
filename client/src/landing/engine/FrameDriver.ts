@@ -3,7 +3,7 @@
 //   4. write: estilos y atributos DOM por ref   5. render 3D, solo si alguna vista quedó sucia
 // Cuando nada se mueve, el loop se detiene; cualquier scroll, puntero o resize lo despierta.
 
-import Lenis from 'lenis';
+import type Lenis from 'lenis';
 import { flushLayout, invalidateLayout } from './layout';
 import { scroll, updateViewport } from './scrollStore';
 
@@ -36,6 +36,8 @@ let t0 = 0;
 /** Cuadros que se siguen ejecutando después de un evento, aunque ninguna tarea pida más. */
 let wakeFrames = 0;
 let lenis: Lenis | null = null;
+/** Invalida una carga diferida de Lenis que llegue después de detener o reiniciar el driver. */
+let lenisGen = 0;
 
 let inTick = false;
 /** Si el próximo cuadro lo agenda el anterior: solo esos intervalos miden la velocidad real del loop. */
@@ -152,8 +154,15 @@ export function startDriver({ smooth }: DriverOptions): void {
   updateViewport();
   document.documentElement.style.setProperty('--vh', String(scroll.vh));
   if (smooth && !scroll.reducedMotion) {
-    lenis = new Lenis({ autoRaf: false, smoothWheel: true, syncTouch: false });
-    lenis.on('scroll', () => wake());
+    // Lenis va en un chunk aparte (9 KB gzip): no hace falta para el primer render. Hasta que llega, el scroll
+    // es el nativo. Si el driver se detuvo (o se reinició) mientras cargaba, no se crea.
+    const gen = ++lenisGen;
+    void import('lenis').then(({ default: LenisCtor }) => {
+      if (gen !== lenisGen || !started) return;
+      lenis = new LenisCtor({ autoRaf: false, smoothWheel: true, syncTouch: false });
+      lenis.on('scroll', () => wake());
+      wake();
+    });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('pointermove', onPointer, { passive: true });
@@ -171,6 +180,7 @@ export function stopDriver(): void {
   running = false;
   if (raf) cancelAnimationFrame(raf);
   raf = 0;
+  lenisGen++;
   lenis?.destroy();
   lenis = null;
   window.removeEventListener('scroll', onScroll);

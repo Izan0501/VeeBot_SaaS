@@ -39,3 +39,7 @@ export function updateViewport(): boolean {
   }
   return false;
 }
+
+// `--vh` existe desde antes del primer render: el hero y las etapas lo usan para su alto, y si apareciera
+// recién al arrancar el driver (en un efecto) el layout podría saltar.
+if (typeof window !== 'undefined') document.documentElement.style.setProperty('--vh', String(scroll.vh));

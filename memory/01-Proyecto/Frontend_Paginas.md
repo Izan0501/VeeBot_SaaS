@@ -74,3 +74,13 @@ Los ~14 spinners de botón y los inline **siguen con `Loader2`**: quedaron fuera
 - Un solo `<Suspense>` envuelve las rutas; mientras llega el chunk se ve `VeeSpinner` a pantalla completa.
 - JS inicial: 249 → 155 KB gzip. La landing ya no descarga el código del dashboard (recharts va en un chunk aparte).
 - `/__engine`: banco de pruebas del motor 3D, **solo en desarrollo** ([[Landing_Motor3D]]).
+
+## Landing nueva (2026-11-29, `refactor/m1-navbar-hero`)
+- El navbar y el hero son los del prototipo (`client/src/landing/sections/`). Las secciones 2–7 siguen siendo las de `components/landing/` hasta M2–M6.
+- Se borraron `components/common/Navbar.jsx`, `components/landing/HeroSection.jsx` y `hooks/useActiveSection.js`, que solo usaba la landing.
+- Chunks: el inicial lleva el navbar, el hero y el núcleo del driver (158.5 KB gzip). Van aparte, diferidos:
+  - el motor (`LandingRuntime`);
+  - Lenis;
+  - la pantalla del teléfono;
+  - el 3D (three).
+- Detalle y mediciones en [[Landing_Motor3D]] → M1.
