@@ -2,8 +2,8 @@
 tipo: git
 dominio: git
 estado: vigente
-rama: fix/dockerignore-merge-markers
-actualizado: 2026-09-17
+rama: feature/docker-dev-local
+actualizado: 2026-11-02
 tags: [veebot, git, ramas]
 ---
 
@@ -15,6 +15,7 @@ tags: [veebot, git, ramas]
 ## Rama activa
 | Rama | Base | Merge a | Alcance |
 |---|---|---|---|
+| `feature/docker-dev-local` | `dev` | `dev` | Compose de desarrollo contra el Postgres local, sin credenciales de la nube ([[Entorno_Desarrollo]], [[Bitacora_feature-docker-dev-local]]) |
 | `feature/ui-spinner-v` | `dev` | `dev` | Spinner de marca (una "V" que se dibuja sola) en `components/common/VeeSpinner.jsx`, sus keyframes en `index.css`, los 8 estados de pantalla/sección completa, y las **dos banderas de carga que faltaban**: `AuthContext` dejaba la app en blanco y el reducer de `useDashboard` hacía que el dashboard mostrara "No encontramos a nadie" y ceros mientras la base respondía ([[Frontend_Paginas]] → Estados de carga) |
 
 ## Integradas en `dev`

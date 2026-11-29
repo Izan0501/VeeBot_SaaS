@@ -1,0 +1,50 @@
+# Entorno de desarrollo: backend contra el Postgres local (memory/09-Operacion/Entorno_Desarrollo.md).
+# docker-compose.yml y .env quedan para deploy contra la nube; este archivo no los modifica.
+#
+#   supabase start
+#   docker compose -f docker-compose.dev.yml up -d --build
+#
+# Proyecto propio para que `down` nunca alcance a los contenedores de Supabase ni a los de deploy.
+name: veebot_dev
+
+x-server: &server
+  build: ./server
+  image: veebot-backend:dev
+  # Las claves del stack local. No se carga .env: así ninguna credencial de la nube entra al contenedor.
+  env_file:
+    - .env.development.local
+  environment:
+    DATABASE_URL: postgresql://postgres:postgres@supabase_db_veebot_saas:5432/postgres
+    SUPABASE_URL: http://supabase_kong_veebot_saas:8000
+    # GoTrue firma con su URL externa, distinta de la que usa el contenedor para alcanzarlo.
+    SUPABASE_JWT_ISSUER: http://127.0.0.1:54321/auth/v1
+    # Lista blanca desde .env: los proveedores de IA no guardan estado. Pinecone, Lemon y SMTP quedan
+    # sin configurar a propósito porque comparten índice, cobran o envían correos reales.
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    GROQ_API_KEY: ${GROQ_API_KEY:-}
+    # El tokenizer sale de la caché del host: subir un CV no depende de internet ni de bajar el modelo.
+    HF_HUB_OFFLINE: "1"
+  volumes:
+    - ./server:/app
+    - ${HOME}/.cache/huggingface:/home/veebot/.cache/huggingface:ro
+  networks:
+    - supabase
+
+services:
+  server:
+    <<: *server
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    ports:
+      - "8000:8000"
+
+  worker:
+    <<: *server
+    command: ["python", "-m", "workers"]
+    depends_on:
+      - server
+
+networks:
+  # La crea `supabase start`: tiene que existir antes de levantar este compose.
+  supabase:
+    external: true
+    name: supabase_network_veebot_saas

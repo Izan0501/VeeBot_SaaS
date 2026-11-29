@@ -2,8 +2,8 @@
 tipo: proyecto
 dominio: proyecto
 estado: vigente
-rama: refactor/backend-supabase-data-layer
-actualizado: 2026-09-16
+rama: feature/docker-dev-local
+actualizado: 2026-11-02
 tags: [veebot, stack, infraestructura]
 ---
 
@@ -17,6 +17,7 @@ tags: [veebot, stack, infraestructura]
 | `supabase/` | Configuración del CLI, migraciones y tests pgTAP ([[Migraciones_SQL]]) |
 | `memory/` | Esta bóveda ([[MOC_VeeBot]]) |
 | `docker-compose.yml` | **Solo backend** (2026-09-16): servicios `server` (uvicorn) y `worker` (`python -m workers`). Se unen a la **red del stack de Supabase** (`supabase_network_veebot_saas`, externa), así que llegan a `supabase_kong_veebot_saas:8000` y `supabase_db_veebot_saas:5432` por nombre. Declara `name: veebot_saas`, el **mismo** nombre de proyecto que usa el CLI de Supabase: así OrbStack muestra un solo grupo (ver abajo). **Fija `SUPABASE_JWT_ISSUER`** al que publica GoTrue ([[Variables_Entorno]]). El frontend corre en el host con `cd client && npm run dev` |
+| `docker-compose.dev.yml` | **Desarrollo** (2026-11-02): `server` y `worker` en el proyecto `veebot_dev`, contra el Postgres local del stack de Supabase. No carga `.env` ([[Entorno_Desarrollo]]) |
 | ~~`Makefile`~~ | ⚠️ **Eliminado por el usuario** (2026-09-17). Ya no existe `make up` ni ningún otro target: el arranque es `orb start` → `supabase start` → `docker compose up -d server worker`. En modo nube solo hacen falta los dos últimos contenedores ([[Entorno_Nube]]) |
 | `.env` | Único archivo de configuración; **no** se versiona. El usuario eliminó `.env.example` el 2026-09-16: los nombres viven solo en [[Variables_Entorno]] |
 
