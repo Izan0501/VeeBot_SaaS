@@ -1,9 +1,41 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, join, normalize } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { visualizer } from 'rollup-plugin-visualizer'
+
+// Benchmarks de detect-gpu servidos desde el paquete instalado (en dev) y copiados al build, en
+// /gpu-benchmarks: la detección del tier de la landing no le pide nada a unpkg (ADR-16).
+const BENCHMARKS = join(dirname(fileURLToPath(import.meta.url)), 'node_modules/detect-gpu/dist/benchmarks')
+
+function gpuBenchmarks() {
+  return {
+    name: 'veebot-gpu-benchmarks',
+    configureServer(server) {
+      server.middlewares.use('/gpu-benchmarks', (req, res, next) => {
+        const file = normalize(join(BENCHMARKS, (req.url ?? '').split('?')[0]))
+        if (!file.startsWith(BENCHMARKS) || !file.endsWith('.json') || !existsSync(file)) return next()
+        res.setHeader('Content-Type', 'application/json')
+        res.end(readFileSync(file))
+      })
+    },
+    generateBundle() {
+      for (const name of readdirSync(BENCHMARKS).filter((f) => f.endsWith('.json'))) {
+        this.emitFile({ type: 'asset', fileName: `gpu-benchmarks/${name}`, source: readFileSync(join(BENCHMARKS, name)) })
+      }
+    },
+  }
+}
 
 // https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    react(),
+    gpuBenchmarks(),
+    // `npm run analyze` genera dist/stats.html: sirve para verificar que three no entre al chunk inicial.
+    mode === 'analyze' && visualizer({ filename: 'dist/stats.html', gzipSize: true, template: 'treemap' }),
+  ].filter(Boolean),
   // El frontend corre en el host con `npm run dev`; ya no se construye en Docker,
   // así que no hacen falta `host: true` ni el polling del watcher.
   //
@@ -17,4 +49,4 @@ export default defineConfig({
     // e.g. gzstms.localhost:5173 → served by this Vite instance
     allowedHosts: 'all',
   }
-})
+}))

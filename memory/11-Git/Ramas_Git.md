@@ -2,8 +2,8 @@
 tipo: git
 dominio: git
 estado: vigente
-rama: feature/docker-dev-local
-actualizado: 2026-11-02
+rama: refactor/m0-engine-foundation
+actualizado: 2026-11-29
 tags: [veebot, git, ramas]
 ---
 
@@ -15,7 +15,7 @@ tags: [veebot, git, ramas]
 ## Rama activa
 | Rama | Base | Merge a | Alcance |
 |---|---|---|---|
-| `feature/docker-dev-local` | `dev` | `dev` | Compose de desarrollo contra el Postgres local, sin credenciales de la nube ([[Entorno_Desarrollo]], [[Bitacora_feature-docker-dev-local]]) |
+| `refactor/m0-engine-foundation` | `dev` | `dev` | M0 del motor 3D de la landing: canvas único, loop bajo demanda, tiers, banco `/__engine` y code splitting por ruta ([[Landing_Motor3D]], [[ADR_16_Motor_3D_Landing]], [[Bitacora_refactor-m0-engine-foundation]]) |
 | `feature/ui-spinner-v` | `dev` | `dev` | Spinner de marca (una "V" que se dibuja sola) en `components/common/VeeSpinner.jsx`, sus keyframes en `index.css`, los 8 estados de pantalla/sección completa, y las **dos banderas de carga que faltaban**: `AuthContext` dejaba la app en blanco y el reducer de `useDashboard` hacía que el dashboard mostrara "No encontramos a nadie" y ceros mientras la base respondía ([[Frontend_Paginas]] → Estados de carga) |
 
 ## Integradas en `dev`
@@ -27,6 +27,7 @@ tags: [veebot, git, ramas]
 | `fix/db-review-hardening` | `f5f5d55`, merge `2939300` | Revisión post-suspensión: migración `20260915120000_review_hardening.sql` (🔁 R27–R30), 77 tests pgTAP e [[Inventario_Catalogo]] |
 | `refactor/backend-supabase-data-layer` | `8723259` | Reescritura de `server/` sobre Supabase, checkpoints 2–5 ([[Bitacora_refactor-backend-supabase-data-layer]] · [[ADR_13_Acceso_Datos_Backend]] · [[ADR_14_Auth_Proxy_Transitorio]] · [[Contrato_API_Compat]] · [[H19_Runtime_Python_Divergente]]) |
 | `refactor/ai-gateway-backend` | `0616bbf` | Parte C: las 4 pantallas consumen la IA del backend; sin `geminiClient.js` ni `VITE_GEMINI_API_KEY` ([[Bitacora_refactor-ai-gateway-backend]] · [[ADR_05_IA_Solo_Backend]]) |
+| `feature/docker-dev-local` | `e0a5b82`, merge `2748985` (PR #1) | Compose de desarrollo contra el Postgres local, sin credenciales de la nube ([[Entorno_Desarrollo]], [[Bitacora_feature-docker-dev-local]]) |
 | `fix/docker-jwt-issuer` | `0dd54fe` | `SUPABASE_JWT_ISSUER` fijado en el compose, con aviso al arrancar y test ([[Variables_Entorno]]) |
 | `fix/worker-resilience-and-ui` | `6328e3d` | Resiliencia del worker, ingesta concurrente, sidebar y un solo grupo en OrbStack ([[Colas_pgmq]] · [[Stack_Tecnologico]]) |
 | `feature/ai-multi-provider` | `3664dba` | Proveedor de IA por feature con fallback cruzado; migraciones 17 y 18 ([[ADR_15_Proveedor_IA_Multi]] · [[Bitacora_feature-ai-multi-provider]]) |
