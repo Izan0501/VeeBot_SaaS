@@ -3,8 +3,10 @@
 
 /* Canvas fijo: por encima del fondo de las secciones y por debajo de la capa DOM proyectada.
    Debe montarse dentro del mismo contexto de apilado que las secciones (el <main> con isolation). */
-.vb-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
-.vb-canvas canvas { display: block; }
+/* Alto 100lvh (viewport grande): al aparecer u ocultarse la barra del navegador móvil el canvas no cambia de
+   tamaño, así que no se re-aloja el búfer. Las vistas se ubican desde arriba, igual que el viewport. */
+.vb-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 1; pointer-events: none; }
+.vb-canvas canvas { display: block; width: 100%; height: 100%; }
 
 /* Contenedor sticky de una etapa *pinned*. `position: sticky` siempre crea su propio contexto de apilado: sin
    este z-index, el canvas fijo (z 1) taparía todo lo que hay adentro, pantallas incluidas. Por eso el sticky

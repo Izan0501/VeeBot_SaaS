@@ -1,8 +1,8 @@
 // MacBook Pro 14" procedural (312.6 × 221.2 mm), portada de `buildMac` del prototipo.
 
-import { BoxGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, Object3D, PlaneGeometry, type BufferGeometry, type Material } from 'three';
+import { BoxGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, Object3D, PlaneGeometry, type BufferGeometry } from 'three';
 import type { QualityConfig } from '../engine/quality';
-import type { MaterialCatalog } from './materials';
+import type { MatKey, MaterialCatalog } from './materials';
 import { flatRounded, slab, type Segments } from './shapes';
 
 export const MAC = { W: 31.26, D: 22.12, H: 0.68, LH: 21.5, LT: 0.42, screenW: 29.9, screenCss: { w: 1440, h: 944 } } as const;
@@ -101,48 +101,50 @@ export interface MacModel {
 }
 
 export function buildMac(g: MacGeometry, mats: MaterialCatalog): MacModel {
-  const s = mats.shared;
   const group = new Group();
   const base = new Group();
   group.add(base);
-  const add = (geo: BufferGeometry, mat: Material, x = 0, y = 0, z = 0, parent: Object3D = base): Mesh => {
-    const o = new Mesh(geo, mat);
+  const tag = <T extends Mesh>(o: T, key: MatKey): T => {
+    // La clave permite cambiar el material de nivel sin recrear nada (monitor de rendimiento).
+    o.userData.matKey = key;
+    return o;
+  };
+  const add = (geo: BufferGeometry, key: MatKey, x = 0, y = 0, z = 0, parent: Object3D = base): Mesh => {
+    const o = tag(new Mesh(geo, mats.get(key)), key);
     o.position.set(x, y, z);
     parent.add(o);
     return o;
   };
 
-  add(g.base, s.macAluminum, 0, -H / 2, 0);
-  add(g.keyWell, s.macKeyWell, 0, 0.012, KB_Z);
+  add(g.base, 'macAluminum', 0, -H / 2, 0);
+  add(g.keyWell, 'macKeyWell', 0, 0.012, KB_Z);
   if (g.keyBlock) {
-    add(g.keyBlock, s.macKeys, 0, 0.07, KB_Z);
+    add(g.keyBlock, 'macKeys', 0, 0.07, KB_Z);
   } else {
-    const keys = new InstancedMesh(g.key, s.macKeys, g.keyMatrices.length);
+    const keys = tag(new InstancedMesh(g.key, mats.get('macKeys'), g.keyMatrices.length), 'macKeys');
     g.keyMatrices.forEach((m, i) => keys.setMatrixAt(i, m));
     keys.instanceMatrix.needsUpdate = true;
     base.add(keys);
   }
   for (const side of [-1, 1]) {
-    const grill = add(g.grill, mats.macGrill, side * (KB.w / 2 + 0.92), 0.012, KB_Z);
+    const grill = add(g.grill, 'macGrill', side * (KB.w / 2 + 0.92), 0.012, KB_Z);
     grill.rotation.x = -Math.PI / 2;
   }
-  add(g.padRim, s.macPadRim, 0, 0.012, D / 2 - 4.6);
-  add(g.pad, s.macPad, 0, 0.03, D / 2 - 4.6);
-  add(g.cut, s.macCut, 0, -0.08, D / 2 - 0.02);
-  add(g.hinge, s.macHinge, 0, -0.02, -D / 2 + 0.28).rotation.z = Math.PI / 2;
+  add(g.padRim, 'macPadRim', 0, 0.012, D / 2 - 4.6);
+  add(g.pad, 'macPad', 0, 0.03, D / 2 - 4.6);
+  add(g.cut, 'macCut', 0, -0.08, D / 2 - 0.02);
+  add(g.hinge, 'macHinge', 0, -0.02, -D / 2 + 0.28).rotation.z = Math.PI / 2;
 
   const lid = new Group();
   lid.position.set(0, 0.22, -D / 2 + 0.28);
   group.add(lid);
-  add(g.lid, s.macAluminum, 0, LH / 2, 0, lid);
-  add(g.lidGlass, s.lidGlass, 0, LH / 2, LT / 2 - 0.001, lid);
+  add(g.lid, 'macAluminum', 0, LH / 2, 0, lid);
+  add(g.lidGlass, 'lidGlass', 0, LH / 2, LT / 2 - 0.001, lid);
   const screen = new Object3D();
   screen.position.set(0, 0.98 + 9.8, LT / 2 + 0.02);
   lid.add(screen);
 
-  const shadow = new Mesh(g.shadow, mats.shadowMac);
+  const shadow = add(g.shadow, 'shadowMac', 0, -H - 0.02, 0, group);
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = -H - 0.02;
-  group.add(shadow);
   return { group, lid, screen, shadow };
 }

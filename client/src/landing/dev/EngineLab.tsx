@@ -6,7 +6,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSPrope
 import '../engine/engine.css';
 import { installDebug } from '../engine/debug';
 import { requestRender, startDriver, stopDriver, wake } from '../engine/FrameDriver';
-import { QUALITY, applyTier, detectTier, type QualityConfig } from '../engine/quality';
+import { QUALITY, applyTier, clearTier, detectTier, type QualityConfig } from '../engine/quality';
 import { registerStage } from '../engine/stageSlots';
 import { probeWebGL, releaseProbe, setNo3d } from '../engine/webgl';
 
@@ -105,6 +105,8 @@ export default function EngineLab() {
   const [no3d, setNo3dState] = useState(false);
 
   useEffect(() => {
+    // La detección es asíncrona: si la ruta se desmonta antes, solo se libera la sonda.
+    let alive = true;
     startDriver({ smooth: true });
     installDebug(() => {
       requestRender();
@@ -117,13 +119,16 @@ export default function EngineLab() {
     } else {
       void detectTier(probe).then(({ tier }) => {
         releaseProbe(probe);
+        if (!alive) return;
         applyTier(tier);
         setQuality(QUALITY[tier]);
       });
     }
     return () => {
+      alive = false;
       stopDriver();
       setNo3d(false);
+      clearTier();
     };
   }, []);
 

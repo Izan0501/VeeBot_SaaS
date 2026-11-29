@@ -12,8 +12,12 @@ export interface Frame {
   time: number;
   /** Delta acotado a 50 ms, en segundos. */
   dt: number;
-  /** Timestamp crudo del rAF, en ms (para `advance` de R3F). */
+  /** Timestamp crudo del rAF, en ms. */
   now: number;
+  /** Milisegundos desde el cuadro anterior, sin acotar (muestreo de FPS del motor 3D). */
+  interval: number;
+  /** `true` si el cuadro anterior agendó este (loop continuo); `false` si lo despertó un evento tras el reposo. */
+  chained: boolean;
 }
 
 /** Devuelve `true` mientras siga animando: mantiene vivo el loop. */
@@ -34,13 +38,16 @@ let wakeFrames = 0;
 let lenis: Lenis | null = null;
 
 let inTick = false;
+/** Si el próximo cuadro lo agenda el anterior: solo esos intervalos miden la velocidad real del loop. */
+let chainedNext = false;
 
 function tick(now: number): void {
   raf = 0;
   inTick = true;
-  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  const interval = now - last;
+  const dt = Math.min(0.05, Math.max(0, interval / 1000));
   last = now;
-  const frame: Frame = { time: (now - t0) / 1000, dt, now };
+  const frame: Frame = { time: (now - t0) / 1000, dt, now, interval, chained: chainedNext };
   scroll.time = frame.time;
   scroll.dt = dt;
 
@@ -66,7 +73,10 @@ function tick(now: number): void {
   }
   inTick = false;
   // Un solo rAF pendiente a la vez: lo que se pidió durante este cuadro se atiende en el siguiente.
-  if ((active || renderRequested) && running && !raf) raf = requestAnimationFrame(tick);
+  if ((active || renderRequested) && running && !raf) {
+    raf = requestAnimationFrame(tick);
+    chainedNext = true;
+  }
 }
 
 /** Despierta el loop; `frames` cuadros garantizados para que los suavizados converjan. */
@@ -75,6 +85,7 @@ export function wake(frames = 2): void {
   if (running && !raf && !inTick) {
     last = performance.now();
     raf = requestAnimationFrame(tick);
+    chainedNext = false;
   }
 }
 
@@ -98,6 +109,14 @@ export function setRenderer(fn: ((frame: Frame) => void) | null): void {
 }
 
 export const getLenis = (): Lenis | null => lenis;
+
+/** Para QA: si el driver está activo y cuántas tareas y listeners tiene registrados. */
+export const driverStats = (): { started: boolean; tasks: number; renderer: boolean; lenis: boolean } => ({
+  started,
+  tasks: tasks.update.size + tasks.write.size,
+  renderer: render !== null,
+  lenis: lenis !== null,
+});
 
 const onScroll = (): void => {
   if (!lenis) scroll.y = window.scrollY;

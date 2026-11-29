@@ -49,6 +49,11 @@ export function track(key: string, el: HTMLElement, container?: HTMLElement): { 
     untrack: () => {
       ro?.unobserve(el);
       entries.delete(key);
+      // Sin elementos registrados (la landing se desmontó), el observer se desconecta del todo.
+      if (entries.size === 0 && ro) {
+        ro.disconnect();
+        ro = null;
+      }
     },
   };
 }
@@ -61,6 +66,9 @@ export function invalidateLayout(): void {
 }
 
 export const layoutDirty = (): boolean => dirty;
+
+/** Para QA: elementos medidos y si el ResizeObserver sigue vivo. */
+export const layoutStats = (): { tracked: number; observing: boolean } => ({ tracked: entries.size, observing: ro !== null });
 
 /**
  * Mide todo lo registrado. Solo la llama FrameDriver, al principio del cuadro y antes de cualquier
