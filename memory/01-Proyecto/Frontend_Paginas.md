@@ -2,8 +2,8 @@
 tipo: proyecto
 dominio: proyecto
 estado: vigente
-rama: feature/ui-spinner-v
-actualizado: 2026-09-17
+rama: refactor/m0-engine-foundation
+actualizado: 2026-11-29
 tags: [veebot, frontend, react, paginas]
 ---
 
@@ -68,3 +68,9 @@ Los ~14 spinners de botón y los inline **siguen con `Loader2`**: quedaron fuera
 ### Las dos pantallas que mentían
 - `AuthContext.jsx`: era `{!loading && children}` — **pantalla blanca** en toda la app hasta que respondía `/auth/me`.
 - `useDashboard.jsx`: el reducer no tenía bandera de carga, así que `CandidatesTable` mostraba **"No encontramos a nadie"** y `StatsGrid` ceros mientras la base respondía.
+
+## Carga por ruta (2026-11-29, `refactor/m0-engine-foundation`)
+- `App.jsx` carga con `React.lazy` todas las páginas y los layouts `ProtectedLayout` y `SimpleLayout`. La landing (`LandingLayout` + `LandingPage`) sigue en el chunk inicial.
+- Un solo `<Suspense>` envuelve las rutas; mientras llega el chunk se ve `VeeSpinner` a pantalla completa.
+- JS inicial: 249 → 155 KB gzip. La landing ya no descarga el código del dashboard (recharts va en un chunk aparte).
+- `/__engine`: banco de pruebas del motor 3D, **solo en desarrollo** ([[Landing_Motor3D]]).

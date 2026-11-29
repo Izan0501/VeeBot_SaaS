@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VeeBot Dashboard</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./veebot.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="{{rootClass}}" data-theme="{{theme}}" data-embed="{{embed}}" data-screen="{{screen}}" data-plan="{{plan}}" data-collapsed="{{collapsed}}" data-drawer="{{drawer}}" data-drag="{{drag}}" data-files="{{files}}" data-up="{{up}}" data-toast="{{toast}}" data-cmp="{{cmp}}" data-press="{{press}}" data-tap="off" style="--prog: {{prog}}">
+
+<svg class="sprite" aria-hidden="true"><defs>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"></path><path d="M12 12v9"></path><path d="m16 16-4-4-4 4"></path></symbol>
+<symbol id="users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></symbol>
+<symbol id="bot" viewBox="0 0 24 24"><path d="M12 8V4H8"></path><rect x="4" y="8" width="16" height="12" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></symbol>
+<symbol id="swords" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"></path><path d="m13 19 6-6"></path><path d="m16 16 4 4"></path><path d="m19 21 2-2"></path><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"></path><path d="m5 14 4 4"></path><path d="m7 17-3 3"></path><path d="m3 19 2 2"></path></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></symbol>
+<symbol id="lifebuoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="m4.93 4.93 4.24 4.24"></path><path d="m14.83 9.17 4.24-4.24"></path><path d="m14.83 14.83 4.24 4.24"></path><path d="m9.17 14.83-4.24 4.24"></path><circle cx="12" cy="12" r="4"></circle></symbol>
+<symbol id="panel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M9 3v18"></path><path d="m16 15-3-3 3-3"></path></symbol>
+<symbol id="logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M4 12h16"></path><path d="M4 6h16"></path><path d="M4 18h16"></path></symbol>
+<symbol id="db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14a9 3 0 0 0 18 0V5"></path><path d="M3 12a9 3 0 0 0 18 0"></path></symbol>
+<symbol id="check-c" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><path d="m9 11 3 3L22 4"></path></symbol>
+<symbol id="cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M15 2v2"></path><path d="M15 20v2"></path><path d="M2 15h2"></path><path d="M2 9h2"></path><path d="M20 15h2"></path><path d="M20 9h2"></path><path d="M9 2v2"></path><path d="M9 20v2"></path></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></symbol>
+<symbol id="fileup" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M12 12v6"></path><path d="m15 15-3-3-3 3"></path></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M16 13H8"></path><path d="M16 17H8"></path><path d="M10 9H8"></path></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"></path></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></symbol>
+<symbol id="filter" viewBox="0 0 24 24"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"></path></symbol>
+<symbol id="chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
+<symbol id="up-r" viewBox="0 0 24 24"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol>
+<symbol id="arrow-r" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol>
+<symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></symbol>
+<symbol id="award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"></circle><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"></path></symbol>
+<symbol id="zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"></path></symbol>
+<symbol id="brain" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M9 13a4.5 4.5 0 0 0 3-4"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M12 13h4"></path><path d="M12 18h6a2 2 0 0 1 2 2v1"></path><path d="M12 8h8"></path><path d="M16 8V5a2 2 0 0 1 2-2"></path><circle cx="16" cy="13" r=".5"></circle><circle cx="18" cy="3" r=".5"></circle><circle cx="20" cy="21" r=".5"></circle><circle cx="20" cy="8" r=".5"></circle></symbol>
+<symbol id="finger" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"></path><path d="M14 13.12c0 2.38 0 6.38-1 8.88"></path><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"></path><path d="M2 12a10 10 0 0 1 18-6"></path><path d="M2 16h.01"></path><path d="M21.8 16c.2-2 .131-5.354 0-6"></path><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"></path><path d="M8.65 22c.21-.66.45-1.32.57-2"></path><path d="M9 6.8a6 6 0 0 1 9 5.2v2"></path></symbol>
+<symbol id="radio" viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path><path d="m21.854 2.147-10.94 10.939"></path></symbol>
+<symbol id="user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></symbol>
+<symbol id="loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></symbol>
+<symbol id="sheet" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M8 13h2"></path><path d="M14 13h2"></path><path d="M8 17h2"></path><path d="M14 17h2"></path></symbol>
+<symbol id="json" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1"></path><path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"></path></symbol>
+<symbol id="server" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"></rect><rect x="2" y="14" width="20" height="8" rx="2"></rect><path d="M6 6h.01"></path><path d="M6 18h.01"></path></symbol>
+<symbol id="trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
+<symbol id="trend" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"></path><path d="M16 7h6v6"></path></symbol>
+<symbol id="pie" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></symbol>
+</defs></svg>
+
+<div class="mbar">
+  <button class="mbar-btn" type="button" aria-label="Abrir menú" onClick="{{openDrawer}}"><svg class="i"><use href="#menu"></use></svg></button>
+  <img src="./Favicon.png" alt="">
+  <span class="mbar-co">VeeBot.ai</span>
+</div>
+
+<button class="side-scrim" type="button" aria-label="Cerrar menú móvil" onClick="{{closeDrawer}}"></button>
+
+<aside class="side" aria-label="Navegación principal">
+  <div class="side-top">
+    <img class="side-logo" src="./Favicon.png" alt="">
+    <div class="side-id">
+      <span class="side-co">VeeBot.ai</span>
+      <span class="side-sub">AI Recruiter · {{planLabel}}</span>
+    </div>
+    <button class="side-btn" type="button" aria-label="Contraer menú" aria-expanded="{{expanded}}" onClick="{{toggleCollapse}}"><svg class="i"><use href="#panel"></use></svg></button>
+  </div>
+
+  <nav class="side-nav">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+      <div class="side-group">
+        <p class="side-label">{{g.label}}</p>
+        <sc-for list="{{g.items}}" as="it" hint-placeholder-count="4">
+          <button class="nv" type="button" data-to="{{it.id}}" data-label="{{it.text}}" aria-label="{{it.text}}" onClick="{{it.go}}">
+            <svg class="i"><use href="#{{it.icon}}"></use></svg>
+            <span class="nv-txt">{{it.text}}</span>
+            <sc-if value="{{it.count}}" hint-placeholder-val="{{ true }}"><span class="nv-n">{{it.count}}</span></sc-if>
+            <sc-if value="{{it.pro}}" hint-placeholder-val="{{ false }}"><span class="nv-pro">Pro</span></sc-if>
+          </button>
+        </sc-for>
+      </div>
+    </sc-for>
+  </nav>
+
+  <div class="side-foot">
+    <div class="side-plan">
+      <div class="side-plan-row"><span>3 de 5 CVs este mes</span><a href="#upgrade" onClick="{{noop}}">Mejorar plan</a></div>
+      <div class="side-meter"><i></i></div>
+    </div>
+    <div class="side-user">
+      <div class="side-av">M</div>
+      <div class="side-who">
+        <span class="side-name">Marina Sosa</span>
+        <span class="side-mail">marina@example.com</span>
+      </div>
+      <div class="side-acts">
+        <button class="side-btn side-theme" type="button" aria-label="Cambiar tema" onClick="{{toggleTheme}}"><svg class="i"><use href="#{{themeIcon}}"></use></svg></button>
+        <button class="side-btn" type="button" aria-label="Cerrar sesión" onClick="{{askLogout}}"><svg class="i"><use href="#logout"></use></svg></button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="dh">
+    <div>
+      <h2>Talent Hub</h2>
+      <p>VeeBot.ai</p>
+    </div>
+    <button class="dh-b" type="button" aria-label="Vaciar tabla" title="Vaciar tabla"><svg class="i"><use href="#trash"></use></svg></button>
+  </header>
+
+  <div class="scroll"><div class="scroll-in">
+
+    <!-- IMPORTAR ─ ImportData.jsx -->
+    <section class="scr" data-s="import">
+      <div class="wrap">
+        <div class="page-head">
+          <div class="page-ic"><svg class="i"><use href="#db"></use></svg></div>
+          <h1 class="page-t">Centro de <span class="acc">Ingesta de Datos</span></h1>
+          <p class="page-p">Arrastra tus lotes de CVs aquí. Nuestro motor IA procesará, analizará y clasificará cada perfil automáticamente.</p>
+        </div>
+        <div class="imp-grid">
+          <div class="drop">
+            <div class="drop-ic"><svg class="i"><use href="#upload"></use></svg></div>
+            <h3>Arrastra y suelta tus PDFs</h3>
+            <p>o <button class="linkb" type="button" onClick="{{addSamples}}">explora tus archivos</button> localmente</p>
+            <div class="drop-tags">
+              <span><svg class="i" style="color: var(--accent)"><use href="#check-c"></use></svg> PDF Soportado</span>
+              <span><svg class="i" style="color: var(--warm)"><use href="#cpu"></use></svg> OCR Auto</span>
+              <span><svg class="i" style="color: var(--ink2)"><use href="#shield"></use></svg> Secure</span>
+            </div>
+          </div>
+          <div class="queue">
+            <h3 class="queue-h"><span>Cola de Procesamiento</span><span class="queue-n" data-vb="qn">{{filesLabel}}</span></h3>
+            <div class="q-list">
+              <div class="q-empty"><svg class="i"><use href="#fileup"></use></svg><p>Lista vacía.<br>Agrega archivos para comenzar.</p></div>
+              <sc-for list="{{sampleFiles}}" as="f" hint-placeholder-count="3">
+                <div class="q-f">
+                  <div class="q-f-l">
+                    <div class="q-f-ic"><svg class="i"><use href="#file"></use></svg></div>
+                    <div style="min-width: 0"><p class="q-f-n">{{f.name}}</p><p class="q-f-s">{{f.size}}</p></div>
+                  </div>
+                  <span class="q-x" aria-hidden="true"><svg class="i"><use href="#x"></use></svg></span>
+                </div>
+              </sc-for>
+            </div>
+            <div class="q-foot">
+              <button class="q-go" type="button" onClick="{{startUpload}}"><svg class="i"><use href="#spark"></use></svg> Iniciar Análisis</button>
+              <div class="q-prog">
+                <div class="q-prog-t"><span>Procesando con IA…</span><span data-vb="pct">{{prog}}%</span></div>
+                <div class="q-bar"><i></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CANDIDATOS ─ Dashboard.jsx -->
+    <section class="scr" data-s="candidates">
+      <div class="cand">
+        <div class="stats">
+          <div class="st-c"><div class="st-top"><div class="st-ic a"><svg class="i"><use href="#user"></use></svg></div><div class="st-tr"><svg class="i"><use href="#up-r"></use></svg>Base Activa</div></div><h3 class="st-v">{{cTotal}}</h3><p class="st-l">Total Candidatos</p></div>
+          <div class="st-c"><div class="st-top"><div class="st-ic b"><svg class="i"><use href="#bars"></use></svg></div><div class="st-tr"><svg class="i"><use href="#up-r"></use></svg>Match &gt; 80%</div></div><h3 class="st-v">{{cTop}}</h3><p class="st-l">Top Talents</p></div>
+          <div class="st-c"><div class="st-top"><div class="st-ic c"><svg class="i"><use href="#target"></use></svg></div><div class="st-tr"><svg class="i"><use href="#up-r"></use></svg>Score Promedio</div></div><h3 class="st-v">{{cAvg}}%</h3><p class="st-l">Calidad Global</p></div>
+          <div class="st-c"><div class="st-top"><div class="st-ic d"><svg class="i"><use href="#filter"></use></svg></div><div class="st-tr"><svg class="i"><use href="#up-r"></use></svg>Score &lt; 50%</div></div><h3 class="st-v">{{cLow}}</h3><p class="st-l">Bajo Ajuste</p></div>
+        </div>
+        <div class="bar-ctl">
+          <div class="srch"><svg class="i"><use href="#search"></use></svg><input type="text" aria-label="Buscar candidatos" placeholder="Buscar por nombre, rol o habilidades…" value="{{q}}" onChange="{{onQ}}"></div>
+          <button class="fil" type="button"><span><svg class="i"><use href="#filter"></use></svg>Filtrar A-Z</span><svg class="i"><use href="#chev-d"></use></svg></button>
+        </div>
+        <div class="tbl-w">
+          <table class="tbl">
+            <thead><tr><th>Candidato</th><th>Match IA</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead>
+            <tbody>
+              <sc-for list="{{rows}}" as="c" hint-placeholder-count="6">
+                <tr>
+                  <td><div class="c-who"><div class="c-av" data-top="{{c.top}}">{{c.init}}<span class="c-star"><svg class="i"><use href="#spark"></use></svg></span></div><div><p class="c-n">{{c.name}}</p><p class="c-r">{{c.role}}</p></div></div></td>
+                  <td><div class="c-sc" data-b="{{c.band}}" style="--s: {{c.score}}%"><b>{{c.score}}% Match</b><div class="c-bar"><i></i></div></div></td>
+                  <td><span class="badge" data-k="{{c.kind}}">{{c.status}}</span></td>
+                  <td><span class="c-date">{{c.date}}</span></td>
+                  <td><div class="c-acts"><button class="c-act a" type="button" aria-label="Invitar"><svg class="i"><use href="#mail"></use></svg></button><button class="c-act b" type="button" aria-label="Rechazar"><svg class="i"><use href="#x"></use></svg></button><span class="c-sep"></span><button class="c-act c" type="button" aria-label="Eliminar"><svg class="i"><use href="#trash"></use></svg></button></div></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <div class="mcs">
+          <sc-for list="{{rows}}" as="c" hint-placeholder-count="3">
+            <div class="mc" data-b="{{c.band}}" style="--s: {{c.score}}%">
+              <div class="mc-top-bar"></div>
+              <div class="mc-h">
+                <div class="mc-w"><div class="mc-av">{{c.init}}</div><div style="min-width: 0"><h4 class="mc-n">{{c.name}}</h4><p class="mc-r">{{c.role}}</p></div></div>
+                <span class="badge" data-k="{{c.kind}}">{{c.status}}</span>
+              </div>
+              <div class="mc-s">
+                <div class="mc-s-h"><span><svg class="i"><use href="#spark"></use></svg> Match IA</span><b>{{c.score}}%</b></div>
+                <div class="c-bar"><i></i></div>
+              </div>
+              <div class="mc-a">
+                <button class="mc-go" type="button">Entrevista <svg class="i"><use href="#arrow-r"></use></svg></button>
+                <button class="mc-del" type="button" aria-label="Eliminar"><svg class="i"><use href="#trash"></use></svg></button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div class="foot-chip"><span>Mostrando {{rowsCount}} candidatos • Ordenados por relevancia IA</span></div>
+      </div>
+    </section>
+
+    <!-- EXPORTAR ─ DataExport.jsx -->
+    <section class="scr" data-s="export">
+      <div class="ex">
+        <div class="page-head" style="margin-bottom: 40px">
+          <div class="ex-tag"><svg class="i"><use href="#db"></use></svg> Data Center</div>
+          <h1 class="page-t">Exportación de <span style="color: var(--xl)">Talento</span></h1>
+          <p class="page-p">Descarga tu base de conocimiento completa. Compatible con Excel, PowerBI y otros ATS.</p>
+        </div>
+        <div class="ex-card">
+          <div class="ex-in">
+            <div class="ex-l">
+              <div class="ex-st">
+                <div><p>Registros</p><b>6</b></div>
+                <div><p>Estado</p><b class="ok"><svg class="i"><use href="#check-c"></use></svg> Activo</b></div>
+              </div>
+              <div>
+                <span class="ex-lb">Formato de Salida</span>
+                <div class="ex-fm">
+                  <button class="ex-f" type="button" data-on="{{fmtCsv}}" onClick="{{pickCsv}}"><span class="ex-f-ic"><svg class="i"><use href="#sheet"></use></svg></span><span><b>Excel / CSV</b><small>Para hojas de cálculo</small></span></button>
+                  <button class="ex-f" type="button" data-on="{{fmtJson}}" onClick="{{pickJson}}"><span class="ex-f-ic"><svg class="i"><use href="#json"></use></svg></span><span><b>JSON Raw</b><small>Para desarrolladores</small></span></button>
+                </div>
+              </div>
+              <button class="ex-go" type="button" onClick="{{doExport}}"><svg class="i"><use href="#download"></use></svg> Descargar Base de Datos</button>
+            </div>
+            <div class="ex-v"><i class="a"></i><i class="b"></i><div class="ex-sv"><span><svg class="i"><use href="#server"></use></svg></span></div></div>
+          </div>
+          <p class="ex-note"><svg class="i"><use href="#shield"></use></svg> Tus datos están encriptados end-to-end (AES-256). Solo tú tienes acceso a esta descarga.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALÍTICAS ─ Analytics.jsx -->
+    <section class="scr" data-s="analytics">
+      <div class="an">
+        <div class="an-h">
+          <div><h1>Panel de Control <span class="acc">IA</span></h1><p>Métricas en tiempo real sobre tu proceso de selección.</p></div>
+          <div class="seg"><button type="button">7D</button><button type="button" data-on="true">30D</button><button type="button">Histórico</button></div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-ic" style="background: #0B7A75"><svg class="i"><use href="#users"></use></svg></div><p class="kpi-l">Candidatos (Vista)</p><h3 class="kpi-v">{{an.total}}</h3><span class="kpi-t"><svg class="i"><use href="#up-r"></use></svg>Últimos 30d</span></div>
+          <div class="kpi"><div class="kpi-ic" style="background: #1C4250"><svg class="i"><use href="#target"></use></svg></div><p class="kpi-l">Calidad Promedio</p><h3 class="kpi-v">{{an.avg}}%</h3><span class="kpi-t"><svg class="i"><use href="#up-r"></use></svg>Alta</span></div>
+          <div class="kpi"><div class="kpi-ic" style="background: #107C41"><svg class="i"><use href="#award"></use></svg></div><p class="kpi-l">Talentos Top</p><h3 class="kpi-v">{{an.top}}</h3><span class="kpi-t"><svg class="i"><use href="#up-r"></use></svg>Match &gt; 70</span></div>
+          <div class="kpi"><div class="kpi-ic" style="background: #C2531A"><svg class="i"><use href="#zap"></use></svg></div><p class="kpi-l">Eficiencia IA</p><h3 class="kpi-v">{{an.eff}}%</h3><span class="kpi-t"><svg class="i"><use href="#up-r"></use></svg>Ahorro tiempo</span></div>
+        </div>
+        <div class="exec">
+          <div class="exec-ic"><svg class="i"><use href="#brain"></use></svg></div>
+          <div style="flex: 1">
+            <h3><svg class="i"><use href="#spark"></use></svg> Executive AI Summary</h3>
+            <p>Analizando {{an.total}} perfiles. La calidad promedio es del {{an.avg}}%. Se han detectado {{an.top}} candidatos de alto impacto listos para entrevista. El rol predominante es Full Stack Dev.</p>
+          </div>
+          <button class="exec-b" type="button" onClick="{{goExport}}"><svg class="i"><use href="#download"></use></svg> Ver Reporte Completo</button>
+        </div>
+        <div class="an-g">
+          <div class="pan">
+            <h3><svg class="i"><use href="#trend"></use></svg> Tendencia de Calidad</h3>
+            <p class="pan-s">Score de cada perfil analizado.</p>
+            <svg class="chart" viewBox="0 0 640 240" role="img" aria-label="Tendencia del score por candidato">
+              <line class="gl" x1="0" x2="640" y1="20" y2="20"></line><line class="gl" x1="0" x2="640" y1="80" y2="80"></line><line class="gl" x1="0" x2="640" y1="140" y2="140"></line><line class="gl" x1="0" x2="640" y1="200" y2="200"></line>
+              <path class="ar" d="{{an.areaD}}"></path><path class="ln" d="{{an.lineD}}"></path>
+              <sc-for list="{{an.points}}" as="p" hint-placeholder-count="6"><circle class="dt" cx="{{p.x}}" cy="{{p.y}}" r="5"></circle><text x="{{p.x}}" y="228" text-anchor="middle">{{p.day}}</text></sc-for>
+            </svg>
+          </div>
+          <div class="pan">
+            <h3><svg class="i"><use href="#pie"></use></svg> Roles Detectados</h3>
+            <p class="pan-s">{{an.total}} perfiles en la base.</p>
+            <div class="donut">
+              <svg width="168" height="168" viewBox="0 0 168 168" role="img" aria-label="Distribución de roles" style="transform: rotate(-90deg)">
+                <sc-for list="{{an.roles}}" as="r" hint-placeholder-count="5"><circle cx="84" cy="84" r="66" fill="none" stroke-width="26" stroke="{{r.color}}" style="stroke-dasharray: {{r.dash}}; stroke-dashoffset: {{r.off}}"></circle></sc-for>
+              </svg>
+              <ul class="leg"><sc-for list="{{an.roles}}" as="r" hint-placeholder-count="5"><li style="--c: {{r.color}}"><i></i>{{r.name}}<b>{{r.value}}</b></li></sc-for></ul>
+            </div>
+          </div>
+        </div>
+        <div class="an-g2">
+          <div class="pan">
+            <h3><svg class="i"><use href="#bars"></use></svg> Calidad de Candidatos</h3>
+            <p class="pan-s">{{an.top}} candidatos sobre tu umbral de 70.</p>
+            <div class="qbars"><sc-for list="{{an.dist}}" as="d" hint-placeholder-count="3"><div class="qb" style="--h: {{d.h}}%; --c: {{d.color}}">{{d.count}}<i></i></div></sc-for></div>
+            <div class="qlbl"><sc-for list="{{an.dist}}" as="d" hint-placeholder-count="3"><span>{{d.name}}</span></sc-for></div>
+          </div>
+          <div class="pan">
+            <h3><svg class="i"><use href="#finger"></use></svg> Habilidades Top</h3>
+            <p class="pan-s">Tecnologías más demandadas en tu base.</p>
+            <div class="sk"><sc-for list="{{an.skills}}" as="s" hint-placeholder-count="5"><div><div class="sk-r"><span>{{s.name}}</span><span>{{s.count}}</span></div><div class="sk-b" style="--w: {{s.w}}%"><i></i></div></div></sc-for></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIGITAL TWIN ─ DigitalTwin.jsx -->
+    <section class="scr" data-s="twin">
+      <div class="tw">
+        <div class="tw-l">
+          <div class="tw-h">
+            <h2><span>Digital<span class="acc">Twins</span></span><span class="tw-tag">PRO</span></h2>
+            <p>{{rowsAll}} simulaciones neuronales listas.</p>
+            <div class="tw-q"><svg class="i"><use href="#search"></use></svg><input type="text" aria-label="Filtrar por talento" placeholder="Filtrar por talento…"></div>
+          </div>
+          <div class="tw-list">
+            <sc-for list="{{twinList}}" as="c" hint-placeholder-count="4">
+              <button class="tw-c" type="button" data-on="{{c.on}}" onClick="{{c.pick}}">
+                <span class="tw-av">{{c.init}}</span>
+                <span><span class="tw-n">{{c.name}}</span><br><span class="tw-st">Ready</span></span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+        <div class="tw-r">
+          <div class="tw-top">
+            <div class="tw-tav">{{twinSel.init}}</div>
+            <div style="min-width: 0; flex: 1">
+              <div class="tw-tn">{{twinSel.name}} <span class="tw-act">AI Twin Active</span></div>
+              <div class="tw-sub"><svg class="i"><use href="#radio"></use></svg> Acceso Ilimitado • Pro</div>
+            </div>
+            <button class="dh-b" type="button" aria-label="Borrar memoria del gemelo digital"><svg class="i"><use href="#trash"></use></svg></button>
+          </div>
+          <div class="tw-msgs">
+            <div class="ms" data-r="u"><div class="ms-av"><svg class="i"><use href="#user"></use></svg></div><div class="ms-b">¿Con qué tecnologías trabajaste en tu último puesto?</div></div>
+            <div class="ms" data-r="a"><div class="ms-av"><svg class="i"><use href="#bot"></use></svg></div><div class="ms-b">{{twinSel.a1}}</div></div>
+            <div class="ms" data-r="u"><div class="ms-av"><svg class="i"><use href="#user"></use></svg></div><div class="ms-b">¿Qué resultado concreto destacarías?</div></div>
+            <div class="ms" data-r="a"><div class="ms-av"><svg class="i"><use href="#bot"></use></svg></div><div class="ms-b">{{twinSel.a2}}</div></div>
+          </div>
+          <div class="tw-in"><div><input type="text" aria-label="Mensaje al gemelo digital" placeholder="Pregúntale algo al gemelo…"><button class="tw-send" type="button" aria-label="Enviar"><svg class="i"><use href="#send"></use></svg></button></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPARADOR ─ Comparator.jsx -->
+    <section class="scr" data-s="compare">
+      <div class="cp">
+        <div class="page-head" style="margin-bottom: 48px">
+          <div class="page-ic"><svg class="i"><use href="#swords"></use></svg></div>
+          <h1 class="page-t" style="font-size: 36px">Comparador <span class="acc">Versus AI</span></h1>
+          <p class="page-p">¿Indeciso? Deja que la Inteligencia Artificial analice fortalezas y debilidades frente a frente para darte un veredicto objetivo.</p>
+        </div>
+        <div class="cp-sel">
+          <div class="cp-g">
+            <div>
+              <label class="cp-lb" for="{{idA}}">Candidato A</label>
+              <div class="cp-f"><select id="{{idA}}" data-vb="sel-a" value="{{a}}" onChange="{{onA}}"><option value="">Seleccionar…</option><sc-for list="{{options}}" as="o" hint-placeholder-count="3"><option value="{{o.id}}">{{o.label}}</option></sc-for></select><svg class="i"><use href="#user"></use></svg></div>
+            </div>
+            <div class="cp-vs">VS</div>
+            <div>
+              <label class="cp-lb" for="{{idB}}">Candidato B</label>
+              <div class="cp-f"><select id="{{idB}}" data-vb="sel-b" value="{{b}}" onChange="{{onB}}"><option value="">Seleccionar…</option><sc-for list="{{options}}" as="o" hint-placeholder-count="3"><option value="{{o.id}}">{{o.label}}</option></sc-for></select><svg class="i"><use href="#user"></use></svg></div>
+            </div>
+          </div>
+          <div class="cp-b-w"><button class="cp-b" type="button" onClick="{{doCompare}}"><svg class="i idle"><use href="#spark"></use></svg><svg class="i spin"><use href="#loader"></use></svg><span class="t-i">Iniciar Comparación</span><span class="t-l">Analizando…</span></button></div>
+        </div>
+        <div class="cp-res">
+          <div class="rc" data-w="true"><div class="rc-tag">MEJOR OPCIÓN</div><h3>María González</h3><ul><li><span><svg class="i"><use href="#check-c"></use></svg></span><span>5 años en startups de escala</span></li><li><span><svg class="i"><use href="#check-c"></use></svg></span><span>Portfolio con 3M usuarios</span></li><li><span><svg class="i"><use href="#check-c"></use></svg></span><span>Open source contributor</span></li></ul></div>
+          <div class="rc" data-w="false"><div class="rc-tag">MEJOR OPCIÓN</div><h3>Carlos Reyes</h3><ul><li><span><svg class="i"><use href="#alert"></use></svg></span><span>Infraestructura para 500k DAU</span></li><li><span><svg class="i"><use href="#alert"></use></svg></span><span>Team lead 8 personas</span></li><li><span><svg class="i"><use href="#alert"></use></svg></span><span>Reduce costos 40%</span></li></ul></div>
+          <div class="vd"><h3><svg class="i"><use href="#trophy"></use></svg> Veredicto de la IA</h3><p>"María González se ajusta mejor al puesto: combina experiencia en startups de escala con un portfolio de 3M usuarios. Carlos Reyes aporta más en infraestructura y liderazgo de equipo."</p><span>Ganador Sugerido: María González</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scr" data-s="other">
+      <div class="other"><h2>{{otherName}}</h2><p>Esta pantalla no cambia en este prototipo: solo recibiría la nueva paleta.</p></div>
+    </section>
+
+  </div></div>
+
+  <div class="fab" aria-hidden="true" data-show="{{fabShow}}"><svg class="i"><use href="#bot"></use></svg></div>
+</main>
+
+<div class="toast" role="status"><span class="toast-ic"><svg class="i"><use href="#check"></use></svg></span><span data-vb="toast">{{toastMsg}}</span></div>
+<div class="tap" data-vb="tap"></div>
+
+<sc-if value="{{logout}}" hint-placeholder-val="{{ false }}">
+  <div class="mdl">
+    <div class="mdl-b" role="dialog" aria-modal="true" aria-label="Cerrar sesión">
+      <div class="mdl-ic"><svg class="i"><use href="#logout"></use></svg></div>
+      <h3>¿Cerrar Sesión?</h3>
+      <p>Tendrás que volver a ingresar tus credenciales para acceder al dashboard.</p>
+      <div class="mdl-a"><button type="button" onClick="{{cancelLogout}}">Cancelar</button><button class="no" type="button" onClick="{{cancelLogout}}">Sí, salir</button></div>
+    </div>
+  </div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"embed":{"editor":null},"start":{"editor":null},"plan":{"editor":"enum","options":["agency","starter"],"default":"agency","section":"Cuenta"},"$preview":{"width":1440,"height":900}}'>
+const VB_CANDS = [
+  { id: 'c1', name: 'Sofia Rodriguez', role: 'Senior Full Stack Dev', score: 98, status: 'Alto Potencial', date: '02/11 09:14', skills: ['React', 'Node.js', 'AWS', 'TypeScript'] },
+  { id: 'c2', name: 'María González', role: 'Senior Frontend Engineer', score: 91, status: 'Alto Potencial', date: '02/11 09:14', skills: ['React', 'TypeScript', 'Three.js', 'GraphQL'] },
+  { id: 'c3', name: 'Carlos Reyes', role: 'Full Stack Developer', score: 84, status: 'Alto Potencial', date: '02/11 09:13', skills: ['Node.js', 'React', 'AWS', 'Docker'] },
+  { id: 'c4', name: 'Ana Beltrán', role: 'Data Analyst', score: 72, status: 'Medio Potencial', date: '30/10 16:42', skills: ['SQL', 'Python', 'React'] },
+  { id: 'c5', name: 'Diego Ferrer', role: 'QA Automation Engineer', score: 61, status: 'Medio Potencial', date: '30/10 16:40', skills: ['Python', 'Docker'] },
+  { id: 'c6', name: 'Lucía Prieto', role: 'Product Designer', score: 38, status: 'Bajo Potencial', date: '28/10 11:05', skills: ['Figma'] },
+];
+const VB_FILES = [
+  { name: 'cv_sofia_rodriguez.pdf', size: '1.24 MB' },
+  { name: 'cv_maria_gonzalez.pdf', size: '0.86 MB' },
+  { name: 'cv_carlos_reyes.pdf', size: '1.02 MB' },
+];
+const VB_ROLE = (r) => { const s = r.toLowerCase(); if (s.includes('full') && s.includes('stack')) return 'Full Stack Dev'; if (s.includes('front')) return 'Frontend Dev'; if (s.includes('data')) return 'Data Scientist'; if (s.includes('qa')) return 'QA Engineer'; return r; };
+const VB_TWIN = {
+  c1: { a1: 'Trabajé con React, Node.js y AWS, siempre en TypeScript. También integré servicios de IA en producto.', a2: 'Mi perfil coincide con los requerimientos técnicos del puesto y lideré integraciones de IA de punta a punta.' },
+  c2: { a1: 'Principalmente React y TypeScript, con Three.js para visualización y GraphQL en la capa de datos.', a2: 'Construí un producto que hoy usan 3M de personas, y sigo contribuyendo a proyectos open source.' },
+  c3: { a1: 'Node.js y React en la aplicación, con AWS y Docker para la infraestructura.', a2: 'Sostuve infraestructura para 500k usuarios diarios y reduje los costos un 40% liderando a 8 personas.' },
+  c4: { a1: 'SQL y Python para el análisis, y React para los tableros internos.', a2: 'Automaticé los reportes que el equipo armaba a mano.' },
+};
+const VB_GROUPS = [
+  { label: 'Dashboard', items: [['import', 'upload', 'Importar CVs'], ['candidates', 'users', 'Candidatos'], ['export', 'download', 'Exportar Datos'], ['analytics', 'bars', 'Analíticas']] },
+  { label: 'Herramientas', items: [['twin', 'bot', 'Digital Twin AI'], ['compare', 'swords', 'Comparar CVs'], ['emails', 'mail', 'Plantillas Email'], ['settings', 'settings', 'Configuración']] },
+  { label: 'Soporte', items: [['help', 'lifebuoy', 'Centro de Ayuda'], ['support', 'mail', 'Contactar Soporte']] },
+];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    let theme = 'light';
+    try { theme = localStorage.getItem('vb-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
+    this.state = { screen: props.start || 'candidates', collapsed: false, drawer: false, theme, logout: false, q: '', files: 0, drag: 'off', up: 'off', prog: 0, toast: 'off', toastMsg: '', fmt: 'csv', a: '', b: '', cmp: 0, press: 'off', tw: 'c2' };
+    this.timers = [];
+  }
+  componentDidMount() {
+    if (this.props.embed) return;
+    this.onResize = () => document.documentElement.style.setProperty('--vh', String(window.innerHeight));
+    this.onResize();
+    window.addEventListener('resize', this.onResize);
+  }
+  componentWillUnmount() {
+    this.timers.forEach(clearTimeout);
+    if (this.onResize) window.removeEventListener('resize', this.onResize);
+  }
+  later(ms, fn) { this.timers.push(setTimeout(fn, ms)); }
+  showToast(msg) {
+    this.setState({ toast: 'on', toastMsg: msg });
+    this.later(2400, () => this.setState({ toast: 'off' }));
+  }
+  startUpload() {
+    if (!this.state.files || this.state.up === 'on') return;
+    this.setState({ up: 'on', prog: 5 });
+    [[900, 20], [2100, 47], [3200, 73], [4300, 100]].forEach(([ms, prog]) => this.later(ms, () => this.setState({ prog })));
+    this.later(5100, () => {
+      this.setState({ up: 'off', prog: 0, files: 0, screen: 'candidates' });
+      this.showToast('3 CVs procesados correctamente.');
+    });
+  }
+  doCompare() {
+    const { a, b } = this.state;
+    if (!a || !b) { this.showToast('Selecciona dos candidatos'); return; }
+    if (a === b) { this.showToast('Elige candidatos distintos'); return; }
+    this.setState({ cmp: 3 });
+    this.later(1800, () => { this.setState({ cmp: 4 }); this.showToast('¡Análisis completado!'); });
+  }
+  renderVals() {
+    const s = this.state;
+    const embed = this.props.embed || undefined;
+    const plan = this.props.plan ?? 'agency';
+    const go = (screen) => () => this.setState({ screen, drawer: false });
+    const groups = VB_GROUPS.map((g) => ({
+      label: g.label,
+      items: g.items.map(([id, icon, text]) => ({
+        id, icon, text, go: go(id),
+        count: id === 'candidates' ? String(embed === 'phone' ? 3 : VB_CANDS.length) : '',
+        pro: plan === 'starter' && (id === 'export' || id === 'twin' || id === 'compare'),
+      })),
+    }));
+    const base = embed === 'phone' ? VB_CANDS.slice(0, 3) : VB_CANDS;
+    const q = s.q.trim().toLowerCase();
+    const shown = base.filter((c) => !q || (c.name + ' ' + c.role + ' ' + c.skills.join(' ')).toLowerCase().includes(q));
+    const rows = shown.map((c) => ({
+      ...c, init: c.name.charAt(0), top: String(c.score > 85),
+      band: c.score >= 80 ? 'hi' : c.score >= 50 ? 'mid' : 'lo',
+      kind: c.status.includes('Alto') ? 'hi' : c.status.includes('Medio') ? 'mid' : 'lo',
+    }));
+    const total = base.length;
+    const sum = base.reduce((n, c) => n + c.score, 0);
+    const avg = Math.round(sum / total);
+    const threshold = 70;
+    const top70 = base.filter((c) => c.score >= threshold).length;
+    const W = 640; const n = total; const yOf = (v) => 200 - (v / 100) * 180;
+    const sorted = [...base].reverse();
+    const pts = sorted.map((c, i) => ({ x: Math.round(24 + (i * (W - 48)) / Math.max(1, n - 1)), y: Math.round(yOf(c.score)), day: c.name.split(' ')[0] }));
+    const lineD = pts.map((p, i) => (i ? 'L' : 'M') + p.x + ' ' + p.y).join(' ');
+    const areaD = lineD + ' L' + pts[pts.length - 1].x + ' 200 L' + pts[0].x + ' 200 Z';
+    const rc = {}; base.forEach((c) => { const r = VB_ROLE(c.role); rc[r] = (rc[r] || 0) + 1; });
+    const palette = ['#0B7A75', '#E8702A', '#1C4250', '#7FC8BE', '#D9981C'];
+    const C = 2 * Math.PI * 66; let acc = 0;
+    const roles = Object.entries(rc).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([name, value], i) => {
+      const frac = value / total; const o = { name, value, color: palette[i], dash: (frac * C - 2).toFixed(1) + ' ' + C.toFixed(1), off: (-acc * C).toFixed(1) }; acc += frac; return o;
+    });
+    const dcount = [base.filter((c) => c.score < 50).length, base.filter((c) => c.score >= 50 && c.score < 70).length, top70];
+    const dmax = Math.max(...dcount, 1);
+    const dist = [{ name: 'Bajo (<50)', color: '#C2531A' }, { name: 'Medio (50-69)', color: '#D9981C' }, { name: 'Alto (70+)', color: '#0B7A75' }].map((d, i) => ({ ...d, count: dcount[i], h: Math.max(4, Math.round((dcount[i] / dmax) * 82)) }));
+    const sk = {}; base.forEach((c) => c.skills.forEach((k) => { sk[k] = (sk[k] || 0) + 1; }));
+    const skills = Object.entries(sk).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([name, count]) => ({ name, count, w: Math.round((count / total) * 100) }));
+    const twinBase = VB_CANDS.slice(0, 4);
+    const twinList = twinBase.map((c) => ({ ...c, init: c.name.charAt(0), on: String(c.id === s.tw), pick: () => this.setState({ tw: c.id }) }));
+    const sel = twinBase.find((c) => c.id === s.tw) || twinBase[1];
+    const uid = embed ? 'e' + (this.props.start || 'x') : 's';
+    const otherNames = { emails: 'Plantillas Email', settings: 'Configuración', help: 'Centro de Ayuda', support: 'Contactar Soporte' };
+    return {
+      embed, plan,
+      rootClass: embed ? 'dash' : 'vb dash',
+      theme: embed ? undefined : s.theme,
+      screen: s.screen, collapsed: String(s.collapsed), expanded: String(!s.collapsed), drawer: String(s.drawer),
+      drag: s.drag, files: String(s.files), up: s.up, prog: s.prog, toast: s.toast, toastMsg: s.toastMsg || '3 CVs procesados correctamente.', cmp: String(s.cmp), press: s.press,
+      fabShow: String(s.screen === 'candidates'),
+      groups, rows, rowsCount: rows.length, rowsAll: twinBase.length,
+      filesLabel: s.files + ' Archivos', sampleFiles: VB_FILES,
+      cTotal: total, cTop: base.filter((c) => c.score > 80).length, cAvg: avg, cLow: base.filter((c) => c.score < 50).length,
+      an: { total, avg, top: top70, eff: Math.min(99, Math.round((top70 / total) * 100) + 30), points: pts, lineD, areaD, roles, dist, skills },
+      twinList, twinSel: { name: sel.name, init: sel.name.charAt(0), a1: VB_TWIN[sel.id].a1, a2: VB_TWIN[sel.id].a2 },
+      planLabel: plan === 'agency' ? 'Agency' : 'Starter',
+      themeIcon: s.theme === 'dark' ? 'moon' : 'sun',
+      fmtCsv: String(s.fmt === 'csv'), fmtJson: String(s.fmt === 'json'),
+      q: s.q, a: s.a, b: s.b, logout: s.logout,
+      idA: 'cand-a-' + uid, idB: 'cand-b-' + uid,
+      options: base.map((c) => ({ id: c.id, label: c.name + ' (' + c.score + '%)' })),
+      otherName: otherNames[s.screen] || '',
+      noop: (e) => e.preventDefault(),
+      onQ: (e) => this.setState({ q: e.target.value }),
+      onA: (e) => this.setState({ a: e.target.value }),
+      onB: (e) => this.setState({ b: e.target.value }),
+      openDrawer: () => this.setState({ drawer: true }),
+      closeDrawer: () => this.setState({ drawer: false }),
+      toggleCollapse: () => this.setState({ collapsed: !s.collapsed }),
+      toggleTheme: () => { const theme = s.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('vb-theme', theme); } catch (e) {} this.setState({ theme }); },
+      askLogout: () => this.setState({ logout: true }),
+      cancelLogout: () => this.setState({ logout: false }),
+      addSamples: () => { this.setState({ files: 3, drag: 'off' }); },
+      startUpload: () => this.startUpload(),
+      doCompare: () => this.doCompare(),
+      goExport: go('export'),
+      pickCsv: () => this.setState({ fmt: 'csv' }),
+      pickJson: () => this.setState({ fmt: 'json' }),
+      doExport: () => this.showToast('Base de datos exportada en ' + s.fmt.toUpperCase()),
+    };
+  }
+}
+</script>
+</body>
+</html>
