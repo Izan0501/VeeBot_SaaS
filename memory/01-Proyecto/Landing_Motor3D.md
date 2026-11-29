@@ -2,7 +2,7 @@
 tipo: proyecto
 dominio: frontend
 estado: implementado
-rama: refactor/m0b-engine-without-r3f
+rama: refactor/m1-navbar-hero
 actualizado: 2026-11-29
 tags: [veebot, frontend, landing, 3d, rendimiento]
 ---
@@ -15,8 +15,8 @@ Reimplementación de la landing según el prototipo **"VeeBot Prototipo 3D"** (a
 | # | Rama | Alcance | Estado |
 |---|---|---|---|
 | M0 | `refactor/m0-engine-foundation` | Motor, calidad por tier, code splitting, sin cambios visibles | Integrado en `dev` (PR #2) |
-| M0b | `refactor/m0b-engine-without-r3f` | Motor sin R3F: three imperativo, niveles de material en runtime, monitor de FPS propio | Implementado, pendiente de PR |
-| M1 | `refactor/m1-navbar-hero` | Navbar + hero con el iPhone de la ingesta | — |
+| M0b | `refactor/m0b-engine-without-r3f` | Motor sin R3F: three imperativo, niveles de material en runtime, monitor de FPS propio | Integrado en `dev` (PR #3) |
+| M1 | `refactor/m1-navbar-hero` | Navbar + hero con el iPhone de la ingesta | Implementado, pendiente de PR |
 | M2 | `refactor/m2-data-morph` | Tabla → Excel → CSV en CSS | — |
 | M3 | `refactor/m3-metrics-mac` | MacBook *pinned* con las pantallas del dashboard | — |
 | M4 | `refactor/m4-comparator` | iPhone del comparador | — |
@@ -24,12 +24,61 @@ Reimplementación de la landing según el prototipo **"VeeBot Prototipo 3D"** (a
 | M6 | `refactor/m6-pricing-faq` | Pricing + FAQ | — |
 | M7 | `refactor/m7-footer-global-polish` | Footer, tema sin FOUC, JSON-LD, limpieza final | — |
 
+## M1 · Navbar y hero
+- **Componentes**:
+  - `sections/LandingNav.tsx` y `sections/Hero.tsx` reemplazan a `components/common/Navbar.jsx` y `components/landing/HeroSection.jsx`, que solo usaba la landing.
+  - La pantalla del iPhone es `screens/DashMock.tsx` en variante teléfono, con las pantallas Importar y Candidatos. M3 la extiende con el sidebar nuevo y las demás pantallas para la Mac.
+- **Estilos**: `styles/{tokens,landing,dash}.css`, todo bajo `.vb`. El tema oscuro sale de `html.dark .vb`, la clase que ya pone `ThemeContext`.
+- **Fuente**: Archivo variable con eje `wdth`, solo dentro de `.vb`.
+  - Se precarga solo el archivo latino del hero y solo en `/`: un plugin de Vite inyecta un script inline con la URL con hash.
+  - Una fuente de respaldo con métricas ajustadas evita el salto de layout (CLS) cuando carga Archivo.
+- **Motor en producción**: `LandingRuntime` arranca el driver, detecta el tier y carga el chunk 3D diferido. `StageSlot` es el componente de etapa que comparten el banco de pruebas y la landing.
+- **Navbar sin animar layout**:
+  - El estado compacto se anima con transform, opacity y clip-path. El indicador del link activo usa clip-path en vez de animar `left` y `width`.
+  - `backdrop-filter` solo en tiers medio y alto; en el bajo, superficie opaca.
+- **Controlador del hero**: porta `initHero` y la línea de tiempo de la ingesta del prototipo.
+  - Las posiciones dentro del teléfono (`offsetTop` de la cola, del botón y alto del contenido) se miden al montar, cuando cargan las fuentes y al cambiar de idioma; nunca dentro del loop.
+- **i18n**: claves `landing.nav.*`, `landing.hero.*` y `landing.phone.*`. Las claves en inglés quedan pendientes de revisión. Se borran las claves `navbar.*` que ya no usa nadie. `i18n.js` mantiene `<html lang>` al día.
+- **Línea de tiempo de la ingesta** (`ingest/timeline.ts`): eventos discretos con temporizadores; el scroll interno y la barra son transiciones CSS (`transform`). Corre también sin WebGL, se pausa fuera de pantalla y se congela con reduced-motion, `?poster=1` o `__veebot.freeze(t)`. El motor 3D solo anima por cuadro mientras vuelan las hojas de CV.
+- **Carga diferida** (ajustes tras medir):
+  - El arranque del motor (sonda WebGL, tier, chunk 3D) corre después de `load`, en un momento ocioso. La primera creación de un contexto WebGL es síncrona y cara: con SwiftShader y CPU 4× tardó 1.45 s dentro del render inicial.
+  - `LandingRuntime`, Lenis (6 KB gzip) y la pantalla del teléfono (`DashMock`, con su CSS) van en chunks aparte. `engine.css` queda en el inicial (lo importa `StageSlot`): oculta los planos `.pl` hasta que el motor los proyecta.
+  - La escena se construye en tareas separadas (entorno → modelos → etapas).
+  - `--vh` se fija al evaluar `scrollStore`, antes del primer render.
+- **Fuente de respaldo**: un `@font-face` «Archivo Fallback» por rango de peso, más uno para el título condensado al 94 %, con `size-adjust` medido contra Arial. Sin precarga, el CLS por el cambio de fuente bajó de 0.0029 a 0.0002.
+
+### Verificación de M1 (2026-11-29)
+Chromium sin GPU (SwiftShader); carga con 3 corridas y mediana, CPU 4×, móvil con 4G lenta.
+
+| Métrica | `dev` (base) | M1 |
+|---|---|---|
+| JS inicial (gzip) | 154.9 KB | 158.5 KB |
+| LCP desktop / móvil | 1368 / 2368 ms | 620 / 1896 ms |
+| CLS desktop / móvil | 0 / 0 | 0 / 0 |
+| TBT desktop / móvil (suma de tareas largas de toda la corrida) | 44 / 40 ms | 166 / 148 ms |
+| Scroll desktop | 25 fps | 60 fps |
+
+- El TBT extra es el arranque 3D diferido (sonda WebGL y primer cuadro con SwiftShader); hay que medirlo en hardware real.
+- **Paridad**: capturas del prototipo y de M1 congeladas en t = 2, 4.6, 7 y 13 s a 1440, 1024, 768 y 390, en claro y oscuro: iguales salvo detalles de la fuente. Dentro del teléfono, el prototipo usa «Archivo» de su runtime y M1 «Archivo Variable» de fontsource; la tarjeta de Match mide 14 px más en el prototipo y el desfase visible es de 3 px en t = 13.
+- **Tiers**: bajo, 0 renders en reposo (la ingesta corre con temporizadores, sin cuadros); reduced-motion, sin Lenis y 0 renders; sin WebGL, teléfono plano con la ingesta animada y sin hojas.
+- **Ciclo de vida**: `/` → `/login`: 0 motores, observers apagados, `data-tier` borrado y listeners de `window` de 21 a 4; al volver, 1 motor sin errores.
+- **Reflows forzados durante el scroll**: 0 en `/__engine` y 386 en la landing (27 en la base).
+  - Lenis llama a `scrollTo` en cada cuadro, y las secciones viejas (framer-motion `renderSVG`/`renderHTML` y animaciones CSS) dejan el layout sucio justo antes.
+  - Desaparece a medida que M2–M6 reemplacen esas secciones.
+- **Pendientes de decisión**: la precarga de la fuente (90 KB) le suma ~440 ms al LCP móvil cuando el bundle compite por ancho de banda. Con la carga diferida, M1 queda en 1.90 s con la precarga.
+- **Claves en inglés pendientes de revisión**: todas las de `landing.*` en `en.json`.
+
 ## Estructura (`client/src/landing/`)
 | Carpeta | Contenido |
 |---|---|
 | `engine/` | `math`, `quality`, `scrollStore`, `layout`, `FrameDriver`, `stageSlots`, `Stage`, `SceneRoot`, `Engine3D`, `fpsMonitor`, `ProjectedScreen`, `environment`, `webgl`, `debug`, `engine.css` |
 | `three/` | Geometría procedural (`shapes`, `phone`, `mac`, `textures`), catálogo de materiales por tier y `assets` (todo se crea una vez por tier) |
 | `dev/` | Banco de pruebas del motor, solo en desarrollo: ruta `/__engine` |
+| `sections/` | Secciones de la landing: `LandingNav`, `Hero` |
+| `screens/` | Pantallas DOM que viven dentro de los dispositivos: `DashMock` (teléfono; M3 suma la Mac) y datos de muestra |
+| `ingest/` | Línea de tiempo de la ingesta del hero |
+| `controllers/` | Controladores 3D de producción: `hero` |
+| `styles/` | `tokens`, `landing` y `dash`, todo bajo `.vb` |
 
 Chunks: `engine/` sin three (FrameDriver, layout, stageSlots, quality, debug, webgl) puede ir en el chunk de la landing; `SceneRoot`, `Engine3D`, `fpsMonitor`, `Stage`, `ProjectedScreen`, `environment` y `three/` van en el chunk 3D diferido (147.0 KB gzip con three, medido aislado).
 
@@ -92,7 +141,7 @@ Las cajas de las etapas coinciden al píxel (hero 584 × 774; comparador 460 × 
 | `?adapt=0` | Modo debug | Apaga el monitor de FPS: calidad fija del tier, para capturas y para medir FPS sin ajuste |
 
 `window.__veebot`:
-- `freeze(t)` y `setProgress(etapa, p)`.
+- `freeze(t)` (también congela la línea de tiempo de la ingesta) y `setProgress(etapa, p)`.
 - `loseContext(ms?)`: simula la pérdida del contexto; con `ms`, lo restaura después de ese tiempo.
 - `adapt(-1 | 1)`: fuerza un paso del ajuste de calidad.
 - `info()`:
@@ -110,4 +159,4 @@ Las cifras de FPS y draw calls del 3D salen de hardware real, no de Chromium sin
 5. Safari (iPhone): Mac → Safari → Desarrollo → [iPhone] → Línea de tiempo, grabar el scroll.
 
 ## Relacionado
-[[ADR_16_Motor_3D_Landing]] · [[ADR_17_Motor_3D_Sin_R3F]] · [[Frontend_Paginas]] · [[Ramas_Git]] · [[Bitacora_refactor-m0-engine-foundation]] · [[Bitacora_refactor-m0b-engine-without-r3f]]
+[[ADR_16_Motor_3D_Landing]] · [[ADR_17_Motor_3D_Sin_R3F]] · [[Frontend_Paginas]] · [[Ramas_Git]] · [[Bitacora_refactor-m0-engine-foundation]] · [[Bitacora_refactor-m0b-engine-without-r3f]] · [[Bitacora_refactor-m1-navbar-hero]]

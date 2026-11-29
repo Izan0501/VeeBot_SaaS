@@ -1,10 +1,67 @@
 {
-  "navbar": {
-    "login": "Login",
-    "getStarted": "Get Started",
-    "getStartedFree": "Get Started Free",
-    "digitalTwin": "DigitalTwin",
-    "pricing": "Pricing",
-    "faqs": "FAQ´s"
+  "landing": {
+    "nav": {
+      "label": "Main",
+      "home": "VeeBot, home",
+      "language": "Change language",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "login": "Log in",
+      "cta": "Get Started",
+      "ctaFree": "Get Started Free",
+      "links": {
+        "home": "Home",
+        "data": "Data",
+        "metrics": "Metrics",
+        "comparator": "Comparator",
+        "twin": "Digital Twin",
+        "pricing": "Pricing",
+        "faq": "FAQs"
+      }
+    },
+    "hero": {
+      "title": "Hire talent,<br/><acc>forget the PDFs.</acc>",
+      "lede": "Turn mountains of unstructured résumés into <strong>comparable, AI-ready data</strong>. The only ATS powered by Llama 3.3 that truly understands context.",
+      "cta": "Try It Free Now",
+      "trustSetup": "2-minute setup",
+      "trustAi": "Powered by AI (Llama 3.3)",
+      "phoneLabel": "iPhone showing VeeBot's Data Ingestion Center"
+    },
+    "phone": {
+      "import": {
+        "title": "Data <acc>Ingestion Center</acc>",
+        "lede": "Drop your CV batches here. Our AI engine will process, analyze and rank every profile automatically.",
+        "dropTitle": "Drag and drop your PDFs",
+        "dropText": "or <lnk>browse your files</lnk> locally",
+        "tagPdf": "PDF Supported",
+        "tagOcr": "Auto OCR",
+        "tagSecure": "Secure",
+        "queue": "Processing Queue",
+        "files_one": "{{count}} File",
+        "files_other": "{{count}} Files",
+        "empty": "Empty list.<br/>Add files to get started.",
+        "start": "Start Analysis",
+        "processing": "Processing with AI…"
+      },
+      "stats": {
+        "activeBase": "Active Base",
+        "total": "Total Candidates",
+        "matchOver": "Match > 80%",
+        "top": "Top Talents",
+        "avgScore": "Average Score",
+        "quality": "Overall Quality",
+        "scoreUnder": "Score < 50%",
+        "lowFit": "Low Fit"
+      },
+      "cands": {
+        "search": "Search by name, role or skills…",
+        "sort": "Sort A-Z",
+        "high": "High Potential",
+        "match": "AI Match",
+        "interview": "Interview",
+        "footer": "Showing {{count}} candidates • Sorted by AI relevance"
+      },
+      "toast": "{{count}} CVs processed successfully."
+    }
   }
 }

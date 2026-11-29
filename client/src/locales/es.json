@@ -1,10 +1,67 @@
 {
-  "navbar": {
-    "login": "Entrar",
-    "getStarted": "Comenzar",
-    "getStartedFree": "Comenzar Gratis",
-    "digitalTwin": "Gemelo Digital",
-    "pricing": "Precios",
-    "faqs": "Preguntas"
+  "landing": {
+    "nav": {
+      "label": "Principal",
+      "home": "VeeBot, inicio",
+      "language": "Cambiar idioma",
+      "openMenu": "Abrir menú",
+      "closeMenu": "Cerrar menú",
+      "login": "Login",
+      "cta": "Get Started",
+      "ctaFree": "Get Started Free",
+      "links": {
+        "home": "Inicio",
+        "data": "Data",
+        "metrics": "Métricas",
+        "comparator": "Comparador",
+        "twin": "DigitalTwin",
+        "pricing": "Pricing",
+        "faq": "FAQ´s"
+      }
+    },
+    "hero": {
+      "title": "Contrata talento,<br/><acc>olvida los PDFs.</acc>",
+      "lede": "Transforma montañas de currículums no estructurados en <strong>datos comparables y listos para IA</strong>. El único ATS impulsado por Llama 3.3 que realmente entiende el contexto.",
+      "cta": "Prueba Gratis Ahora",
+      "trustSetup": "Setup en 2 minutos",
+      "trustAi": "Powered by AI (Llama 3.3)",
+      "phoneLabel": "iPhone con la pantalla Centro de Ingesta de Datos de VeeBot"
+    },
+    "phone": {
+      "import": {
+        "title": "Centro de <acc>Ingesta de Datos</acc>",
+        "lede": "Arrastra tus lotes de CVs aquí. Nuestro motor IA procesará, analizará y clasificará cada perfil automáticamente.",
+        "dropTitle": "Arrastra y suelta tus PDFs",
+        "dropText": "o <lnk>explora tus archivos</lnk> localmente",
+        "tagPdf": "PDF Soportado",
+        "tagOcr": "OCR Auto",
+        "tagSecure": "Secure",
+        "queue": "Cola de Procesamiento",
+        "files_one": "{{count}} Archivo",
+        "files_other": "{{count}} Archivos",
+        "empty": "Lista vacía.<br/>Agrega archivos para comenzar.",
+        "start": "Iniciar Análisis",
+        "processing": "Procesando con IA…"
+      },
+      "stats": {
+        "activeBase": "Base Activa",
+        "total": "Total Candidatos",
+        "matchOver": "Match > 80%",
+        "top": "Top Talents",
+        "avgScore": "Score Promedio",
+        "quality": "Calidad Global",
+        "scoreUnder": "Score < 50%",
+        "lowFit": "Bajo Ajuste"
+      },
+      "cands": {
+        "search": "Buscar por nombre, rol o habilidades…",
+        "sort": "Filtrar A-Z",
+        "high": "Alto Potencial",
+        "match": "Match IA",
+        "interview": "Entrevista",
+        "footer": "Mostrando {{count}} candidatos • Ordenados por relevancia IA"
+      },
+      "toast": "{{count}} CVs procesados correctamente."
+    }
   }
 }

@@ -1,0 +1,86 @@
+/* Tokens de la landing nueva (prototipo: veebot.css). Paleta derivada del robot del favicon: petróleo, verde
+   azulado y naranja. Todo vive bajo `.vb`; el tema oscuro sale de la clase `dark` que pone ThemeContext. */
+
+@import '@fontsource-variable/archivo/wdth.css';
+
+/* Respaldo con métricas ajustadas a Archivo, uno por rango de peso (y uno para el título condensado al 94 %):
+   mientras carga la fuente, cada texto ocupa casi el mismo ancho y el cambio de fuente no mueve el layout.
+   Medido en Chromium contra Archivo Variable: ancho relativo a Arial (regular hasta 550, bold desde 551) sobre
+   los textos del hero; ascendente 0.88 em y descendente 0.21 em, divididos por size-adjust. */
+@font-face { /* 400 */
+  font-family: 'Archivo Fallback'; font-weight: 100 450; font-stretch: 100%;
+  src: local('Arial'), local('Helvetica');
+  size-adjust: 98.6%; ascent-override: 89.2%; descent-override: 21.3%; line-gap-override: 0%;
+}
+@font-face { /* 500 */
+  font-family: 'Archivo Fallback'; font-weight: 451 550; font-stretch: 100%;
+  src: local('Arial'), local('Helvetica');
+  size-adjust: 100.5%; ascent-override: 87.6%; descent-override: 20.9%; line-gap-override: 0%;
+}
+@font-face { /* 600 */
+  font-family: 'Archivo Fallback'; font-weight: 551 650; font-stretch: 100%;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold');
+  size-adjust: 95.6%; ascent-override: 92.1%; descent-override: 22.0%; line-gap-override: 0%;
+}
+@font-face { /* 700 */
+  font-family: 'Archivo Fallback'; font-weight: 651 750; font-stretch: 100%;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold');
+  size-adjust: 98.8%; ascent-override: 89.1%; descent-override: 21.3%; line-gap-override: 0%;
+}
+@font-face { /* 800 */
+  font-family: 'Archivo Fallback'; font-weight: 751 1000; font-stretch: 100%;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold');
+  size-adjust: 103.7%; ascent-override: 84.9%; descent-override: 20.3%; line-gap-override: 0%;
+}
+@font-face { /* 800 al 94 % (título) */
+  font-family: 'Archivo Fallback'; font-weight: 751 1000; font-stretch: 50% 99%;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold');
+  size-adjust: 98.3%; ascent-override: 89.5%; descent-override: 21.4%; line-gap-override: 0%;
+}
+
+.vb {
+  --bg: #F4F7F6; --bg2: #FFFFFF; --surface: #FFFFFF; --surface2: #EDF2F1; --surface3: #E2E9E8;
+  --line: #D6E0DE; --line2: #E6ECEB; --ink: #0B2530; --ink2: #3C5661; --ink3: #587079;
+  --accent: #0B7A75; --accent-h: #075F5B; --accent-on: #FFFFFF; --accent-soft: #DCF0ED; --accent-line: #A9DAD4;
+  --warm: #B94F0B; --warm-fill: #E8702A; --warm-soft: #FCEADD; --warm-line: #F4C8A8;
+  --xl: #107C41; --xl-soft: #DDF2E6; --xl-line: #A9DCBD; --xl-band: #107C41;
+  --amber: #96610A; --amber-soft: #FBF0D9; --amber-line: #EBD49E; --amber-fill: #D9981C;
+  --red: #B8322B; --red-soft: #FBE7E5; --red-line: #F1C0BC;
+  --inv: #0B2530; --inv-on: #FFFFFF;
+  --shadow: 0 1px 2px rgba(11, 37, 48, .05), 0 8px 24px -12px rgba(11, 37, 48, .12);
+  --shadow-lg: 0 2px 4px rgba(11, 37, 48, .04), 0 24px 48px -20px rgba(11, 37, 48, .22);
+  --grid: rgba(11, 37, 48, .055); --side: #FAFBFB; --nav-a: #0B2530; --nav-a-on: #F4F7F6; --nav-a-ic: #63E6CE;
+  --font: 'Archivo Variable', 'Archivo Fallback', ui-sans-serif, -apple-system, 'Segoe UI', sans-serif;
+  font-family: var(--font);
+  /* El prototipo no tiene el preflight de Tailwind (line-height 1.5 en html): se vuelve al valor normal. */
+  line-height: normal;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.dark .vb {
+  --bg: #07181F; --bg2: #0A1F27; --surface: #0E2933; --surface2: #143440; --surface3: #1B404E;
+  --line: #21444F; --line2: #1A3843; --ink: #EAF3F2; --ink2: #AEC4C7; --ink3: #8CA6AC;
+  --accent: #4FD6BF; --accent-h: #7BE6D3; --accent-on: #04231F; --accent-soft: #113D3E; --accent-line: #1E6461;
+  --warm: #F6A468; --warm-fill: #F08A3C; --warm-soft: #3A2719; --warm-line: #6A4323;
+  --xl: #5FD09A; --xl-soft: #0E3526; --xl-line: #1C5C41; --xl-band: #107C41;
+  --amber: #E9BD62; --amber-soft: #35290F; --amber-line: #5F4A18; --amber-fill: #D9981C;
+  --red: #F2938C; --red-soft: #3A1A18; --red-line: #6B2C28;
+  --inv: #EAF3F2; --inv-on: #07181F; --shadow: 0 1px 2px rgba(0, 0, 0, .3); --shadow-lg: 0 24px 48px -20px rgba(0, 0, 0, .6);
+  --grid: rgba(234, 243, 242, .05); --side: #0A1F27; --nav-a: #EAF3F2; --nav-a-on: #07181F; --nav-a-ic: #0B7A75;
+}
+
+:where(.vb) *, :where(.vb) *::before, :where(.vb) *::after { box-sizing: border-box; }
+:where(.vb) :where(button, input, select) { font: inherit; color: inherit; }
+:where(.vb) a { color: inherit; text-decoration: none; }
+:where(.vb) :where(h1, h2, h3, h4, p, ul) { margin: 0; padding: 0; }
+:where(.vb) ul { list-style: none; }
+:where(.vb) button { background: none; border: 0; padding: 0; cursor: pointer; }
+:where(.vb) :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vb .i { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.vb .acc { color: var(--accent); }
+
+/* Lenis maneja el scroll suave: el `scroll-behavior: smooth` global lo rompería. */
+html.lenis.lenis-smooth { scroll-behavior: auto !important; }

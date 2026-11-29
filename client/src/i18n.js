@@ -23,4 +23,10 @@ i18n
     }
   });
 
+// El atributo lang del documento sigue al idioma activo (lectores de pantalla, separación silábica, buscadores).
+document.documentElement.lang = i18n.language;
+i18n.on('languageChanged', (lng) => {
+  document.documentElement.lang = lng;
+});
+
 export default i18n;

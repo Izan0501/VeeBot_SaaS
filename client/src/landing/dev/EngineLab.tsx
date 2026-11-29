@@ -2,13 +2,10 @@
 // valida el canvas único, el apilado, el loop bajo demanda, los tiers y la paridad con el prototipo.
 // Parámetros: ?tier=low|mid|high · ?poster=1 · ?noscreen=1 (oculta las pantallas para comparar cuerpos).
 
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import '../engine/engine.css';
-import { installDebug } from '../engine/debug';
-import { requestRender, startDriver, stopDriver, wake } from '../engine/FrameDriver';
-import { QUALITY, applyTier, clearTier, detectTier, type QualityConfig } from '../engine/quality';
-import { registerStage } from '../engine/stageSlots';
-import { probeWebGL, releaseProbe, setNo3d } from '../engine/webgl';
+import StageSlot from '../engine/StageSlot';
+import { useEngineBoot } from '../engine/useEngineBoot';
 
 const LabScene = lazy(() => import('./LabScene'));
 const params = new URLSearchParams(location.search);
@@ -24,31 +21,14 @@ interface StageProps {
 }
 
 function LabStage({ id, fov, screen, pinned, box }: StageProps) {
-  const el = useRef<HTMLDivElement>(null);
-  const dom = useRef<HTMLDivElement>(null);
-  const pin = useRef<HTMLDivElement>(null);
-  const sticky = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!el.current || !dom.current) return;
-    return registerStage({ id, el: el.current, dom: dom.current, pin: pin.current ?? undefined, sticky: sticky.current ?? undefined, fov, posterProgress: pinned?.poster });
-  }, [id, fov, pinned?.poster]);
-
-  const stage = (
-    <div className="st" ref={el} style={box ?? { height: '100%' }}>
-      <div className="st-dom" ref={dom}>
-        <div className={`pl pl-screen ${screen.kind === 'phone' ? 'pl-phone' : 'pl-mac'}`} data-pl={screen.name} style={noScreen ? { opacity: 0 } : undefined} role="img" aria-label={`Pantalla de prueba ${id}`}>
-          <PlaceholderScreen kind={screen.kind} />
-          {screen.kind === 'phone' ? <div className="island" /> : <><div className="notch" /><div className="mac-off" /></>}
-          <div className="pl-glare" />
-        </div>
-      </div>
-    </div>
-  );
-  if (!pinned) return stage;
   return (
-    <div ref={pin} style={{ height: `calc(var(--vh) * ${pinned.vh}px)` }}>
-      <div ref={sticky} className="st-sticky" style={{ overflow: 'hidden' }}>{stage}</div>
-    </div>
+    <StageSlot id={id} fov={fov} pinned={pinned} style={box}>
+      <div className={`pl pl-screen ${screen.kind === 'phone' ? 'pl-phone' : 'pl-mac'}`} data-pl={screen.name} style={noScreen ? { opacity: 0 } : undefined} role="img" aria-label={`Pantalla de prueba ${id}`}>
+        <PlaceholderScreen kind={screen.kind} />
+        {screen.kind === 'phone' ? <div className="island" /> : <><div className="notch" /><div className="mac-off" /></>}
+        <div className="pl-glare" />
+      </div>
+    </StageSlot>
   );
 }
 
@@ -101,41 +81,7 @@ function Section({ bg, children, label }: { bg: string; children: ReactNode; lab
 }
 
 export default function EngineLab() {
-  const [quality, setQuality] = useState<QualityConfig | null>(null);
-  const [no3d, setNo3dState] = useState(false);
-
-  useEffect(() => {
-    // La detección es asíncrona: si la ruta se desmonta antes, solo se libera la sonda.
-    let alive = true;
-    startDriver({ smooth: true });
-    installDebug(() => {
-      requestRender();
-      wake(4);
-    });
-    const probe = probeWebGL();
-    if (!probe) {
-      setNo3d(true);
-      setNo3dState(true);
-    } else {
-      void detectTier(probe).then(({ tier }) => {
-        releaseProbe(probe);
-        if (!alive) return;
-        applyTier(tier);
-        setQuality(QUALITY[tier]);
-      });
-    }
-    return () => {
-      alive = false;
-      stopDriver();
-      setNo3d(false);
-      clearTier();
-    };
-  }, []);
-
-  const onContextFail = useCallback(() => {
-    setNo3d(true);
-    setNo3dState(true);
-  }, []);
+  const { quality, no3d, onContextFail } = useEngineBoot();
 
   return (
     <div style={{ background: '#F4F7F6', minHeight: '100vh' }}>

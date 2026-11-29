@@ -136,16 +136,23 @@ export class Engine3D {
 
   // ── Escena ──────────────────────────────────────────────────────────────────
 
-  /** Entorno (una vez por carga) y geometrías/materiales (una vez por tier); después, las etapas cercanas. */
+  /**
+   * Entorno (una vez por carga), geometrías y materiales (una vez por tier) y, después, las etapas cercanas.
+   * Cada fase va en su propia tarea: así ninguna bloquea el hilo principal mucho tiempo seguido. Si el motor se
+   * desmonta o se reconstruye en el medio, la generación cambia y las fases pendientes no corren.
+   */
   private buildScene(): void {
     const q = this.opts.quality;
-    this.generation++;
+    const gen = ++this.generation;
+    const next = (fn: () => void) => window.setTimeout(() => gen === this.generation && !this.disposed && !this.lost && fn(), 0);
     const envParam = Number(query('env'));
     const envSize = envParam === 256 || envParam === 512 ? envParam : q.envSize;
     this.env = envSize ? createStudioEnvironment(this.renderer, envSize) : null;
-    this.assets = createAssets(q, this.env?.texture ?? null);
-    this.assets.materials.level = this.matLevel;
-    this.sync();
+    next(() => {
+      this.assets = createAssets(q, this.env?.texture ?? null);
+      this.assets.materials.level = this.matLevel;
+      next(this.sync);
+    });
   }
 
   /** Libera todo lo de GPU de la escena. Las pantallas DOM vuelven a su estado sin transform. */
