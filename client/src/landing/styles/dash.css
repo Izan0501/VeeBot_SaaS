@@ -100,7 +100,7 @@
 .vb .badge[data-k=hi] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-line); }
 .vb .badge[data-k=mid] { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-line); }
 .vb .badge[data-k=rej] { background: var(--red-soft); color: var(--red); border-color: var(--red-line); }
-.vb .mcs { display: flex; flex-direction: column; gap: 16px; }
+.vb .mcs { display: none; flex-direction: column; gap: 16px; }
 .vb .mc { position: relative; background: var(--surface); padding: 20px; border-radius: 24px; border: 1px solid var(--line); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 20px; overflow: hidden; }
 .vb .mc-top-bar { position: absolute; top: 0; left: 0; height: 4px; width: var(--s); background: var(--surface3); }
 .vb .mc[data-b=hi] .mc-top-bar { background: var(--accent); }
@@ -124,6 +124,10 @@
 .vb .fab { position: absolute; right: 24px; bottom: 24px; width: 56px; height: 56px; border-radius: 50%; background: var(--inv); color: var(--inv-on); display: grid; place-items: center; font-size: 24px; box-shadow: var(--shadow-lg); z-index: 8; }
 
 /* Responsive por contenedor: el mismo dashboard vive en el iPhone y en la Mac. */
+@container dash (max-width: 1049px) {
+  .vb .tbl-w { display: none; }
+  .vb .mcs { display: flex; }
+}
 @container dash (max-width: 1000px) {
   .vb .imp-grid { grid-template-columns: 1fr; }
   .vb .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

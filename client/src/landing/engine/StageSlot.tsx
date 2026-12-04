@@ -35,7 +35,7 @@ export default function StageSlot({ id, fov, pinned, style, children }: StageSlo
   );
   if (!pinned) return stage;
   return (
-    <div ref={pin} style={{ height: `calc(var(--vh) * ${pinned.vh}px)` }}>
+    <div ref={pin} data-pin={id} style={{ height: `calc(var(--vh) * ${pinned.vh}px)` }}>
       <div ref={sticky} className="st-sticky" style={{ overflow: 'hidden' }}>{stage}</div>
     </div>
   );

@@ -1,0 +1,49 @@
+/* 3. Métricas (prototipo: veebot.css → "3. Métricas"): encabezado, MacBook fija con las pantallas del dashboard
+   y bento de cifras. Valores literales del prototipo. */
+
+.vb .ana { background: var(--bg2); color: var(--ink); border-block: 1px solid var(--line2); position: relative; }
+.vb .ana-head { text-align: center; max-width: 768px; margin: 0 auto; padding-top: 128px; }
+.vb .ana-head .h2 { margin-bottom: 24px; }
+.vb .mac-steps { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); z-index: 4; white-space: nowrap; }
+.vb .mac-steps span { padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink3); transition: background-color .25s, color .25s; }
+.vb .mac-steps span[data-on=true] { background: var(--nav-a); color: var(--nav-a-on); }
+/* Sin WebGL, el tramo de la Mac se reduce a una pantalla (prototipo: [data-no3d] .mac-pin). */
+[data-no3d] .vb .ana [data-pin=mac] { height: calc(var(--vh) * 1px) !important; }
+
+.vb .bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-bottom: 128px; }
+.vb .b1 { grid-column: span 2; }
+.vb .b3 { grid-column: span 3; flex-direction: row; align-items: center; justify-content: space-between; gap: 32px; }
+.vb .bc { background: var(--bg); border: 1px solid var(--line); border-radius: 24px; padding: 32px; display: flex; flex-direction: column; justify-content: space-between; min-height: 320px; transition: transform .3s, box-shadow .3s; overflow: hidden; }
+.vb .bc:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.vb .b3.bc { min-height: 160px; }
+.vb .bc-tag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); margin-bottom: 24px; font-size: 12px; font-weight: 700; color: var(--ink2); text-transform: uppercase; letter-spacing: .08em; }
+.vb .bc-tag .i { font-size: 14px; color: var(--accent); }
+.vb .bc-tag.w .i { color: var(--warm); }
+.vb .bc h3 { font-size: clamp(40px, 4vw, 56px); font-weight: 800; letter-spacing: -.035em; line-height: 1; margin-bottom: 8px; }
+.vb .bc p { color: var(--ink2); font-size: 14px; line-height: 1.5; }
+.vb .bc-bars { margin-top: 32px; display: flex; gap: 8px; align-items: flex-end; height: 128px; }
+.vb .bc-bars div { flex: 1; background: var(--accent-soft); border-radius: 8px 8px 0 0; position: relative; height: var(--h); }
+.vb .bc-bars i { position: absolute; left: 0; right: 0; bottom: 0; height: 70%; background: var(--accent); border-radius: 8px 8px 0 0; }
+.vb .sp { margin-top: 48px; display: flex; flex-direction: column; gap: 16px; }
+.vb .sp div { height: 16px; border-radius: 8px; background: var(--surface3); overflow: hidden; }
+.vb .sp i { display: block; height: 100%; width: 100%; background: var(--ink3); }
+.vb .sp .n { background: var(--warm-soft); }
+.vb .sp .n i { width: 30%; background: var(--warm-fill); }
+.vb .sp p { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; color: var(--ink3); text-transform: uppercase; letter-spacing: .06em; padding-top: 8px; }
+.vb .sp p span:last-child { color: var(--warm); }
+.vb .b3 h4 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+.vb .b3-r { width: 50%; }
+.vb .b3-t { height: 10px; background: var(--surface3); border-radius: 5px; overflow: hidden; margin-top: 16px; }
+.vb .b3-t i { display: block; height: 100%; width: 85%; background: var(--accent); border-radius: 5px; }
+.vb .b3-l { margin-top: 8px; display: flex; justify-content: space-between; font-size: 12px; color: var(--ink3); font-weight: 500; }
+
+@media (max-width: 1023px) {
+  .vb .bento { grid-template-columns: minmax(0, 1fr); }
+  .vb .b1, .vb .b3 { grid-column: auto; }
+  .vb .b3 { flex-direction: column; align-items: flex-start; }
+  .vb .b3-r { width: 100%; }
+}
+@media (max-width: 640px) {
+  .vb .mac-steps { bottom: 16px; gap: 2px; padding: 4px; }
+  .vb .mac-steps span { padding: 5px 7px; font-size: 10.5px; }
+}
