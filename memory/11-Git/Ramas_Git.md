@@ -2,8 +2,8 @@
 tipo: git
 dominio: git
 estado: vigente
-rama: refactor/m2-data-morph
-actualizado: 2026-11-29
+rama: refactor/m3-metrics-mac3d
+actualizado: 2026-12-03
 tags: [veebot, git, ramas]
 ---
 
@@ -15,10 +15,10 @@ tags: [veebot, git, ramas]
 ## Rama activa
 | Rama | Base | Merge a | Alcance |
 |---|---|---|---|
-| `refactor/m2-data-morph` | `dev` | `dev` | M2 de la landing: sección Data, la tabla del dashboard que se convierte en hoja de Excel y en archivo CSV con el scroll ([[Landing_Motor3D]], [[Bitacora_refactor-m2-data-morph]]) |
+| `refactor/m3-metrics-mac3d` | `dev` | `dev` | M3 de la landing: sección Métricas con la MacBook y el dashboard (sidebar nuevo), cierre de la Mac, pantalla animada con el scroll, rendimiento y textos en inglés diferidos ([[Landing_Motor3D]], [[Bitacora_refactor-m3-metrics-mac3d]]) |
 
 ## Integradas en `dev`
-> Verificado con `git merge-base --is-ancestor`: **todas están contenidas en `dev`**, cuyo tip es `e8efd5a` (2026-11-29). La columna "Tip" es el último commit de cada rama.
+> Verificado con `git merge-base --is-ancestor`: **todas están contenidas en `dev`**, cuyo tip es `992d293` (2026-11-29). La columna "Tip" es el último commit de cada rama.
 
 | Rama | Tip | Alcance |
 |---|---|---|
@@ -26,6 +26,7 @@ tags: [veebot, git, ramas]
 | `fix/db-review-hardening` | `f5f5d55`, merge `2939300` | Revisión post-suspensión: migración `20260915120000_review_hardening.sql` (🔁 R27–R30), 77 tests pgTAP e [[Inventario_Catalogo]] |
 | `refactor/backend-supabase-data-layer` | `8723259` | Reescritura de `server/` sobre Supabase, checkpoints 2–5 ([[Bitacora_refactor-backend-supabase-data-layer]] · [[ADR_13_Acceso_Datos_Backend]] · [[ADR_14_Auth_Proxy_Transitorio]] · [[Contrato_API_Compat]] · [[H19_Runtime_Python_Divergente]]) |
 | `refactor/ai-gateway-backend` | `0616bbf` | Parte C: las 4 pantallas consumen la IA del backend; sin `geminiClient.js` ni `VITE_GEMINI_API_KEY` ([[Bitacora_refactor-ai-gateway-backend]] · [[ADR_05_IA_Solo_Backend]]) |
+| `refactor/m2-data-morph` | `b6023c7`, merge `992d293` (PR #5) | Sección Data: tabla → Excel → CSV ([[Bitacora_refactor-m2-data-morph]]) |
 | `refactor/m1-navbar-hero` | `abf0e91`, merge `e8efd5a` (PR #4) | Navbar y hero del prototipo, con el iPhone de la ingesta ([[Bitacora_refactor-m1-navbar-hero]]) |
 | `refactor/m0b-engine-without-r3f` | `e0f2f34`, merge `9f20cb8` (PR #3) | Motor 3D sin React Three Fiber: three imperativo, chunk 3D de 251.3 a 147.0 KB gzip con el mismo render ([[ADR_17_Motor_3D_Sin_R3F]], [[Bitacora_refactor-m0b-engine-without-r3f]]) |
 | `refactor/m0-engine-foundation` | `cd8cce0`, merge `38f9178` (PR #2) | M0 del motor 3D de la landing: canvas único, loop bajo demanda, tiers, banco `/__engine` y code splitting por ruta ([[Landing_Motor3D]], [[ADR_16_Motor_3D_Landing]], [[Bitacora_refactor-m0-engine-foundation]]) |

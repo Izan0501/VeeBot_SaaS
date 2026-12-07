@@ -2,8 +2,8 @@
 tipo: proyecto
 dominio: frontend
 estado: implementado
-rama: refactor/m2-data-morph
-actualizado: 2026-11-29
+rama: refactor/m3-metrics-mac3d
+actualizado: 2026-12-03
 tags: [veebot, frontend, landing, 3d, rendimiento]
 ---
 
@@ -17,8 +17,8 @@ Reimplementación de la landing según el prototipo **"VeeBot Prototipo 3D"** (a
 | M0 | `refactor/m0-engine-foundation` | Motor, calidad por tier, code splitting, sin cambios visibles | Integrado en `dev` (PR #2) |
 | M0b | `refactor/m0b-engine-without-r3f` | Motor sin R3F: three imperativo, niveles de material en runtime, monitor de FPS propio | Integrado en `dev` (PR #3) |
 | M1 | `refactor/m1-navbar-hero` | Navbar + hero con el iPhone de la ingesta | Integrado en `dev` (PR #4) |
-| M2 | `refactor/m2-data-morph` | Tabla → Excel → CSV en CSS | Implementado, pendiente de PR |
-| M3 | `refactor/m3-metrics-mac` | MacBook *pinned* con las pantallas del dashboard | — |
+| M2 | `refactor/m2-data-morph` | Tabla → Excel → CSV en CSS | Integrado en `dev` (PR #5) |
+| M3 | `refactor/m3-metrics-mac3d` | MacBook *pinned* con las pantallas del dashboard | Implementado, pendiente de PR |
 | M4 | `refactor/m4-comparator` | iPhone del comparador | — |
 | M5 | `refactor/m5-digital-twin` | Grid Digital Twin | — |
 | M6 | `refactor/m6-pricing-faq` | Pricing + FAQ | — |
@@ -81,16 +81,49 @@ Chromium sin GPU (SwiftShader); carga con 3 corridas y mediana, CPU 4×, móvil 
   - Las escrituras de la sección no fuerzan layout. Los reflows forzados del scroll siguen siendo los de M1 (Lenis × secciones viejas).
 - **Claves en inglés pendientes de revisión**: `landing.data.*`.
 
+## M3 · Métricas (MacBook con el dashboard)
+- **Componentes**:
+  - `sections/MetricsSection.tsx` reemplaza a `components/landing/AnalyticsSection.jsx`, que se borró.
+  - La Mac es una etapa *pinned* de 5.3 pantallas: el recorrido del prototipo (3.4 de scroll) y el cierre (0.9). El bento usa la aparición `.rv` (`engine/useReveal`).
+- **Cierre (fuera del prototipo, pedido 2026-12-02)**: terminado el Comparador, la tapa baja y la cámara vuelve a la pose inicial; recién entonces la sección sigue de largo. Todo depende del progreso, así que al volver desde abajo la Mac se reabre mostrando el Comparador. Las duraciones están en `screens/macMetrics.ts` (`MAC_TRAVEL`).
+- **Dashboard de la Mac** (`screens/DashMac.tsx`, chunk diferido, decisión 7: sidebar nuevo del prototipo):
+  - Pantallas Candidatos (tabla), Analíticas, Digital Twin y Comparador.
+  - Los datos se calculan como en el prototipo (`screens/dashData.ts`).
+  - Encabezados y controles son clases, no elementos reales, porque es una ilustración.
+- **Controlador** (`controllers/mac.ts`): tapa, cámara, apagado y brillo de la pantalla (`.mac-off`, `.pl-glare`) y píldoras de pasos. Lo que se ve dentro de la pantalla lo escribe `controllers/macScreen.ts`.
+  - Los desplazamientos máximos los mide DashMac al montar, con las fuentes y al cambiar de idioma (`screens/macMetrics.ts`).
+  - El loop no mide ni busca en el DOM.
+- **Guion de la pantalla** (`controllers/macScreen.ts`, fuera del prototipo, pedido 2026-12-02): todo sale del progreso del scroll, así que va igual hacia atrás.
+  - Cada pantalla es una capa ya maquetada; la siguiente sube y cubre a la anterior (sin cambios de `display` a mitad del scroll).
+  - El desplazamiento es casi lineal, sin tramos muertos.
+  - Digital Twin no desborda: la conversación aparece mensaje a mensaje y las respuestas se escriben palabra por palabra. El hilo va anclado abajo, como un chat: cada mensaje empuja a los anteriores.
+  - Comparador: tarjetas y veredicto entran mientras se desplaza.
+  - Solo se escriben `transform`, `translate`, `opacity` y `visibility`. Con movimiento reducido no hay deslizamientos ni apariciones graduales.
+- **i18n**: solo el español va en el bundle; el inglés se carga cuando es el idioma activo (`i18n.js`, backend mínimo). Libera 2.7 KB gzip del JS inicial. El idioma de respaldo pasa a español.
+- **Verificación (2026-11-29)**:
+  - Paridad con el prototipo en 6 puntos del tramo (0.1, 0.3, 0.4, 0.55, 0.73 y 0.9), en oscuro y a 390.
+  - El desplazamiento interno difiere hasta ~15 px por la diferencia de fuente ya registrada en M1.
+  - Mac: 11 draw calls, 0 renders en reposo (tiers bajo y alto).
+  - Costo por cuadro con CPU 4×: ~4.4 ms. Las escrituras del controlador no fuerzan layout.
+  - Sin WebGL: dashboard plano y tramo de una pantalla.
+  - Al cambiar de ruta con la Mac montada: GPU en 0 (más la LUT de three).
+  - JS inicial: 159.6 KB gzip. LCP desktop / móvil: 396 / 1920 ms. CLS: 0.
+- **Bug encontrado**: en M1 solo se habían portado las reglas que muestran Importar y Candidatos; las otras pantallas salían en blanco.
+- **Bug encontrado (2026-12-02)**: una vista que solo cambiaba de posición no se redibujaba; al entrar o salir del tramo la pantalla DOM se separaba del cuerpo. Corregido en `engine/Stage.ts`. Toda etapa se verifica también entrando y saliendo del tramo.
+- **Escrituras por cuadro**: una variable CSS va en el elemento que la usa, no en la pantalla (si no, se recalcula todo el dashboard).
+- **Cierre de M3 (2026-12-03, GPU M4)**: LCP móvil 1996 ms de mediana (2060 / 1992 / 1996, presupuesto < 2000) y escritorio 680 ms, con CPU 4× y en móvil red de 1.6 Mbps y 150 ms. CLS 0 en la carga y en un recorrido completo. No es comparable con las cifras anteriores, que eran sin GPU. Banco `/__engine` y cambio de ruta correctos.
+- **Claves en inglés pendientes de revisión**: `landing.mac.*`.
+
 ## Estructura (`client/src/landing/`)
 | Carpeta | Contenido |
 |---|---|
 | `engine/` | `math`, `quality`, `scrollStore`, `layout`, `FrameDriver`, `stageSlots`, `Stage`, `SceneRoot`, `Engine3D`, `fpsMonitor`, `ProjectedScreen`, `environment`, `webgl`, `debug`, `engine.css` |
 | `three/` | Geometría procedural (`shapes`, `phone`, `mac`, `textures`), catálogo de materiales por tier y `assets` (todo se crea una vez por tier) |
 | `dev/` | Banco de pruebas del motor, solo en desarrollo: ruta `/__engine` |
-| `sections/` | Secciones de la landing: `LandingNav`, `Hero` |
-| `screens/` | Pantallas DOM que viven dentro de los dispositivos: `DashMock` (teléfono; M3 suma la Mac) y datos de muestra |
+| `sections/` | Secciones de la landing: `LandingNav`, `Hero`, `DataSection`, `MetricsSection`; `Deferred` (suspende lo que está fuera de pantalla) |
+| `screens/` | Pantallas DOM que viven dentro de los dispositivos: `DashMock` (teléfono), `DashMac` (Mac, con `macMetrics` como contrato con el controlador) y datos de muestra |
 | `ingest/` | Línea de tiempo de la ingesta del hero |
-| `controllers/` | Controladores 3D de producción: `hero` |
+| `controllers/` | Controladores 3D de producción: `hero`, `mac` y el guion de su pantalla (`macScreen`) |
 | `styles/` | `tokens`, `landing` y `dash`, todo bajo `.vb` |
 
 Chunks: `engine/` sin three (FrameDriver, layout, stageSlots, quality, debug, webgl) puede ir en el chunk de la landing; `SceneRoot`, `Engine3D`, `fpsMonitor`, `Stage`, `ProjectedScreen`, `environment` y `three/` van en el chunk 3D diferido (147.0 KB gzip con three, medido aislado).
@@ -100,6 +133,13 @@ Chunks: `engine/` sin three (FrameDriver, layout, stageSlots, quality, debug, we
 - **Etapa**: `.st` (caja de la vista) con `.st-dom` (`z-index: 2`, `perspective`) adentro; las pantallas son `.pl.pl-screen.pl-phone|pl-mac` con `data-pl`.
 - **Etapa *pinned***: contenedor pinned → primer hijo `.st-sticky` (`z-index: 2`, **sin fondo**) → `.st`. Se registra con `pin` y `sticky`. La etapa puede estar desplazada dentro del sticky (grilla, padding): el desplazamiento se mide con el layout, nunca por cuadro.
 - **Fondo**: siempre en la sección, nunca en el sticky: el modelo se ve a través del sticky.
+- **Redibujo**: una vista se redibuja si cambia su posición o tamaño, su progreso o lo que diga el controlador. El canvas es fijo: si la página se mueve y no se redibuja, el modelo queda atrás de sus pantallas DOM.
+- **Primer cuadro de una etapa *pinned***: toma el progreso real, sin suavizado desde 0.
+- **Nodos que un controlador guarda**: su `key` de React no puede depender del texto traducido.
+- **Dentro de una pantalla `.pl`, nunca `visibility: visible`**: usar `inherit`. Un hijo `visible` se pinta aunque la pantalla esté oculta, plano y a tamaño completo.
+- **Render 3D solo si cambia la pose**: el progreso por sí solo no ensucia la vista. Mientras la pose está quieta, la sección anima DOM y el canvas conserva su cuadro.
+- **Bloques fuera de pantalla**: lo no migrado y el footer van en `Deferred` (`content-visibility`); sus animaciones infinitas costaban en toda la página. Se puede quitar cuando M4-M7 reemplacen esas secciones.
+- **Verificación de una etapa *pinned***: barrer desde antes de la llegada (tapa o modelo en su pose inicial), no solo el interior del tramo.
 - **Controlador**: `update()` devuelve `true` solo si cambió la pose o el estado; si no, la vista queda limpia y el loop se detiene.
 - **Ciclo de vida** (`SceneRoot` → `Engine3D`):
   - Un cambio de `quality` (otro tier) rehace el motor.

@@ -76,7 +76,9 @@ Los ~14 spinners de botón y los inline **siguen con `Loader2`**: quedaron fuera
 - `/__engine`: banco de pruebas del motor 3D, **solo en desarrollo** ([[Landing_Motor3D]]).
 
 ## Landing nueva (2026-11-29, `refactor/m1-navbar-hero`)
-- El navbar, el hero y la sección Data (M2) son los del prototipo (`client/src/landing/sections/`). Las secciones 3–7 siguen siendo las de `components/landing/` hasta M3–M6.
+- El navbar, el hero, Data (M2) y Métricas (M3) son los del prototipo (`client/src/landing/sections/`). Las secciones 4–7 siguen siendo las de `components/landing/` hasta M4–M6.
+- `i18n.js`: el español va en el bundle; el inglés se carga diferido cuando es el idioma activo.
+- Comparador, Digital Twin, Pricing, FAQ y footer van envueltos en `landing/sections/Deferred`: no se renderizan mientras están lejos de la pantalla.
 - Se borraron `components/common/Navbar.jsx`, `components/landing/HeroSection.jsx` y `hooks/useActiveSection.js`, que solo usaba la landing.
 - Chunks: el inicial lleva el navbar, el hero y el núcleo del driver (158.5 KB gzip). Van aparte, diferidos:
   - el motor (`LandingRuntime`);
