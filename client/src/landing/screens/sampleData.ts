@@ -20,3 +20,6 @@ export const EXPORT_ROWS: { id: string; name: string; role: string; score: numbe
   { id: '5', name: 'Diego Ferrer', role: 'QA Automation Engineer', score: 61, date: '30/10 16:40', skills: 'Python | Docker', tags: ['Python', 'Docker'], band: 'mid' },
   { id: '6', name: 'Lucía Prieto', role: 'Product Designer', score: 38, date: '28/10 11:05', skills: 'Figma', tags: ['Figma'], band: 'lo' },
 ];
+
+/** Los dos candidatos que enfrenta el comparador (María y Carlos de la tabla de Data). El ganador es el primero. */
+export const COMPARE_PAIR = [EXPORT_ROWS[1], EXPORT_ROWS[2]] as const;

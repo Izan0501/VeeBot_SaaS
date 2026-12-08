@@ -5,6 +5,8 @@
 import type { FieldState } from './zones';
 
 export type Rnd = () => number;
+/** Partículas seguidas que comparten lado en las formas con `sides`: lado de `i` = `(i >> 4) & 1`. */
+export const SIDE_BLOCK_BITS = 4;
 export interface View {
   W: number;
   H: number;
@@ -18,6 +20,11 @@ export interface StateDef {
   alpha: number;
   /** Intensidad detrás de la columna de texto de la izquierda (prototipo: QUIET). */
   quiet: number;
+  /**
+   * Los colores salen del lado de cada partícula (bloques de `SIDE_BLOCK`: izquierda teal, derecha naranja) en vez
+   * de su grupo. Los bloques se alternan para que el regulador, que recorta el final de cada grupo, no desbalancee.
+   */
+  sides?: boolean;
   /** Escribe en `out[o]` y `out[o + 1]` los dos parámetros de la partícula `i`. */
   seed(i: number, rnd: Rnd, v: View, out: Float32Array, o: number): void;
   /**
@@ -82,4 +89,38 @@ const orbit: StateDef = {
   },
 };
 
-export const STATES: Record<FieldState, StateDef> = { chaos, table, orbit };
+/**
+ * Versus: dos grupos (uno por candidato) que giran a los lados del teléfono del comparador, y un puente de puntos
+ * entre ellos. `a` es el ángulo y `b` el radio relativo; en los puntos del puente `a` es x y `b` es y, en píxeles
+ * (`b > 2` los distingue: un radio relativo nunca pasa de 1).
+ */
+const versus: StateDef = {
+  alpha: 0.85,
+  quiet: 1,
+  sides: true,
+  seed(_i, rnd, v, out, o) {
+    if (rnd() < 0.07) {
+      out[o] = v.W * (0.3 + rnd() * 0.4);
+      out[o + 1] = v.H * (0.47 + rnd() * 0.06);
+    } else {
+      out[o] = rnd() * Math.PI * 2;
+      out[o + 1] = Math.sqrt(rnd());
+    }
+  },
+  at(par, i, _zs, phs, time, v, out) {
+    const a = par[i * 2]!;
+    const b = par[i * 2 + 1]!;
+    if (b > 2) {
+      out[0] = a;
+      out[1] = b + Math.sin(time + phs[i]!) * 5;
+      return;
+    }
+    const right = (i >> SIDE_BLOCK_BITS) & 1;
+    const ang = a + time * (right ? -0.16 : 0.16);
+    const r = b * Math.min(v.W * 0.15, v.H * 0.34);
+    out[0] = v.W * (right ? 0.84 : 0.16) + Math.cos(ang) * r;
+    out[1] = v.H * 0.5 + Math.sin(ang) * r;
+  },
+};
+
+export const STATES: Record<FieldState, StateDef> = { chaos, table, orbit, versus };

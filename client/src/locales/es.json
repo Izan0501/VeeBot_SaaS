@@ -209,6 +209,28 @@
         "verdict": "\"María González se ajusta mejor al puesto: combina experiencia en startups de escala con un portfolio de 3M usuarios. Carlos Reyes aporta más en infraestructura y liderazgo de equipo.\"",
         "suggested": "Ganador Sugerido: María González"
       }
+    },
+    "cmp": {
+      "eyebrow": "VeeBot Versus AI",
+      "title": [
+        "Compara.",
+        "Decide."
+      ],
+      "lede": "Dos candidatos frente a frente: las ventajas de cada uno, un ganador sugerido y el porqué. La decisión final es tuya.",
+      "figure": "iPhone con la pantalla Comparador Versus AI de VeeBot",
+      "recommended": "Recomendado",
+      "score": "Score",
+      "candidate": "Candidato {{side}}",
+      "live": "IA Analizando",
+      "steps": [
+        "Leyendo ambos CVs…",
+        "Comparando trayectorias…",
+        "Ponderando evidencia…",
+        "Veredicto listo"
+      ],
+      "wins": "{{name}} gana",
+      "plan": "Disponible en el plan Agency",
+      "cta": "Probar Versus AI"
     }
   }
 }

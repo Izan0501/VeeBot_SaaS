@@ -17,7 +17,7 @@
 /* El scroll interno lo anima la línea de tiempo con una transición de transform (curva smoothstep). */
 .vb .dash .scroll-in { transition-property: transform; transition-timing-function: cubic-bezier(.45, 0, .55, 1); transition-timing-function: linear(0, .028 10%, .104 20%, .216 30%, .352 40%, .5 50%, .648 60%, .784 70%, .896 80%, .972 90%, 1); }
 .vb .dash .scr { display: none; animation: scr-in .34s cubic-bezier(.22, 1, .36, 1) both; }
-.vb .dash[data-screen=import] .scr[data-s=import], .vb .dash[data-screen=candidates] .scr[data-s=candidates] { display: block; }
+.vb .dash[data-screen=import] .scr[data-s=import], .vb .dash[data-screen=candidates] .scr[data-s=candidates], .vb .dash[data-screen=compare] .scr[data-s=compare] { display: block; }
 /* Medición (al montar y al cambiar de idioma): todas las pantallas en el layout, sin animación. */
 .vb .dash[data-measure] .scr { display: block; animation: none; }
 @keyframes scr-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

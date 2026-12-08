@@ -265,6 +265,28 @@
         ],
         "outro": "For every résumé you get the detected role, the score, the backed skills and a three-line summary of strengths and gaps. The AI ranks; <strong>the decision is yours.</strong>"
       }
+    },
+    "cmp": {
+      "eyebrow": "VeeBot Versus AI",
+      "title": [
+        "Compare.",
+        "Decide."
+      ],
+      "lede": "Two candidates head to head: each one's strengths, a suggested winner and why. The final call is yours.",
+      "figure": "iPhone showing VeeBot's Versus AI comparator screen",
+      "recommended": "Recommended",
+      "score": "Score",
+      "candidate": "Candidate {{side}}",
+      "live": "AI Analyzing",
+      "steps": [
+        "Reading both résumés…",
+        "Comparing career paths…",
+        "Weighing the evidence…",
+        "Verdict ready"
+      ],
+      "wins": "{{name}} wins",
+      "plan": "Available on the Agency plan",
+      "cta": "Try Versus AI"
     }
   }
 }
