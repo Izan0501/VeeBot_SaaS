@@ -2,8 +2,8 @@
 tipo: git
 dominio: git
 estado: vigente
-rama: refactor/m3-metrics-mac3d
-actualizado: 2026-12-03
+rama: refactor/m4-particle-field
+actualizado: 2026-12-07
 tags: [veebot, git, ramas]
 ---
 
@@ -15,7 +15,8 @@ tags: [veebot, git, ramas]
 ## Rama activa
 | Rama | Base | Merge a | Alcance |
 |---|---|---|---|
-| `refactor/m3-metrics-mac3d` | `dev` | `dev` | M3 de la landing: sección Métricas con la MacBook y el dashboard (sidebar nuevo), cierre de la Mac, pantalla animada con el scroll, rendimiento y textos en inglés diferidos ([[Landing_Motor3D]], [[Bitacora_refactor-m3-metrics-mac3d]]) |
+| `refactor/m4-particle-field` | `dev` | `dev` | M4 de la landing: fondo de partículas (un canvas 2D, zonas por sección, formas caos, tabla y órbita) sobre hero, Data y Métricas; calidad por tier y regulador de costo; «Así puntúa» en lugar del bento bajo la Mac ([[Landing_Motor3D]], [[ADR_18_Campo_Particulas_Fondo]], [[Bitacora_refactor-m4-particle-field]]) |
+| `refactor/m3-metrics-mac3d` | `dev` | `dev` | _(integrada en `dev` según el pedido del 2026-12-07; falta confirmar el hash del merge con `git pull`)_ M3 de la landing: sección Métricas con la MacBook y el dashboard (sidebar nuevo), cierre de la Mac, pantalla animada con el scroll, rendimiento y textos en inglés diferidos ([[Landing_Motor3D]], [[Bitacora_refactor-m3-metrics-mac3d]]) |
 
 ## Integradas en `dev`
 > Verificado con `git merge-base --is-ancestor`: **todas están contenidas en `dev`**, cuyo tip es `992d293` (2026-11-29). La columna "Tip" es el último commit de cada rama.

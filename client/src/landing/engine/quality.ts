@@ -94,6 +94,9 @@ export async function detectTier(glContext: WebGLRenderingContext): Promise<{ ti
   }
 }
 
+/** Tier para lo que no necesita WebGL (el campo de partículas) cuando no hay sonda: forzado o heurístico. */
+export const fallbackTier = (): Tier => forcedTier() ?? heuristicTier();
+
 /** Expone el tier en `<html data-tier>` para CSS y QA. */
 export function applyTier(tier: Tier): void {
   document.documentElement.dataset.tier = tier;

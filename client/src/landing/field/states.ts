@@ -1,0 +1,85 @@
+// Formas del campo de partículas. Cada forma sabe sembrar los parámetros de una partícula (al armar y al cambiar el
+// tamaño de la pantalla) y dónde debe estar en un instante. Todo escribe en búferes: nada se asigna por cuadro.
+// Los módulos siguientes suman las suyas (versus, cabeza del Digital Twin, la V de la misión, el robot del pie).
+
+import type { FieldState } from './zones';
+
+export type Rnd = () => number;
+export interface View {
+  W: number;
+  H: number;
+  mobile: boolean;
+}
+/** Posición de salida: un typed array (x, y) para no asignar un objeto numérico por escritura. */
+export type Pair = Float64Array;
+
+export interface StateDef {
+  /** Intensidad general de la forma (prototipo: ALPHA). */
+  alpha: number;
+  /** Intensidad detrás de la columna de texto de la izquierda (prototipo: QUIET). */
+  quiet: number;
+  /** Escribe en `out[o]` y `out[o + 1]` los dos parámetros de la partícula `i`. */
+  seed(i: number, rnd: Rnd, v: View, out: Float32Array, o: number): void;
+  /**
+   * Posición objetivo de la partícula `i` en `time`, a partir de sus parámetros (`par`, 2 por partícula), su
+   * profundidad (`zs`) y su fase (`phs`). Recibe arreglos e índice y no números: pasar dobles a una función que no
+   * se inlinea asigna un objeto por argumento y por llamada, miles de veces por cuadro.
+   */
+  at(par: Float32Array, i: number, zs: Float32Array, phs: Float32Array, time: number, v: View, out: Pair): void;
+}
+
+/** Columnas de la tabla (inicio y ancho, en fracción del ancho): coinciden con las de la hoja de Excel de Data. */
+const COLS = [[0.06, 0.15], [0.24, 0.18], [0.45, 0.07], [0.55, 0.17], [0.75, 0.18]] as const;
+const ROWS = 14;
+
+/** Caos: los datos de los CVs flotan sueltos por toda la pantalla (hero). */
+const chaos: StateDef = {
+  alpha: 1,
+  quiet: 0.2,
+  seed(_i, rnd, v, out, o) {
+    out[o] = rnd() * v.W;
+    out[o + 1] = rnd() * v.H;
+  },
+  at(par, i, zs, phs, time, _v, out) {
+    const z = zs[i]!;
+    const ph = phs[i]!;
+    out[0] = par[i * 2]! + Math.sin(time * 0.35 + ph) * 22 * z;
+    out[1] = par[i * 2 + 1]! + Math.cos(time * 0.28 + ph * 1.7) * 18 * z;
+  },
+};
+
+/** Tabla: cada partícula ocupa una celda de una hoja (Data). */
+const table: StateDef = {
+  alpha: 0.92,
+  quiet: 0.3,
+  seed(i, rnd, v, out, o) {
+    const col = i % COLS.length;
+    const row = Math.floor(rnd() * ROWS);
+    const c = COLS[col] ?? COLS[0];
+    const fill = col === 2 ? 0.8 : 0.45 + ((row * 7 + col * 3) % 5) / 9;
+    out[o] = v.W * (c[0] + rnd() * c[1] * fill);
+    out[o + 1] = v.H * (0.12 + row * 0.058) + (rnd() - 0.5) * 4;
+  },
+  at(par, i, _zs, _phs, _time, _v, out) {
+    out[0] = par[i * 2]!;
+    out[1] = par[i * 2 + 1]!;
+  },
+};
+
+/** Órbita: tres anillos que giran alrededor de la MacBook (Métricas). `a` es el ángulo; `b`, el radio relativo. */
+const orbit: StateDef = {
+  alpha: 0.8,
+  quiet: 1,
+  seed(i, rnd, _v, out, o) {
+    out[o] = rnd() * Math.PI * 2;
+    out[o + 1] = 1 + (i % 3) * 0.17 + (rnd() - 0.5) * 0.05;
+  },
+  at(par, i, _zs, _phs, time, v, out) {
+    const b = par[i * 2 + 1]!;
+    const ang = par[i * 2]! + time * 0.08 * (b > 1.12 ? -1 : 1);
+    out[0] = v.W * 0.5 + Math.cos(ang) * v.W * 0.34 * b;
+    out[1] = v.H * 0.54 + Math.sin(ang) * v.H * 0.34 * b;
+  },
+};
+
+export const STATES: Record<FieldState, StateDef> = { chaos, table, orbit };

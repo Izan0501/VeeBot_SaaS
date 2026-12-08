@@ -23,6 +23,8 @@ interface Entry {
 
 const entries = new Map<string, Entry>();
 let dirty = true;
+/** Sube en cada medición: quien guarda algo derivado de las cajas (el campo de partículas) sabe cuándo rehacerlo. */
+let version = 0;
 let ro: ResizeObserver | null = null;
 
 function observer(): ResizeObserver {
@@ -66,6 +68,7 @@ export function invalidateLayout(): void {
 }
 
 export const layoutDirty = (): boolean => dirty;
+export const layoutVersion = (): number => version;
 
 /** Para QA: elementos medidos y si el ResizeObserver sigue vivo. */
 export const layoutStats = (): { tracked: number; observing: boolean } => ({ tracked: entries.size, observing: ro !== null });
@@ -77,6 +80,7 @@ export const layoutStats = (): { tracked: number; observing: boolean } => ({ tra
 export function flushLayout(): boolean {
   if (!dirty) return false;
   dirty = false;
+  version++;
   const sy = window.scrollY;
   const sx = window.scrollX;
   for (const { el, box, container } of entries.values()) {

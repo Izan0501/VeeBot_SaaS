@@ -127,7 +127,13 @@ const onScroll = (): void => {
 const onPointer = (e: PointerEvent): void => {
   scroll.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
   scroll.pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+  scroll.pointer.cx = e.clientX;
+  scroll.pointer.cy = e.clientY;
+  scroll.pointer.on = e.pointerType !== 'touch';
   wake();
+};
+const onLeave = (): void => {
+  scroll.pointer.on = false;
 };
 const onResize = (): void => {
   updateViewport();
@@ -166,6 +172,7 @@ export function startDriver({ smooth }: DriverOptions): void {
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('pointermove', onPointer, { passive: true });
+  document.documentElement.addEventListener('mouseleave', onLeave);
   window.addEventListener('resize', onResize);
   window.addEventListener('wheel', onInput, { passive: true });
   window.addEventListener('touchstart', onInput, { passive: true });
@@ -185,6 +192,8 @@ export function stopDriver(): void {
   lenis = null;
   window.removeEventListener('scroll', onScroll);
   window.removeEventListener('pointermove', onPointer);
+  document.documentElement.removeEventListener('mouseleave', onLeave);
+  scroll.pointer.on = false;
   window.removeEventListener('resize', onResize);
   window.removeEventListener('wheel', onInput);
   window.removeEventListener('touchstart', onInput);

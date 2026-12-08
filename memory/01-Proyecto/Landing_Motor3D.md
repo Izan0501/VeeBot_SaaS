@@ -2,9 +2,9 @@
 tipo: proyecto
 dominio: frontend
 estado: implementado
-rama: refactor/m3-metrics-mac3d
-actualizado: 2026-12-03
-tags: [veebot, frontend, landing, 3d, rendimiento]
+rama: refactor/m4-particle-field
+actualizado: 2026-12-07
+tags: [veebot, frontend, landing, 3d, particulas, rendimiento]
 ---
 
 # 🧊 Landing con motor 3D
@@ -18,11 +18,21 @@ Reimplementación de la landing según el prototipo **"VeeBot Prototipo 3D"** (a
 | M0b | `refactor/m0b-engine-without-r3f` | Motor sin R3F: three imperativo, niveles de material en runtime, monitor de FPS propio | Integrado en `dev` (PR #3) |
 | M1 | `refactor/m1-navbar-hero` | Navbar + hero con el iPhone de la ingesta | Integrado en `dev` (PR #4) |
 | M2 | `refactor/m2-data-morph` | Tabla → Excel → CSV en CSS | Integrado en `dev` (PR #5) |
-| M3 | `refactor/m3-metrics-mac3d` | MacBook *pinned* con las pantallas del dashboard | Implementado, pendiente de PR |
-| M4 | `refactor/m4-comparator` | iPhone del comparador | — |
-| M5 | `refactor/m5-digital-twin` | Grid Digital Twin | — |
-| M6 | `refactor/m6-pricing-faq` | Pricing + FAQ | — |
-| M7 | `refactor/m7-footer-global-polish` | Footer, tema sin FOUC, JSON-LD, limpieza final | — |
+| M3 | `refactor/m3-metrics-mac3d` | MacBook *pinned* con las pantallas del dashboard | Integrado en `dev` |
+| M4 | `refactor/m4-particle-field` | Fondo de partículas (un canvas 2D) en hero, Data y Métricas; infraestructura de formas por sección; **"Así puntúa"** bajo la Mac en lugar del bento | Implementado, pendiente de PR |
+| M5 | `refactor/m5-comparator` | iPhone del comparador + forma *versus* del fondo | — |
+| M6 | `refactor/m6-digital-twin` | Digital Twin: escena fija con la cabeza de partículas, CV y chat + forma *cabeza* del fondo | — |
+| M7 | `refactor/m7-pricing-faq-mission` | Pricing, FAQ y misión (forma *V*) | — |
+| M8 | `refactor/m8-footer-global-polish` | Footer con el robot de partículas, **reorden final de secciones**, tema sin FOUC, JSON-LD, limpieza final | — |
+
+> [!note] 🔁 Refinamiento (2026-12-07): el plan M4–M7 cambió
+> El diseño del prototipo se aprobó con un fondo de partículas y una escena nueva de Digital Twin. Por pedido del producto, M4 pasó a ser el fondo (sobre lo ya migrado), y el comparador, el Twin y el resto se corren un módulo. **Las secciones no se reubican hasta M8**, cuando todas están migradas: hasta entonces la landing mantiene el orden de M3 (Hero → Data → Métricas → Comparador → Digital Twin → Pricing → FAQ).
+
+## Diseño aprobado (prototipo v18, 2026-12-07)
+- **Orden final** (se aplica en M8): Hero → **Digital Twin** → Métricas (Mac) → Comparador → Data (Excel) → Misión → Precios → FAQ → Cierre.
+- **Forma del fondo por sección** (se declara con `<FieldZone state="…">`, no por posición): hero `chaos` · Digital Twin `head` · Métricas `orbit` · Comparador `versus` · Data `table` · Misión `mark` (la V) · Precios y FAQ `calm` · Cierre `robot`. M4 trae `chaos`, `table` y `orbit`; cada módulo siguiente trae las suyas.
+- Referencia: [prototipo](https://claude.ai/artifact/QCGeEwVJ4dPPu6qmSRbYkv) y su copia en `docs/prototype-engine3d/` (`particles.js`, `escenas.js`, `fondo.css`, `escenas.css`, `Main.dc.html` v18).
+- Reglas de diseño que no se discuten al portar: ninguna forma triangular o en V en el cuello o pecho de las cabezas; el avatar del Twin es abstracto (no representa a nadie); el texto solo afirma lo que el código hace.
 
 ## M1 · Navbar y hero
 - **Componentes**:
@@ -84,7 +94,7 @@ Chromium sin GPU (SwiftShader); carga con 3 corridas y mediana, CPU 4×, móvil 
 ## M3 · Métricas (MacBook con el dashboard)
 - **Componentes**:
   - `sections/MetricsSection.tsx` reemplaza a `components/landing/AnalyticsSection.jsx`, que se borró.
-  - La Mac es una etapa *pinned* de 5.3 pantallas: el recorrido del prototipo (3.4 de scroll) y el cierre (0.9). El bento usa la aparición `.rv` (`engine/useReveal`).
+  - La Mac es una etapa *pinned* de 5.3 pantallas: el recorrido del prototipo (3.4 de scroll) y el cierre (0.9). El bento usaba la aparición `.rv` (`engine/useReveal`); **M4 lo reemplazó por «Así puntúa»** (sus cifras no tenían respaldo).
 - **Cierre (fuera del prototipo, pedido 2026-12-02)**: terminado el Comparador, la tapa baja y la cámara vuelve a la pose inicial; recién entonces la sección sigue de largo. Todo depende del progreso, así que al volver desde abajo la Mac se reabre mostrando el Comparador. Las duraciones están en `screens/macMetrics.ts` (`MAC_TRAVEL`).
 - **Dashboard de la Mac** (`screens/DashMac.tsx`, chunk diferido, decisión 7: sidebar nuevo del prototipo):
   - Pantallas Candidatos (tabla), Analíticas, Digital Twin y Comparador.
@@ -114,13 +124,42 @@ Chromium sin GPU (SwiftShader); carga con 3 corridas y mediana, CPU 4×, móvil 
 - **Cierre de M3 (2026-12-03, GPU M4)**: LCP móvil 1996 ms de mediana (2060 / 1992 / 1996, presupuesto < 2000) y escritorio 680 ms, con CPU 4× y en móvil red de 1.6 Mbps y 150 ms. CLS 0 en la carga y en un recorrido completo. No es comparable con las cifras anteriores, que eran sin GPU. Banco `/__engine` y cambio de ruta correctos.
 - **Claves en inglés pendientes de revisión**: `landing.mac.*`.
 
+## M4 · Fondo de partículas
+Decisiones y alternativas en [[ADR_18_Campo_Particulas_Fondo]].
+- **Componentes** (`field/`):
+  - `FieldZone.tsx` + `zones.ts` (chunk inicial, ~0.3 KB gzip): marcan cada sección como zona y guardan su caja medida por el layout cacheado.
+  - `FieldLayer.tsx` + `FieldEngine.ts` + `states.ts` + `config.ts` + `field.css` (chunk diferido, 4.4 KB gzip): canvas 2D, partículas, formas y calidad por tier.
+- **Capas dentro del `<main>` aislado**: `-2` fondo de color (`.vb-field-bg`, el `--bg` de la landing) · `-1` canvas 2D · secciones · `1` canvas 3D · `2` pantallas DOM. Las secciones migradas pasan a ser translúcidas **solo** bajo `html[data-field]` (`field.css`); sin campo la landing queda como en M3 (comprobado: 0 píxeles de diferencia con `?field=0`).
+- **Formas**: `chaos` (hero), `table` (Data) y `orbit` (Métricas). El campo ordena las zonas por su `top` medido y pasa de una forma a la siguiente mientras el borde superior de la sección cruza del 90 % al 20 % del viewport. Las secciones sin migrar no son zonas: son opacas y, si ninguna zona está en pantalla, el campo no dibuja.
+- **Reloj y rendimiento**:
+  - Tarea `write` de `FrameDriver`; sin rAF propio ni lecturas de layout; partículas en `Float32Array` y salida de las formas en `Float64Array` (con objetos `{x, y}` se asignaban ~12 MB/s de basura: 1.4 MB/s ahora).
+  - Una partícula se dibuja o no según su grupo de color (tramos contiguos): el regulador solo recorta el final de cada tramo, sin ordenar ni asignar.
+  - Cantidad por tier (ancho / angosto): alto 4200 / 1700 · medio 2600 / 1200 · bajo 1000 / 600. DPR máx 1.5 / 1.25 / 1. Mezcla aditiva en oscuro solo en el alto.
+  - Reposo: tras 2.5 s sin entradas el movimiento ambiente baja a 30 cuadros por segundo y a 15 tras 10 s. **Tier bajo y movimiento reducido: 0 cuadros en reposo**; las partículas van directo a su objetivo y se redibuja solo con scroll o resize.
+  - Regulador: si el costo propio del campo pasa su presupuesto (4 / 3 / 2.5 ms) durante 40 cuadros baja la cantidad dibujada un 22 % (mínimo 35 %); la recupera tras 300 cuadros con holgura. Las que vuelven se ubican en su objetivo en vez de cruzar la pantalla.
+- **Recorte al `<main>`**: el canvas es fijo y el `<main>` pinta encima del footer; el campo se recorta al borde inferior del `<main>`.
+- **Puntero**: `scroll.pointer` suma `cx`, `cy` y `on` (mouse presente, `mouseleave` lo apaga). Solo mouse: en táctil no hay rechazo ni líneas.
+- **Ciclo de vida**: `FieldEngine.dispose()` baja la tarea, el `ResizeObserver`, el `MutationObserver` (tema oscuro), el seguimiento del layout y `data-field`. Al ir a `/login` y volver: 0 canvas, 0 tareas, 0 elementos medidos, y vuelve a 1 canvas.
+- **Sin WebGL**: el campo se muestra igual (tier heurístico); es 2D.
+- **Verificación (2026-12-07)**: ver [[Bitacora_refactor-m4-particle-field]].
+
+### Así puntúa (reemplaza al bento de M3)
+- **Qué es** (`sections/ScoreBlock.tsx`, `styles/score.css`, `i18n/score.es.json`): explica la rúbrica del puntaje bajo la Mac, en el prototipo `#puntaje`. Barra de niveles (Trainee 0–25, Junior 26–45, Semi-senior 46–70, Senior 71–85, Staff 86–100) con los seis candidatos de ejemplo, el umbral que mueve quien lo usa (slider 40–90), el descarte automático (apagado) y lo que resta puntos (−15, −20, máx. 10). Se fue el bento (94.8 %, −70 %, "más de 500 000 currículums", "Llama 3.3"): eran cifras sin respaldo. El subtítulo de la sección también cambió porque prometía "precisión de la IA" y "tiempo ahorrado".
+- **Cada afirmación tiene respaldo en el código**: niveles y penalizaciones son la rúbrica del prompt `cv_scoring` (`20260914121400_reference_data.sql`); la regla de bandas es `server/domain/scoring.py → fit_tier` (alto ≥ umbral; medio, `medium_band_width` = 20 puntos por debajo; bajo, el resto); el descarte solo aplica a bajo y viene apagado (`tenant_settings.auto_reject_enabled`, `default false`). El umbral inicial del control es **75** (el de un tenant es 70): así Ana (72) queda en "medio", igual que en la tabla de Data y el dashboard de la Mac.
+- **Carga**: chunk diferido (1.9 KB + 1.3 KB de CSS gzip) que se pide después de `load` en un momento ocioso (`engine/idle.ts`). **Sus textos en español van en el chunk** (`addResourceBundle`) para no sumar al JS inicial; el inglés está en `en.json`, que ya es diferido. Hasta que llega, un hueco (`.sc-ph`) reserva su alto medido por ancho: diferencia ≤ 7 px de 390 a 1920, CLS 0.
+- **Si el chunk no llega** el bloque se omite (`lazy(...).catch`): un `lazy` que falla sin captura desmonta toda la landing. Lo mismo vale para `DashMac` y `DashMock`, que **hoy no tienen** esa guarda (pendiente, ver bitácora).
+- **Sin animar layout**: la línea del umbral se mueve con `transform` (`--th` en % de la pista, con unidades de contenedor `cqw`) y sin transición con movimiento reducido. La aparición usa `.rv` con su propio observer (el de la sección ya había recorrido el DOM cuando el chunk llega).
+- Los enlaces del menú y del footer a `#puntaje` ("Cómo puntúa") del prototipo se agregan en M8, junto con el reorden del navbar.
+
 ## Estructura (`client/src/landing/`)
 | Carpeta | Contenido |
 |---|---|
 | `engine/` | `math`, `quality`, `scrollStore`, `layout`, `FrameDriver`, `stageSlots`, `Stage`, `SceneRoot`, `Engine3D`, `fpsMonitor`, `ProjectedScreen`, `environment`, `webgl`, `debug`, `engine.css` |
 | `three/` | Geometría procedural (`shapes`, `phone`, `mac`, `textures`), catálogo de materiales por tier y `assets` (todo se crea una vez por tier) |
 | `dev/` | Banco de pruebas del motor, solo en desarrollo: ruta `/__engine` |
-| `sections/` | Secciones de la landing: `LandingNav`, `Hero`, `DataSection`, `MetricsSection`; `Deferred` (suspende lo que está fuera de pantalla) |
+| `i18n/` | Textos que viajan con un chunk diferido en vez de `es.json` (`score.es.json`: «Así puntúa») |
+| `field/` | Fondo de partículas (ADR-18): `FieldZone` y `zones` (chunk inicial), `FieldLayer`, `FieldEngine`, `states`, `config`, `field.css` (chunk diferido) |
+| `sections/` | Secciones de la landing: `LandingNav`, `Hero`, `DataSection`, `MetricsSection`, `ScoreBlock` ("Así puntúa", diferido); `Deferred` (suspende lo que está fuera de pantalla) |
 | `screens/` | Pantallas DOM que viven dentro de los dispositivos: `DashMock` (teléfono), `DashMac` (Mac, con `macMetrics` como contrato con el controlador) y datos de muestra |
 | `ingest/` | Línea de tiempo de la ingesta del hero |
 | `controllers/` | Controladores 3D de producción: `hero`, `mac` y el guion de su pantalla (`macScreen`) |
@@ -136,9 +175,10 @@ Chunks: `engine/` sin three (FrameDriver, layout, stageSlots, quality, debug, we
 - **Redibujo**: una vista se redibuja si cambia su posición o tamaño, su progreso o lo que diga el controlador. El canvas es fijo: si la página se mueve y no se redibuja, el modelo queda atrás de sus pantallas DOM.
 - **Primer cuadro de una etapa *pinned***: toma el progreso real, sin suavizado desde 0.
 - **Nodos que un controlador guarda**: su `key` de React no puede depender del texto traducido.
+- **Fondo de partículas**: canvas 2D con `z-index: -1` dentro del mismo `<main>` aislado, detrás de las secciones. Cada sección migrada va en `<FieldZone state="…">` (en `LandingPage.jsx`); reordenar la página es mover esas líneas. Una forma nueva se agrega en `states.ts` y se declara en el tipo `FieldState`. Las secciones migradas no tienen fondo opaco bajo `html[data-field]`; las que no, sí.
 - **Dentro de una pantalla `.pl`, nunca `visibility: visible`**: usar `inherit`. Un hijo `visible` se pinta aunque la pantalla esté oculta, plano y a tamaño completo.
 - **Render 3D solo si cambia la pose**: el progreso por sí solo no ensucia la vista. Mientras la pose está quieta, la sección anima DOM y el canvas conserva su cuadro.
-- **Bloques fuera de pantalla**: lo no migrado y el footer van en `Deferred` (`content-visibility`); sus animaciones infinitas costaban en toda la página. Se puede quitar cuando M4-M7 reemplacen esas secciones.
+- **Bloques fuera de pantalla**: lo no migrado y el footer van en `Deferred` (`content-visibility`); sus animaciones infinitas costaban en toda la página. Se puede quitar cuando M5–M8 reemplacen esas secciones.
 - **Verificación de una etapa *pinned***: barrer desde antes de la llegada (tapa o modelo en su pose inicial), no solo el interior del tramo.
 - **Controlador**: `update()` devuelve `true` solo si cambió la pose o el estado; si no, la vista queda limpia y el loop se detiene.
 - **Ciclo de vida** (`SceneRoot` → `Engine3D`):
@@ -192,6 +232,7 @@ Las cajas de las etapas coinciden al píxel (hero 584 × 774; comparador 460 × 
 | `?env=256\|512`, `?exposure=` | Modo debug | Fuerzan PMREM y exposición, para recalibrar la paridad |
 | `?noscreen=1` | Solo `/__engine` | Oculta las pantallas para comparar cuerpos |
 | `?adapt=0` | Modo debug | Apaga el monitor de FPS: calidad fija del tier, para capturas y para medir FPS sin ajuste |
+| `?field=0` | Siempre | Apaga el fondo de partículas: la landing queda como en M3 (comparación de paridad) |
 
 `window.__veebot`:
 - `freeze(t)` (también congela la línea de tiempo de la ingesta) y `setProgress(etapa, p)`.
@@ -201,7 +242,8 @@ Las cajas de las etapas coinciden al píxel (hero 584 × 774; comparador 460 × 
   - **Motor**: tier, DPR, búfer, materiales, efectos, FPS, registro del monitor (`adaptLog`), renders.
   - **GPU**: draw calls, triángulos, programas, geometrías, texturas.
   - **Vistas**: rectángulos en píxeles de dispositivo y etapas.
-  - **Fugas**, consultable aun sin motor montado: motores vivos, canvases, driver, observers y lo que quedó en GPU al último desmontaje (`lastDispose`). Ahí puede quedar 1 textura: la LUT DFG de three, que se libera con el contexto.
+  - **Campo** (`info().field`): tier, modo quieto, tamaño, DPR, partículas y dibujadas, calidad del regulador, costo en ms por cuadro, cuadros dibujados, formas de las zonas, estado continuo `s` y si hay algo en pantalla.
+  - **Fugas**, consultable aun sin motor montado: motores vivos, canvases (`canvases` y `fieldCanvases`), driver, observers y lo que quedó en GPU al último desmontaje (`lastDispose`). Ahí puede quedar 1 textura: la LUT DFG de three, que se libera con el contexto.
 
 ## Medición en hardware real
 Las cifras de FPS y draw calls del 3D salen de hardware real, no de Chromium sin GPU.
@@ -212,4 +254,4 @@ Las cifras de FPS y draw calls del 3D salen de hardware real, no de Chromium sin
 5. Safari (iPhone): Mac → Safari → Desarrollo → [iPhone] → Línea de tiempo, grabar el scroll.
 
 ## Relacionado
-[[ADR_16_Motor_3D_Landing]] · [[ADR_17_Motor_3D_Sin_R3F]] · [[Frontend_Paginas]] · [[Ramas_Git]] · [[Bitacora_refactor-m0-engine-foundation]] · [[Bitacora_refactor-m0b-engine-without-r3f]] · [[Bitacora_refactor-m1-navbar-hero]]
+[[ADR_16_Motor_3D_Landing]] · [[ADR_17_Motor_3D_Sin_R3F]] · [[ADR_18_Campo_Particulas_Fondo]] · [[Frontend_Paginas]] · [[Ramas_Git]] · [[Bitacora_refactor-m0-engine-foundation]] · [[Bitacora_refactor-m0b-engine-without-r3f]] · [[Bitacora_refactor-m1-navbar-hero]] · [[Bitacora_refactor-m4-particle-field]]

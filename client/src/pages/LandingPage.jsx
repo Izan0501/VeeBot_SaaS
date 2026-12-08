@@ -1,4 +1,5 @@
 import React from 'react';
+import FieldZone        from '../landing/field/FieldZone';
 import Hero             from '../landing/sections/Hero';
 import DataSection      from '../landing/sections/DataSection';
 import DigitalTwinSection from '../components/landing/DigitalTwinSection';
@@ -12,14 +13,17 @@ import ScrollToTopBtn     from '../components/landing/ScrollToTopBtn';
 const LandingPage = () => {
   return (
     <>
+      {/* Cada sección migrada es una zona del campo de partículas: la forma que toma el fondo al recorrerla
+          (ADR-18). El orden de la página se cambia moviendo estas líneas; el campo ordena las zonas solo. */}
+
       {/* 1. Hero */}
-      <Hero />
+      <FieldZone state="chaos"><Hero /></FieldZone>
 
       {/* 2. Data Intelligence */}
-      <DataSection />
+      <FieldZone state="table"><DataSection /></FieldZone>
 
       {/* 3. Analytics Preview */}
-      <MetricsSection />
+      <FieldZone state="orbit"><MetricsSection /></FieldZone>
 
       {/* 4. Comparator — Versus AI */}
       <Deferred><ComparatorSection /></Deferred>

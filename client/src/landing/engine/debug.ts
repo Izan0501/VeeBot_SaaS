@@ -16,10 +16,20 @@ export const debugState: DebugState = { freeze: null, progress: {} };
 
 type InfoProvider = () => Record<string, unknown>;
 
+/** Métricas de módulos que no son el motor 3D (el campo de partículas): se suman a `info()` mientras estén montados. */
+const extras = new Map<string, () => unknown>();
+
+export function setDebugSection(name: string, provider: (() => unknown) | null): void {
+  if (provider) extras.set(name, provider);
+  else extras.delete(name);
+}
+
 /** Lo que se puede consultar aun sin motor 3D montado: sirve para comprobar que el desmontaje no deja nada vivo. */
 const baseInfo = (): Record<string, unknown> => ({
   engines: (window as unknown as { __vbEngines?: Set<unknown> }).__vbEngines?.size ?? 0,
   canvases: document.querySelectorAll('.vb-canvas canvas').length,
+  fieldCanvases: document.querySelectorAll('canvas.vb-field').length,
+  ...Object.fromEntries([...extras].map(([name, provider]) => [name, provider()])),
   driver: driverStats(),
   layout: layoutStats(),
   slots: slotStats(),

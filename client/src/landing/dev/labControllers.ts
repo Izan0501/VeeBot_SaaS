@@ -1,6 +1,6 @@
 // Controladores de prueba del banco /__engine: reproducen las poses del prototipo (initHero sin la ingesta,
 // initMac, initCmp) para validar el motor, el apilado y la paridad visual. Las versiones de producción
-// llegan con M1 (hero), M3 (Mac) y M4 (comparador).
+// llegan con M1 (hero), M3 (Mac) y M5 (comparador).
 
 import { MAC } from '../three/mac';
 import { PHONE } from '../three/phone';

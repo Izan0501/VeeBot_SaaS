@@ -1,0 +1,56 @@
+{
+  "title": "Un puntaje que <acc>se puede explicar.</acc>",
+  "lede": "<strong>Gemini</strong> audita cada CV técnico con la misma rúbrica. Solo cuenta lo respaldado por fechas, métricas y contexto: no asume competencias.",
+  "levels": [
+    {
+      "name": "Trainee",
+      "text": "Proyectos personales, cursos o certificados. Sin experiencia en producción."
+    },
+    {
+      "name": "Junior",
+      "text": "Uno o dos años, tareas descritas en general y sin métricas de impacto."
+    },
+    {
+      "name": "Semi-senior",
+      "text": "Dos a cuatro años. Resuelve problemas y nombra herramientas en contexto."
+    },
+    {
+      "name": "Senior",
+      "text": "Cuatro años o más: liderazgo técnico, arquitectura y métricas de negocio."
+    },
+    {
+      "name": "Staff",
+      "text": "Impacto en toda la organización, gran escala y estándares transversales."
+    }
+  ],
+  "decide": {
+    "title": "Tú decides dónde está la línea.",
+    "label": "Puntaje mínimo para alto potencial",
+    "auto": "Descartar automáticamente a quien quede en bajo potencial (viene apagado)",
+    "note": "Candidatos de ejemplo. Banda media: los 20 puntos por debajo de tu umbral.",
+    "status": {
+      "hi": "Alto potencial",
+      "mid": "Medio potencial",
+      "lo": "Bajo potencial",
+      "out": "Descartado"
+    }
+  },
+  "penalties": {
+    "title": "Lo que resta puntos.",
+    "items": [
+      {
+        "value": "−15",
+        "text": "Listar veinte o más tecnologías sin contar dónde se usaron."
+      },
+      {
+        "value": "−20",
+        "text": "Experiencias sin fechas claras."
+      },
+      {
+        "value": "máx. 10",
+        "text": "Perfiles no tecnológicos: la rúbrica está hecha para búsquedas técnicas."
+      }
+    ],
+    "outro": "De cada CV obtienes el rol detectado, el puntaje, las habilidades respaldadas y un resumen de tres líneas con fortalezas y brechas. La IA ordena; <strong>la decisión es tuya.</strong>"
+  }
+}
