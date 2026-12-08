@@ -1,0 +1,61 @@
+/* Pie de página (prototipo: veebot.css → "Footer" y escenas.css → "Pie de página"). Va DENTRO del <main> aislado, como última
+   sección, para compartir su contexto de apilado con el campo de partículas: el fondo oscuro (`.ft-bg`, z −2) queda
+   debajo del canvas (z −1) y el contenido (z auto) encima, así el robot se dibuja sobre el fondo oscuro. Siempre es
+   oscuro, también en el tema claro. Valores literales del prototipo, bajo `.vb`. */
+
+.vb .ft h2 { font-size:clamp(48px,6vw,72px);font-weight:800;letter-spacing:-.035em;line-height:1;margin-bottom:16px;color:#EAF3F2 }
+.vb .ft h2 span { color:#4FD6BF }
+.vb .ft-p { color:#8FAAB0;font-size:20px;max-width:448px;line-height:1.4 }
+.vb .ft-g { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px;margin-top:96px }
+.vb .ft-g h3 { color:#6F8D94;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:24px }
+.vb .ft-g ul { display:flex;flex-direction:column;gap:16px }
+.vb .ft-g a { color:#AEC4C7;font-size:14px;display:inline-block;transition:color .2s,transform .2s }
+.vb .ft-g a:hover { color:#4FD6BF;transform:translateX(4px) }
+.vb .ft-b { border-top:1px solid #1C4250;margin-top:96px;padding-top:32px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap }
+.vb .ft-br { display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:-.012em }
+.vb .ft-br img { height:32px;width:auto }
+.vb .ft-c { color:#7D989F;font-size:14px }
+.vb .ft-s { display:flex;gap:16px;font-size:20px;color:#7D989F }
+.vb .ft-s a { transition:color .2s }
+.vb .ft-s a:hover { color:#4FD6BF }
+.vb .ft { position:relative; z-index:auto; color:#EAF3F2; padding:220px 0 0; overflow:hidden }
+.vb .ft-bg { position:absolute;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(to bottom,transparent 0,#07181F 200px,#07181F 100%) }
+.vb .ft-cta { display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:64px;align-items:center }
+.vb .ft-cta .eyebrow { margin-bottom:26px;background:rgba(79,214,191,.1);color:#4FD6BF;border-color:rgba(79,214,191,.3) }
+.vb .ft h2 { font-size:clamp(40px,4.6vw,66px);line-height:1;letter-spacing:-.04em;margin-bottom:22px }
+.vb .ft h2 span { display:block }
+.vb .ft-p { color:#9DB6BB;font-size:19px;line-height:1.55;max-width:520px }
+.vb .ft-btns { display:flex;flex-wrap:wrap;gap:12px;margin-top:38px }
+.vb .ft-b1, .vb .ft-b2 { display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 28px;border-radius:14px;font-size:17px;font-weight:800;letter-spacing:-.01em;transition:transform .2s,background-color .2s,border-color .2s }
+.vb .ft-b1 { background:#4FD6BF;color:#04231F!important }
+.vb .ft-b1:hover { transform:translateY(-2px);background:#7BE6D3 }
+.vb .ft-b2 { border:1px solid #2A5462;color:#EAF3F2!important }
+.vb .ft-b2:hover { border-color:#4FD6BF;transform:translateY(-2px) }
+.vb .ft-b1 .i, .vb .ft-b2 .i { font-size:19px }
+.vb .ft-logo { position:relative;width:min(100%,430px);aspect-ratio:413/426;justify-self:center }
+.vb .ft-logo img { position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .4s }
+html[data-robot] .vb .ft-logo img { opacity:0 }
+.vb .ft-g { display:grid;grid-template-columns:1.5fr repeat(3,minmax(0,1fr));gap:48px;margin-top:120px;padding-top:56px;border-top:1px solid #1C4250 }
+.vb .ft-id p { margin-top:16px;max-width:300px;font-size:14.5px;line-height:1.6;color:#8FAAB0 }
+.vb .ft-id .ft-br { display:flex;align-items:center;gap:12px;margin:0;font-size:20px }
+.vb .ft-prov { display:flex;gap:8px;margin-top:20px }
+.vb .ft-prov span { padding:6px 12px;border-radius:999px;border:1px solid #2A5462;font-size:12px;font-weight:700;color:#CFEDEA }
+.vb .ft-g ul { display:flex;flex-direction:column;gap:14px }
+.vb .ft-word { --mx:50%;--my:55%;margin:88px -2vw 0;text-align:center;font-weight:800;font-stretch:125%;font-size:clamp(64px,18.4vw,350px);white-space:nowrap;line-height:.8;letter-spacing:-.045em;height:.66em;overflow:hidden;user-select:none;-webkit-user-select:none;background-image:radial-gradient(circle 280px at var(--mx) var(--my),rgba(79,214,191,.95),rgba(79,214,191,0) 72%),linear-gradient(100deg,transparent 38%,rgba(246,164,104,.55) 50%,transparent 62%),radial-gradient(circle,rgba(174,196,199,.85) 1.3px,transparent 2px);background-size:100% 100%,260% 100%,9px 9px;background-position:0 0,160% 0,0 0;background-repeat:no-repeat,no-repeat,repeat;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px rgba(79,214,191,.4);animation:ft-sweep 8s linear infinite;-webkit-mask-image:linear-gradient(to bottom,#000 52%,transparent 100%);mask-image:linear-gradient(to bottom,#000 52%,transparent 100%) }
+.vb .ft-word[data-on=false] { --mx:50%;--my:55% }
+@keyframes ft-sweep{to{background-position:0 0,-60% 0,0 0}}
+.vb .ft-b { margin-top:0;border-top:1px solid #1C4250;position:relative;z-index:2;padding-bottom:36px;padding-top:28px }
+@media (max-width:900px) {
+  .vb .ft-cta { grid-template-columns:1fr; gap:40px }
+  .vb .ft-logo { width:min(70%,320px) }
+  .vb .ft-g { grid-template-columns:1fr 1fr; margin-top:80px }
+  .vb .ft-id { grid-column:1/-1 }
+  .vb .ft { padding-top:150px }
+  /* Los botones flotantes (24 px del borde + 56 px) no tapan el final del copyright. */
+  .vb .ft-c { padding-right:76px }
+}
+
+/* La palabra gigante de puntos se anima solo mientras el pie está a la vista, y nunca en el tier bajo ni con movimiento reducido. */
+.vb .ft[data-vis=false] .ft-word { animation-play-state: paused; }
+:root[data-tier=low] .vb .ft-word { animation: none; }
+@media (prefers-reduced-motion: reduce) { .vb .ft-word { animation: none; } }

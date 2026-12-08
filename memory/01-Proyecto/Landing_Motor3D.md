@@ -2,8 +2,8 @@
 tipo: proyecto
 dominio: frontend
 estado: implementado
-rama: refactor/m7-pricing-faq-mission
-actualizado: 2026-12-07
+rama: refactor/m8-footer-global-polish
+actualizado: 2026-12-08
 tags: [veebot, frontend, landing, 3d, particulas, rendimiento]
 ---
 
@@ -22,8 +22,8 @@ Reimplementación de la landing según el prototipo **"VeeBot Prototipo 3D"** (a
 | M4 | `refactor/m4-particle-field` | Fondo de partículas (un canvas 2D) en hero, Data y Métricas; infraestructura de formas por sección; **"Así puntúa"** bajo la Mac en lugar del bento | Integrado en `dev` (PR #7) |
 | M5 | `refactor/m5-comparator` | iPhone del comparador (etapa fija) + forma *versus* del fondo | Integrado en `dev` |
 | M6 | `refactor/m6-digital-twin` | Digital Twin: escena fija con la cabeza de partículas, CV y entrevista + forma *cabeza* del fondo | Integrado en `dev` (PR #10) |
-| M7 | `refactor/m7-pricing-faq-mission` | Misión (forma *V*), Pricing y FAQ (forma *calma*) | Implementado, pendiente de PR |
-| M8 | `refactor/m8-footer-global-polish` | Footer con el robot de partículas, **reorden final de secciones**, tema sin FOUC, JSON-LD, limpieza final | — |
+| M7 | `refactor/m7-pricing-faq-mission` | Misión (forma *V*), Pricing y FAQ (forma *calma*) | Integrado en `dev` (merge `41b250f`) |
+| M8 | `refactor/m8-footer-global-polish` | Footer con el robot de partículas, **reorden final de secciones**, botones flotantes, tema sin FOUC, JSON-LD, limpieza final | Implementado, pendiente de PR |
 
 > [!note] 🔁 Refinamiento (2026-12-07): el plan M4–M7 cambió
 > El diseño del prototipo se aprobó con un fondo de partículas y una escena nueva de Digital Twin. Por pedido del producto, M4 pasó a ser el fondo (sobre lo ya migrado), y el comparador, el Twin y el resto se corren un módulo. **Las secciones no se reubican hasta M8**, cuando todas están migradas: hasta entonces la landing mantiene el orden de M3 (Hero → Data → Métricas → Comparador → Digital Twin → Pricing → FAQ).
@@ -190,16 +190,26 @@ Verificación en [[Bitacora_refactor-m7-pricing-faq-mission]].
   - **Misión**: la redacción es la propuesta del diseño y **todavía no está confirmada por el producto**. El tercer pilar pasó de "Respuestas con respaldo" a "Respuestas desde el CV" por coherencia con el Digital Twin ([[Bitacora_refactor-m6-digital-twin]]).
 - Los botones llevan a `/onboarding` (Starter) y `/upgrade` (Agency), como los viejos.
 
+## M8 · Footer, orden final y pulido
+Decisiones del campo en [[ADR_18_Campo_Particulas_Fondo]]; verificación en [[Bitacora_refactor-m8-footer-global-polish]].
+- **Orden final** (`pages/LandingPage.jsx`, una `FieldZone` por sección): Hero (`chaos`) → Digital Twin (`head`) → Métricas con la Mac y «Así puntúa» (`orbit`) → Comparador (`versus`) → Data (`table`) → Misión (`mark`) → Pricing (`calm`) → FAQ (`calm`) → pie (`robot`). El campo ordena las zonas por su posición medida: reordenar la página es mover líneas. El menú (`LandingNav.LINKS`) sigue el mismo orden y no incluye la misión.
+- **Footer** (`sections/SiteFooter.tsx` + `styles/footer.css`): dentro del `<main>` aislado como última sección; el fondo oscuro `.ft-bg` va en z −2 (debajo del canvas, z −1) y el contenido encima. El id es `cierre` porque `pie` choca con el `<symbol id="pie">` del dashboard. Solo enlaza a lo que existe (`/onboarding`, `/contact`, `/privacy`, `/terms` y anclas de la propia landing, con el desplazamiento de Lenis: `engine/anchor.ts`). La palabra «VeeBot» de puntos sigue al mouse con la caja cacheada y se anima solo mientras el pie está a la vista.
+- **Flotantes** (`sections/FloatingActions.tsx` + `styles/floating.css`): volver arriba (anillo `--sp` y `data-on` escritos por una tarea `write`, con el alto del documento de `track()`) y cambio de tema. El anillo se llama `fb-ring` (no `ring`: choca con Tailwind). Reemplazan a `ScrollToTopBtn` y `ThemeController`.
+- **Tema sin FOUC**: script inline en `index.html` con la regla de `ThemeContext` (`localStorage.theme` o esquema del sistema) antes de cualquier hoja o script de la app.
+- **SEO**: `lang="es"`, `meta description` y JSON-LD (`SoftwareApplication` con los dos planes y `FAQPage`), derivado de los textos visibles.
+- **Chat del Digital Twin sin layout shift**: `.gm-roll` apila los mensajes desde arriba y `twin/script.ts` lo desplaza con `transform` (`alto del chat − alto del contenido`, cajas cacheadas; la primera posición sin transición). Antes `flex-end` movía a los mensajes anteriores con cada mensaje y cada línea tipeada.
+- **Limpieza**: sin `Deferred`, `Footer`, `ThemeController` ni `ScrollToTopBtn`; sin framer-motion en el código de la landing (las otras páginas lo siguen usando).
+
 ## Estructura (`client/src/landing/`)
 | Carpeta | Contenido |
 |---|---|
-| `engine/` | `math`, `quality`, `scrollStore`, `layout`, `FrameDriver`, `stageSlots`, `Stage`, `SceneRoot`, `Engine3D`, `fpsMonitor`, `ProjectedScreen`, `environment`, `webgl`, `debug`, `engine.css` |
+| `engine/` | `anchor`, `math`, `quality`, `scrollStore`, `layout`, `FrameDriver`, `stageSlots`, `Stage`, `SceneRoot`, `Engine3D`, `fpsMonitor`, `ProjectedScreen`, `environment`, `webgl`, `debug`, `engine.css` |
 | `three/` | Geometría procedural (`shapes`, `phone`, `mac`, `textures`), catálogo de materiales por tier y `assets` (todo se crea una vez por tier) |
 | `dev/` | Banco de pruebas del motor, solo en desarrollo: ruta `/__engine` |
 | `i18n/` | Textos que viajan con un chunk diferido en vez de `es.json` (`score.es.json`: «Así puntúa») |
-| `field/` | Fondo de partículas (ADR-18): `FieldZone` y `zones` (chunk inicial), `FieldLayer`, `FieldEngine`, `states`, `config`, `twin` (estado compartido con el Digital Twin), `field.css` (chunk diferido) y `shapes/` (`head`, `headModel`: formas con chunk propio) |
+| `field/` | Fondo de partículas (ADR-18): `FieldZone` y `zones` (chunk inicial), `FieldLayer`, `FieldEngine`, `states`, `config`, `twin` (estado compartido con el Digital Twin), `logo` (hueco del robot en el pie), `field.css` (chunk diferido) y `shapes/` (`head`, `headModel`, `robot`: formas con chunk propio) |
 | `twin/` | Guion de la entrevista del Digital Twin (`script`) |
-| `sections/` | Secciones de la landing: `LandingNav`, `Hero`, `DataSection`, `MetricsSection`, `ScoreBlock` ("Así puntúa", diferido), `ComparatorSection`, `DigitalTwinSection` y `TwinScene` (diferido), `MissionSection`, `PricingSection` y `FaqSection`; `Deferred` (suspende lo que está fuera de pantalla) |
+| `sections/` | Secciones de la landing: `LandingNav`, `Hero`, `DataSection`, `MetricsSection`, `ScoreBlock` ("Así puntúa", diferido), `ComparatorSection`, `DigitalTwinSection` y `TwinScene` (diferido), `MissionSection`, `PricingSection`, `FaqSection`, `SiteFooter` (pie con el robot), `FloatingActions` y `LandingJsonLd` |
 | `screens/` | Pantallas DOM que viven dentro de los dispositivos: `DashMock` (teléfono), `DashMac` (Mac, con `macMetrics` como contrato con el controlador) y datos de muestra; `DashCompare` (teléfono del comparador), `CompareScreen` (la pantalla, compartida con la Mac) y `cmpMetrics` |
 | `ingest/` | Línea de tiempo de la ingesta del hero |
 | `controllers/` | Controladores 3D de producción: `hero`, `mac` (y el guion de su pantalla, `macScreen`) y `cmp` |
@@ -218,7 +228,7 @@ Chunks: `engine/` sin three (FrameDriver, layout, stageSlots, quality, debug, we
 - **Fondo de partículas**: canvas 2D con `z-index: -1` dentro del mismo `<main>` aislado, detrás de las secciones. Cada sección migrada va en `<FieldZone state="…">` (en `LandingPage.jsx`); reordenar la página es mover esas líneas. Una forma nueva se agrega en `states.ts` y se declara en el tipo `FieldState`. Las secciones migradas no tienen fondo opaco bajo `html[data-field]`; las que no, sí.
 - **Dentro de una pantalla `.pl`, nunca `visibility: visible`**: usar `inherit`. Un hijo `visible` se pinta aunque la pantalla esté oculta, plano y a tamaño completo.
 - **Render 3D solo si cambia la pose**: el progreso por sí solo no ensucia la vista. Mientras la pose está quieta, la sección anima DOM y el canvas conserva su cuadro.
-- **Bloques fuera de pantalla**: lo no migrado y el footer van en `Deferred` (`content-visibility`); sus animaciones infinitas costaban en toda la página. Se puede quitar cuando M5–M8 reemplacen esas secciones.
+- **Bloques fuera de pantalla**: hasta M7, lo no migrado y el footer iban en `Deferred` (`content-visibility`) porque sus animaciones infinitas costaban en toda la página. En M8 todas las secciones están migradas y `Deferred` se borró.
 - **Verificación de una etapa *pinned***: barrer desde antes de la llegada (tapa o modelo en su pose inicial), no solo el interior del tramo.
 - **Controlador**: `update()` devuelve `true` solo si cambió la pose o el estado; si no, la vista queda limpia y el loop se detiene.
 - **Ciclo de vida** (`SceneRoot` → `Engine3D`):

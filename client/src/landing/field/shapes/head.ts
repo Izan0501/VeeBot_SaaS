@@ -224,6 +224,9 @@ function drawTags(ctx: CanvasRenderingContext2D, time: number, steps: number, hh
 }
 
 export const headFx: ShapeFx = {
+  spring: 0.05,
+  push: 0.88,
+
   setup(n: number): void {
     if (n === N) return;
     N = n;
@@ -277,7 +280,7 @@ export const headFx: ShapeFx = {
     HV.cy += Math.sin(time * 0.6) * 3;
   },
 
-  at(i: number, out: Pair): void {
+  at(i: number, out: Pair): boolean {
     const d = data[HV.cand]!;
     const o = i * STRIDE;
     const x0 = d[o]!;
@@ -300,9 +303,10 @@ export const headFx: ShapeFx = {
     headXY(x, y, d[o + 2]!, tmp);
     out[0] = tmp[0]!;
     out[1] = tmp[1]!;
+    return true;
   },
 
-  style(i: number, time: number, phs: Float32Array, out: Float64Array): void {
+  style(i: number, time: number, phs: Float32Array, _zs: Float32Array, out: Float64Array): void {
     const d = data[HV.cand]!;
     const o = i * STRIDE;
     const kind = d[o + 3]!;
@@ -316,6 +320,7 @@ export const headFx: ShapeFx = {
     if (HV.speak > 0.02) a *= 1 + 0.35 * HV.speak * Math.sin(time * 9 + phs[i]!);
     out[0] = a;
     out[1] = sz;
+    out[5] = out[6] = 0;
     out[2] = w > 0.5 ? HCOL[HV.cand]![kind]! : -1;
     const ang = d[o + 7]!;
     if (ang < 90 && w > 0.5) {

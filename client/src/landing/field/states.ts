@@ -37,17 +37,25 @@ export interface FxEnv {
  * cargan cuando hay una zona que la pide. Todos los métodos de cada cuadro escriben en búferes: nada se asigna.
  */
 export interface ShapeFx {
+  /** Cuánto se tensan los resortes (por unidad de peso) y cuánto se apaga el rechazo del puntero mientras la forma está. */
+  readonly spring: number;
+  readonly push: number;
+  /** Colores propios de la forma: el índice de paleta `10 + k` del estilo es `palette[k]`. */
+  readonly palette?: readonly string[];
   /** Cantidad de partículas: se llama al cargar y cada vez que cambia. */
   setup(n: number): void;
+  /** Al desmontar el campo: suelta lo que la forma dejó fuera (atributos del documento). */
+  dispose?(): void;
   /** Una vez por cuadro, con el peso de la forma (0–1) y `steps` = 0 en modo quieto. */
   begin(w: number, time: number, steps: number, env: FxEnv): void;
-  /** Posición objetivo de la partícula `i`. */
-  at(i: number, out: Pair): void;
+  /** Posición objetivo de la partícula `i`; devuelve `false` si esa partícula no es de la forma (usa la `fallback`). */
+  at(i: number, out: Pair): boolean | void;
   /**
-   * Ajuste de la partícula `i`, en `out`: [alfa ×, tamaño ×, color de la paleta (−1 = el de su grupo), ángulo del
-   * trazo (NaN = es un punto) y mitad de su largo]. `phs` es la fase de cada partícula.
+   * Ajuste de la partícula `i`, en `out`: [alfa ×, tamaño ×, color de la paleta (−1 = el de su grupo; 10 + k = el
+   * `palette[k]` de la forma), ángulo del trazo (NaN = es un punto), mitad de su largo, alfa +, tamaño +]. El alfa y
+   * el tamaño finales son `base × factor + suma`. `phs` y `zs` son la fase y la profundidad de cada partícula.
    */
-  style(i: number, time: number, phs: Float32Array, out: Float64Array): void;
+  style(i: number, time: number, phs: Float32Array, zs: Float32Array, out: Float64Array): void;
   /** Resplandor detrás de las partículas (con el peso de la forma). */
   glow(ctx: CanvasRenderingContext2D, w: number): void;
   /** Encima de las partículas: etiquetas, ondas, haz. */
@@ -220,7 +228,23 @@ const head: StateDef = {
   load: () => import('./shapes/head').then((m) => m.headFx),
 };
 
-export const STATES: Record<FieldState, StateDef> = { chaos, table, orbit, versus, head, mark, calm };
+/**
+ * Robot de VeeBot (el del favicon) hecho de partículas, en el hueco del pie. Una de cada doce queda flotando alrededor.
+ * Sin partículas suficientes, o hasta que llega su chunk, la zona usa la calma (y la imagen del robot se queda a la vista).
+ */
+const robot: StateDef = {
+  alpha: 1,
+  quiet: 1,
+  minN: 900,
+  fallback: 'calm',
+  seed: chaos.seed,
+  at(par, i, zs, phs, time, v, out) {
+    if (!robot.fx || robot.fx.at(i, out) === false) calm.at(par, i, zs, phs, time, v, out);
+  },
+  load: () => import('./shapes/robot').then((m) => m.robotFx),
+};
+
+export const STATES: Record<FieldState, StateDef> = { chaos, table, orbit, versus, head, mark, calm, robot };
 
 /** Sube cada vez que llega el chunk de una forma: el motor rehace su orden de zonas. */
 export const shapes = { rev: 0 };

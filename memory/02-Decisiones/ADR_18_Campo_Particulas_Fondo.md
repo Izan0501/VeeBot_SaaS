@@ -2,8 +2,8 @@
 tipo: adr
 dominio: frontend
 estado: propuesto
-rama: refactor/m7-pricing-faq-mission
-actualizado: 2026-12-07
+rama: refactor/m8-footer-global-polish
+actualizado: 2026-12-08
 tags: [veebot, adr, frontend, landing, particulas, rendimiento]
 ---
 
@@ -35,7 +35,14 @@ Una forma puede declarar `sides: true` (la de *versus*): el color de cada partí
 - **Estado compartido** (`field/twin.ts`): el guion DOM de la escena escribe un objeto mutable por cuadro y la cabeza lo lee; no pasa nada por React.
 
 ## Formas de cierre (M7)
-`mark` (la "V" de VeeBot: dos brazos que convergen a la derecha del texto de la misión) y `calm` (deriva a media velocidad y menos opacidad, para precios y preguntas frecuentes) son formas sin estado propio: solo parámetros por partícula y una `at` sin asignaciones. Con ellas el campo cubre toda la landing salvo el pie (la forma del robot llega en M8).
+`mark` (la "V" de VeeBot: dos brazos que convergen a la derecha del texto de la misión) y `calm` (deriva a media velocidad y menos opacidad, para precios y preguntas frecuentes) son formas sin estado propio: solo parámetros por partícula y una `at` sin asignaciones. Con ellas el campo cubre toda la landing salvo el pie (el robot llegó en M8).
+
+## El robot del pie y las zonas con tramo propio (M8)
+- **Forma `robot`** (`shapes/robot.ts`, chunk propio de 3 KB gzip): el robot del favicon hecho de partículas, en el hueco `.ft-logo` del pie. La silueta viaja como una grilla de 96 × 99 celdas comprimida (clases: contorno, cuerpo, naranja, violeta, ojos y sonrisa, pantalla); las partículas se reparten por el peso de cada celda y se ordenan por clase (pocos cambios de estilo por cuadro). Respira y los ojos siguen al mouse. **Una de cada doce flota** por toda la pantalla con su propia deriva (no sigue la forma de calma). Con menos de ~3200 partículas los puntos crecen hasta 1.5×.
+- **Respaldo**: `minN: 900` y `fallback: 'calm'`. Con el campo apagado, en tier bajo móvil (600) o hasta que llega el chunk, la zona se ve como calma y la imagen del favicon queda visible. Mientras la forma está activa, `html[data-robot]` oculta esa imagen; `dispose()` suelta el atributo al desmontar el campo.
+- **El hueco** lo registra el pie (`field/logo.ts`, `track()` con el layout cacheado); la posición en pantalla sale de la caja y de `scroll.y`, sin leer el DOM.
+- **`FieldZone ramp`**: cada zona puede traer su tramo (`{start, span}` en fracción del viewport) para pasar a su forma. El pie es corto: el global (0.9 / 0.7) lo dejaba formándose cuando ya estaba terminando de pasar; con `[1.2, 0.75]` el robot se arma antes de llegar. El estado continuo del campo suma el paso de cada zona con su propio tramo.
+- **Contrato de `ShapeFx` ampliado**: `spring` y `push` (cuánto se tensan los resortes y cuánto se apaga el rechazo del puntero mientras la forma está), `palette` (colores propios; el índice `10 + k` de un estilo es `palette[k]`), `dispose`, `at` que puede devolver `false` (esa partícula usa la `fallback`) y un estilo con **7 salidas** (alfa × y +, tamaño × y +: `base × factor + suma`) y la profundidad `zs`. La cabeza del Twin se adaptó (`spring 0.05`, `push 0.88`, sin suma).
 
 ## Alternativas descartadas
 - **WebGL (Points) en el canvas 3D.** Mezcla el costo del fondo con el del modelo, obliga a un segundo pase por vista y no ahorra nada: el cuello de botella son las ~4 000 llamadas de dibujo en CPU, que en 2D se reparten bien por lotes. Se revisa si algún tier real no llega a 60 fps.
@@ -46,6 +53,7 @@ Una forma puede declarar `sides: true` (la de *versus*): el color de cada partí
 - **2D alcanza.** 60 fps parejos en recorrido completo con CPU 4× en los tres tiers (campo: 1.9 ms con 4200 partículas, 1.35 con 2600, 0.74 con 1200 en móvil); con CPU 12× el regulador baja a 47 % de las partículas y el monitor 3D a DPR 1.5. No hizo falta WebGL.
 - **La basura se midió y se eliminó.** Las formas devolvían la posición en un objeto `{x, y}` y recibían dobles por argumento: ~12 MB/s de asignaciones por cuadro (muestreo del heap). Con arreglos e índices y salida en `Float64Array`: 1.4 MB/s, igual que la base. Regla del campo: **nada de objetos numéricos ni dobles por argumento dentro del loop**.
 - **Degradación sin diferencias.** Con `?field=0` la landing es idéntica píxel a píxel a M3.
+- **M8:** 60 fps parejos con CPU 4× en toda la página, también con el robot; 1.3 ms por cuadro en el pie; 0 cuadros en reposo en bajo, reducido y póster ([[Bitacora_refactor-m8-footer-global-polish]]).
 - **Presupuestos:** JS inicial +0.26 KB con el campo (159.98 de 160) y 159.81 al reemplazar el bento por «Así puntúa» (diferido); LCP desktop 352 → 328 ms y móvil 2004 → 2000 ms; CLS 0.
 - Detalle y límites de la verificación en [[Bitacora_refactor-m4-particle-field]].
 

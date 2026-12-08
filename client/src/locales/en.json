@@ -692,6 +692,52 @@
           "a": "Yes, on the Agency plan: you send interview or rejection emails from templates."
         }
       ]
+    },
+    "footer": {
+      "cta": {
+        "eyebrow": "Your first search",
+        "title": [
+          "Fewer spreadsheets.",
+          "Better interviews."
+        ],
+        "text": "Upload your first résumés and see every score with its reasoning in view. The Starter plan is free.",
+        "start": "Start free",
+        "how": "See how it scores",
+        "logoAlt": "VeeBot, the robot that reviews résumés"
+      },
+      "about": "Technical recruiting with AI: Gemini scores, Groq converses and the decision is yours.",
+      "home": "VeeBot, home",
+      "product": {
+        "title": "Product",
+        "links": {
+          "home": "Home",
+          "twin": "Digital Twin",
+          "score": "How it scores",
+          "comparator": "Comparator",
+          "pricing": "Pricing"
+        }
+      },
+      "resources": {
+        "title": "Resources",
+        "links": {
+          "faq": "Frequently asked questions",
+          "mission": "Our mission",
+          "contact": "Contact"
+        }
+      },
+      "legal": {
+        "title": "Legal",
+        "links": {
+          "privacy": "Privacy",
+          "terms": "Terms of service"
+        }
+      },
+      "rights": "© {{year}} VeeBot. All rights reserved."
+    },
+    "float": {
+      "top": "Back to top",
+      "toLight": "Switch to light mode",
+      "toDark": "Switch to dark mode"
     }
   }
 }

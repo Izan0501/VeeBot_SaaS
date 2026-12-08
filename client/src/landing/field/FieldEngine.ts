@@ -96,7 +96,7 @@ export class FieldEngine {
   private readonly out: Pair = new Float64Array(2);
   private readonly out2: Pair = new Float64Array(2);
   private readonly near = new Float32Array(NEAR_MAX * 2);
-  private readonly st = new Float64Array(5);
+  private readonly st = new Float64Array(7);
   private readonly env: FxEnv = { W: 0, H: 0, dark: false, additive: false, pal: PALETTE.light, grow: 1, mouseOn: false, px: 0, py: 0, font: 'system-ui, sans-serif' };
   private font = 'system-ui, sans-serif';
   private dirty = true;
@@ -338,7 +338,10 @@ export class FieldEngine {
   private stateAt(y: number, vh: number): number {
     const zs = this.ordered;
     let s = 0;
-    for (let i = 1; i < zs.length; i++) s += sm(clamp((vh * RAMP.start - (zs[i]!.box.top - y)) / (vh * RAMP.span)));
+    for (let i = 1; i < zs.length; i++) {
+      const r = zs[i]!.ramp ?? RAMP;
+      s += sm(clamp((vh * r.start - (zs[i]!.box.top - y)) / (vh * r.span)));
+    }
     return Math.min(zs.length - 1, s);
   }
 
@@ -407,8 +410,9 @@ export class FieldEngine {
     // Forma con efectos propios (la cabeza): su peso en este cuadro, de 0 (fuera) a 1 (toda la pantalla).
     const fxd = d0.fx ?? d1.fx;
     const hw = fxd ? (d0.fx ? 1 - f : 0) + (d1.fx ? f : 0) : 0;
-    const kSpring = (0.012 + 0.05 * hw) * steps;
-    const pushK = 1 - 0.88 * hw;
+    const kSpring = (0.012 + (fxd ? fxd.spring : 0) * hw) * steps;
+    const pushK = 1 - (fxd ? fxd.push : 0) * hw;
+    const fxPal = fxd?.palette;
     const par = 1 - hw;
     const damp = Math.pow(0.86, steps);
     const pageK = 1 - s;
@@ -514,17 +518,18 @@ export class FieldEngine {
         let strokeAng = NaN;
         let strokeLen = 0;
         if (fxd && hw > 0.0005) {
-          fxd.style(i, time, PH, st);
-          a *= st[0]!;
-          sz *= st[1]!;
+          fxd.style(i, time, PH, Z, st);
+          a = a * st[0]! + st[5]!;
+          sz = sz * st[1]! + st[6]!;
           if (st[2]! >= 0) want = st[2]!;
           strokeAng = st[3]!;
           strokeLen = st[4]!;
         }
         if (want !== cur) {
           cur = want;
-          ctx.fillStyle = pal[want]!;
-          ctx.strokeStyle = pal[want]!;
+          const col = want >= 10 ? fxPal![want - 10]! : pal[want]!;
+          ctx.fillStyle = col;
+          ctx.strokeStyle = col;
         }
         ctx.globalAlpha = a > 1 ? 1 : a < 0 ? 0 : a;
         if (PG[i] === 1 && pageK > 0) {
@@ -613,6 +618,12 @@ export class FieldEngine {
     this.ro.disconnect();
     this.mo.disconnect();
     this.main.untrack();
+    // Las formas con chunk propio quedan cargadas, pero sueltan lo que dejaron en el documento.
+    for (const d of Object.values(STATES)) {
+      if (!d.fx) continue;
+      d.setupN = undefined;
+      d.fx.dispose?.();
+    }
     setDebugSection('field', null);
     delete document.documentElement.dataset.field;
   }

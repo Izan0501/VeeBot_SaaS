@@ -2,8 +2,8 @@
 tipo: proyecto
 dominio: proyecto
 estado: vigente
-rama: refactor/m0-engine-foundation
-actualizado: 2026-11-29
+rama: refactor/m8-footer-global-polish
+actualizado: 2026-12-08
 tags: [veebot, frontend, react, paginas]
 ---
 
@@ -76,9 +76,9 @@ Los ~14 spinners de botón y los inline **siguen con `Loader2`**: quedaron fuera
 - `/__engine`: banco de pruebas del motor 3D, **solo en desarrollo** ([[Landing_Motor3D]]).
 
 ## Landing nueva (2026-11-29, `refactor/m1-navbar-hero`)
-- El navbar, el hero, Data (M2), Métricas (M3, con «Así puntúa» desde M4) el Comparador (M5) y el Digital Twin (M6) son los del prototipo (`client/src/landing/sections/`). La misión, Pricing y FAQ (M7) también son del prototipo; solo falta el footer (M8). Desde M4 el fondo de partículas va detrás de hero, Data y Métricas ([[ADR_18_Campo_Particulas_Fondo]]).
+- El navbar, el hero, Data (M2), Métricas (M3, con «Así puntúa» desde M4) el Comparador (M5) y el Digital Twin (M6) son los del prototipo (`client/src/landing/sections/`). La misión, Pricing y FAQ (M7) y el footer con el robot de partículas (M8) también. Orden final: Hero, Digital Twin, Métricas, Comparador, Data, Misión, Pricing, FAQ y pie. El fondo de partículas va detrás de todas ([[ADR_18_Campo_Particulas_Fondo]]).
 - `i18n.js`: el español va en el bundle; el inglés se carga diferido cuando es el idioma activo.
-- Comparador, Digital Twin, Pricing, FAQ y footer van envueltos en `landing/sections/Deferred`: no se renderizan mientras están lejos de la pantalla.
+- El footer vive dentro del `<main>` de `LandingLayout` (comparte el contexto de apilado con el campo) y los botones flotantes (volver arriba y tema) son `landing/sections/FloatingActions`. `Deferred`, `Footer`, `ThemeController` y `ScrollToTopBtn` se borraron en M8. El tema se aplica antes del primer cuadro con un script en `index.html`.
 - Se borraron `components/common/Navbar.jsx`, `components/landing/HeroSection.jsx` y `hooks/useActiveSection.js`, que solo usaba la landing.
 - Chunks: el inicial lleva el navbar, el hero y el núcleo del driver (158.5 KB gzip). Van aparte, diferidos:
   - el motor (`LandingRuntime`);

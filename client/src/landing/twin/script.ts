@@ -50,6 +50,9 @@ export interface TwinDom {
   st: HTMLElement;
   pin: HTMLElement;
   chat: HTMLElement;
+  /** Recorte de la conversación y su contenido: el contenido se baja con `transform` para quedar pegado abajo. */
+  msgs: HTMLElement;
+  roll: HTMLElement;
   head: HTMLElement;
   /** Mensajes de pregunta (`.gm-m.q`) y de respuesta (`.gm-m.a`), con su texto y su cita. */
   qs: HTMLElement[];
@@ -93,6 +96,14 @@ export interface TwinScript {
 export function startTwin(dom: TwinDom): TwinScript {
   const pin = track('twin:pin', dom.pin);
   const head = track('twin:head', dom.head, dom.st);
+  const msgs = track('twin:msgs', dom.msgs);
+  const roll = track('twin:roll', dom.roll);
+  // Cuando el contenido cambia de alto (la última línea de una respuesta) el driver puede estar dormido: lo despierta.
+  const rollRo = new ResizeObserver(() => wake(2));
+  rollRo.observe(dom.roll);
+  rollRo.observe(dom.msgs);
+  let rollY = NaN;
+  let rollWarm = 0;
   const passBoxes = dom.passes.map((el, i) => track(`twin:pass:${i}`, el, dom.st));
 
   const headRect = { x: 0, y: 0, w: 0, h: 0 };
@@ -254,6 +265,16 @@ export function startTwin(dom: TwinDom): TwinScript {
     twin.think = thinking && !still ? 1 : 0;
     twin.beam = isTyping && hold >= 0 && !still ? 1 : 0;
 
+    // Conversación pegada abajo: la posición sale de las cajas cacheadas (la primera vez sin transición, para que no entre deslizándose).
+    if (msgs.box.height > 0 && roll.box.height > 0) {
+      const ry = Math.round(msgs.box.height - roll.box.height);
+      if (ry !== rollY) {
+        rollY = ry;
+        dom.roll.style.setProperty('--gm-y', `${ry}px`);
+      }
+      if (rollWarm < 2 && ++rollWarm === 2) dom.roll.setAttribute('data-roll', 'live');
+    }
+
     // Dónde están el pasaje y el hueco de la cabeza en pantalla (del layout cacheado, sin leer el DOM).
     const pb = hold >= 0 ? passBoxes[hold]!.box : null;
     if (pb && pb.width > 4) {
@@ -299,6 +320,9 @@ export function startTwin(dom: TwinDom): TwinScript {
       pin.untrack();
       head.untrack();
       passBoxes.forEach((b) => b.untrack());
+      rollRo.disconnect();
+      msgs.untrack();
+      roll.untrack();
       clearExtra();
       twin.speak = twin.think = twin.beam = 0;
       twin.pass = null;
