@@ -97,6 +97,130 @@
         "mid": "Medium Potential",
         "lo": "Low Potential"
       }
+    },
+    "mac": {
+      "title": "Measure what matters. <acc>Scale your team.</acc>",
+      "lede": "Real-time metrics on AI accuracy, time saved and the pipeline of processed candidates.",
+      "figure": "MacBook showing VeeBot's dashboard screens",
+      "steps": [
+        "Candidates",
+        "Analytics",
+        "Digital Twin AI",
+        "Compare CVs"
+      ],
+      "bento": {
+        "accuracyTag": "AI Match Accuracy",
+        "accuracyText": "Average semantic alignment with your job descriptions.",
+        "speedTag": "Speed",
+        "speedText": "Time-to-hire saved per position.",
+        "before": "Before (Manual)",
+        "after": "Now (VeeBot)",
+        "engineTag": "Llama 3.3 Engine",
+        "processed": "Processed Candidates",
+        "processedText": "Over 500,000 résumés analyzed into structured data.",
+        "scaleMax": "8.5k Processed"
+      },
+      "side": {
+        "groups": {
+          "dashboard": "Dashboard",
+          "tools": "Tools",
+          "support": "Support"
+        },
+        "items": {
+          "import": "Import CVs",
+          "candidates": "Candidates",
+          "export": "Export Data",
+          "analytics": "Analytics",
+          "twin": "Digital Twin AI",
+          "compare": "Compare CVs",
+          "emails": "Email Templates",
+          "settings": "Settings",
+          "help": "Help Center",
+          "support": "Contact Support"
+        }
+      },
+      "table": [
+        "Candidate",
+        "AI Match",
+        "Status",
+        "Date",
+        "Actions"
+      ],
+      "an": {
+        "title": "AI <acc>Control Panel</acc>",
+        "lede": "Real-time metrics on your hiring process.",
+        "ranges": [
+          "7D",
+          "30D",
+          "All time"
+        ],
+        "kpis": [
+          "Candidates (View)",
+          "Average Quality",
+          "Top Talent",
+          "AI Efficiency"
+        ],
+        "kpiTrends": [
+          "Last 30d",
+          "High",
+          "Match > 70",
+          "Time saved"
+        ],
+        "summary": "Analyzing {{total}} profiles. Average quality is {{avg}}%. {{top}} high-impact candidates are ready to interview. The leading role is Full Stack Dev.",
+        "report": "See Full Report",
+        "trend": "Quality Trend",
+        "trendSub": "Score of each analyzed profile.",
+        "roles": "Detected Roles",
+        "rolesSub": "{{count}} profiles in the database.",
+        "quality": "Candidate Quality",
+        "qualitySub": "{{count}} candidates above your threshold of 70.",
+        "bands": [
+          "Low (<50)",
+          "Medium (50-69)",
+          "High (70+)"
+        ],
+        "skills": "Top Skills",
+        "skillsSub": "Most in-demand technologies in your database."
+      },
+      "twin": {
+        "ready": "{{count}} neural simulations ready.",
+        "filter": "Filter by talent…",
+        "access": "Unlimited Access • Pro",
+        "q1": "Which technologies did you work with in your last role?",
+        "a1": "Mainly React and TypeScript, with Three.js for visualization and GraphQL in the data layer.",
+        "q2": "What concrete result would you highlight?",
+        "a2": "I built a product that 3M people use today, and I keep contributing to open source projects.",
+        "input": "Ask the twin something…"
+      },
+      "cmp": {
+        "title": "Comparator <acc>Versus AI</acc>",
+        "lede": "Undecided? Let AI weigh strengths and weaknesses head to head and give you an objective verdict.",
+        "a": "Candidate A",
+        "b": "Candidate B",
+        "pick": "Select…",
+        "start": "Start Comparison",
+        "busy": "Analyzing…",
+        "best": "BEST OPTION",
+        "winner": {
+          "name": "María González",
+          "points": [
+            "5 years at scale-ups",
+            "Portfolio with 3M users",
+            "Open source contributor"
+          ]
+        },
+        "other": {
+          "name": "Carlos Reyes",
+          "points": [
+            "Infrastructure for 500k DAU",
+            "Team lead of 8",
+            "Cut costs by 40%"
+          ]
+        },
+        "verdictTitle": "AI Verdict",
+        "verdict": "\"María González is the better fit: she combines scale-up experience with a portfolio of 3M users. Carlos Reyes brings more on infrastructure and team leadership.\"",
+        "suggested": "Suggested Winner: María González"
+      }
     }
   }
 }

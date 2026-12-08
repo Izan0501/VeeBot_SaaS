@@ -360,6 +360,8 @@ export class Engine3D {
       let moving = false;
       for (const s of rt.screens) if (s.update(rt.camera, rt.persp, true)) moving = true;
       rt.screens.forEach((s) => s.setMoving(moving));
+      // Si algo se movió, un cuadro más: ahí queda quieto, se apaga `will-change` y la pantalla se ve nítida.
+      if (moving) requestRender();
       rt.dirty = false;
     }
     this.prev = views.map(({ rt, d }) => ({ id: rt.slot.id, d }));

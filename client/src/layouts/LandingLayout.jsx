@@ -2,6 +2,7 @@ import React, { lazy, Suspense } from 'react';
 import Footer from '../components/common/Footer';
 import ThemeController from '../components/common/ThemeController';
 import LandingNav from '../landing/sections/LandingNav';
+import Deferred from '../landing/sections/Deferred';
 // El motor (driver, tier, 3D) arranca después de la carga: va en un chunk aparte del JS inicial.
 const LandingRuntime = lazy(() => import('../landing/LandingRuntime'));
 
@@ -19,7 +20,7 @@ const LandingLayout = ({ children }) => {
         </Suspense>
         {children}
       </main>
-      <Footer />
+      <Deferred><Footer /></Deferred>
       {/* Floating theme switch — public zone only */}
       <ThemeController />
     </div>

@@ -1,0 +1,3 @@
+/* `auto`: usa el último alto renderizado; el valor fijo solo vale si nunca se renderizó. */
+.vb-deferred { contain-intrinsic-block-size: auto 900px; }
+.vb-deferred[data-on] { content-visibility: auto; }

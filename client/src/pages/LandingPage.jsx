@@ -3,7 +3,8 @@ import Hero             from '../landing/sections/Hero';
 import DataSection      from '../landing/sections/DataSection';
 import DigitalTwinSection from '../components/landing/DigitalTwinSection';
 import ComparatorSection  from '../components/landing/ComparatorSection';
-import AnalyticsSection   from '../components/landing/AnalyticsSection';
+import MetricsSection   from '../landing/sections/MetricsSection';
+import Deferred         from '../landing/sections/Deferred';
 import Pricing            from '../components/landing/Pricing';
 import FaqSection         from '../components/landing/FAQ';
 import ScrollToTopBtn     from '../components/landing/ScrollToTopBtn';
@@ -18,19 +19,19 @@ const LandingPage = () => {
       <DataSection />
 
       {/* 3. Analytics Preview */}
-      <AnalyticsSection />
+      <MetricsSection />
 
       {/* 4. Comparator — Versus AI */}
-      <ComparatorSection />
+      <Deferred><ComparatorSection /></Deferred>
 
       {/* 5. Digital Twin */}
-      <DigitalTwinSection />
+      <Deferred><DigitalTwinSection /></Deferred>
 
       {/* 6. Pricing */}
-      <Pricing />
+      <Deferred><Pricing /></Deferred>
 
       {/* 7. FAQ */}
-      <FaqSection />
+      <Deferred><FaqSection /></Deferred>
 
       {/* 8. Scroll-to-top (Floating) */}
       <ScrollToTopBtn />

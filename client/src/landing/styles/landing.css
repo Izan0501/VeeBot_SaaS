@@ -8,6 +8,11 @@
 .vb .eyebrow .i { font-size: 13px; }
 .vb .h2 { font-size: clamp(36px, 4.6vw, 60px); line-height: 1.04; font-weight: 800; letter-spacing: -.03em; }
 .vb .lede { font-size: 18px; line-height: 1.6; color: var(--ink2); }
+/* Aparición al entrar en pantalla (prototipo: .rv). Solo se oculta si el observer está activo (.rvk): sin JS
+   o con ?poster=1 el contenido se ve siempre. */
+.vb.rvk .rv { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.22, 1, .36, 1), transform .8s cubic-bezier(.22, 1, .36, 1); transition-delay: var(--dl, 0ms); }
+.vb.rvk .rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .vb.rvk .rv { transition: none; opacity: 1; transform: none; } }
 
 /* ── Navbar ─────────────────────────────────────────────────────────────── */
 .vb .nb { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: center; pointer-events: none; }

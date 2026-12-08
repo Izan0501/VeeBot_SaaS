@@ -59,8 +59,12 @@ export class StageRuntime {
   persp = 0;
   ready = false;
   dirty = true;
+  private lastX = 0;
+  private lastY = 0;
   private lastW = 0;
   private lastH = 0;
+  /** El primer cuadro toma el progreso real: una etapa creada a mitad de página no se suaviza desde 0. */
+  private primed = false;
 
   constructor(slot: StageSlot, env: Texture | null, effects: RuntimeEffects) {
     this.slot = slot;
@@ -85,6 +89,14 @@ export class StageRuntime {
     this.rect = s.pinBox ? stickyRect(s.pinBox, s.box) : viewportRect(s.box);
     let active = false;
 
+    // El canvas es fijo: si la vista solo se movió (la etapa entra o sale con la página) también hay que
+    // redibujar, o el modelo queda atrás de sus pantallas DOM.
+    if (this.rect.x !== this.lastX || this.rect.y !== this.lastY) {
+      this.lastX = this.rect.x;
+      this.lastY = this.rect.y;
+      this.dirty = true;
+    }
+
     if (this.rect.w !== this.lastW || this.rect.h !== this.lastH) {
       this.lastW = this.rect.w;
       this.lastH = this.rect.h;
@@ -98,11 +110,12 @@ export class StageRuntime {
     const forced = debugState.progress[s.id];
     if (s.pinBox) {
       const target = forced ?? (scroll.poster && s.posterProgress !== undefined ? s.posterProgress : pinProgress(s.pinBox.top - scroll.y, s.pinBox.height, scroll.vh));
-      const next = forced !== undefined || scroll.poster ? target : this.progress + (target - this.progress) * dampFactor(frame.dt);
+      const next = forced !== undefined || scroll.poster || !this.primed ? target : this.progress + (target - this.progress) * dampFactor(frame.dt);
       if (Math.abs(target - next) > 0.0004) active = true;
-      const settled = Math.abs(target - next) <= 0.0004 ? target : next;
-      if (settled !== this.progress) this.dirty = true;
-      this.progress = settled;
+      // El progreso por sí solo no ensucia la vista: lo decide el controlador, según cambie o no la pose.
+      this.progress = Math.abs(target - next) <= 0.0004 ? target : next;
+      // Antes de la primera medición la caja está en 0: ese cuadro no cuenta.
+      if (s.pinBox.height > 0) this.primed = true;
     }
 
     if (this.controller && s.near) {
