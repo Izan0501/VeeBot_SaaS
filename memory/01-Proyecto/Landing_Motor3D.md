@@ -2,7 +2,7 @@
 tipo: proyecto
 dominio: frontend
 estado: implementado
-rama: refactor/m5-comparator
+rama: refactor/m6-digital-twin
 actualizado: 2026-12-07
 tags: [veebot, frontend, landing, 3d, particulas, rendimiento]
 ---
@@ -20,8 +20,8 @@ Reimplementación de la landing según el prototipo **"VeeBot Prototipo 3D"** (a
 | M2 | `refactor/m2-data-morph` | Tabla → Excel → CSV en CSS | Integrado en `dev` (PR #5) |
 | M3 | `refactor/m3-metrics-mac3d` | MacBook *pinned* con las pantallas del dashboard | Integrado en `dev` |
 | M4 | `refactor/m4-particle-field` | Fondo de partículas (un canvas 2D) en hero, Data y Métricas; infraestructura de formas por sección; **"Así puntúa"** bajo la Mac en lugar del bento | Integrado en `dev` (PR #7) |
-| M5 | `refactor/m5-comparator` | iPhone del comparador (etapa fija) + forma *versus* del fondo | Implementado, pendiente de PR |
-| M6 | `refactor/m6-digital-twin` | Digital Twin: escena fija con la cabeza de partículas, CV y chat + forma *cabeza* del fondo | — |
+| M5 | `refactor/m5-comparator` | iPhone del comparador (etapa fija) + forma *versus* del fondo | Integrado en `dev` |
+| M6 | `refactor/m6-digital-twin` | Digital Twin: escena fija con la cabeza de partículas, CV y entrevista + forma *cabeza* del fondo | Implementado, pendiente de PR |
 | M7 | `refactor/m7-pricing-faq-mission` | Pricing, FAQ y misión (forma *V*) | — |
 | M8 | `refactor/m8-footer-global-polish` | Footer con el robot de partículas, **reorden final de secciones**, tema sin FOUC, JSON-LD, limpieza final | — |
 
@@ -133,7 +133,7 @@ Decisiones y alternativas en [[ADR_18_Campo_Particulas_Fondo]].
 - **Formas**: `chaos` (hero), `table` (Data) y `orbit` (Métricas). El campo ordena las zonas por su `top` medido y pasa de una forma a la siguiente mientras el borde superior de la sección cruza del 90 % al 20 % del viewport. Las secciones sin migrar no son zonas: son opacas y, si ninguna zona está en pantalla, el campo no dibuja.
 - **Reloj y rendimiento**:
   - Tarea `write` de `FrameDriver`; sin rAF propio ni lecturas de layout; partículas en `Float32Array` y salida de las formas en `Float64Array` (con objetos `{x, y}` se asignaban ~12 MB/s de basura: 1.4 MB/s ahora).
-  - Una partícula se dibuja o no según su grupo de color (tramos contiguos): el regulador solo recorta el final de cada tramo, sin ordenar ni asignar.
+  - Una partícula se dibuja o no según un umbral aleatorio propio (regulador por umbral, desde M6); los grupos de color siguen siendo tramos contiguos para cambiar de estilo pocas veces.
   - Cantidad por tier (ancho / angosto): alto 4200 / 1700 · medio 2600 / 1200 · bajo 1000 / 600. DPR máx 1.5 / 1.25 / 1. Mezcla aditiva en oscuro solo en el alto.
   - Reposo: tras 2.5 s sin entradas el movimiento ambiente baja a 30 cuadros por segundo y a 15 tras 10 s. **Tier bajo y movimiento reducido: 0 cuadros en reposo**; las partículas van directo a su objetivo y se redibuja solo con scroll o resize.
   - Regulador: si el costo propio del campo pasa su presupuesto (4 / 3 / 2.5 ms) durante 40 cuadros baja la cantidad dibujada un 22 % (mínimo 35 %); la recupera tras 300 cuadros con holgura. Las que vuelven se ubican en su objetivo en vez de cruzar la pantalla.
@@ -164,6 +164,20 @@ Decisiones y alternativas en [[ADR_18_Campo_Particulas_Fondo]].
 - **Afirmaciones respaldadas**: «ventajas de cada uno, un ganador sugerido y el porqué» es la salida del prompt `versus` (`advantage_a`, `advantage_b`, `winner`, `reason`, `verdict`); «Disponible en el plan Agency» es `comparisons` = deshabilitado en starter e ilimitado en agency ([[Planes_y_Limites]]). El botón «Probar Versus AI» lleva a `/onboarding`, igual que el del hero. Los dos candidatos y sus datos son de muestra, como los de Data.
 - **Verificación (2026-12-07)**: ver [[Bitacora_refactor-m5-comparator]].
 
+## M6 · Digital Twin
+Decisiones del fondo en [[ADR_18_Campo_Particulas_Fondo]]; verificación en [[Bitacora_refactor-m6-digital-twin]].
+- **Componentes**:
+  - `sections/DigitalTwinSection.tsx` (chunk inicial, solo el marco) reemplaza a `components/landing/DigitalTwinSection.jsx`, que se borró. Un hueco con el alto exacto del tramo fijo (3.9 pantallas; 3.4 en angostas) reserva el lugar hasta que llega la escena.
+  - `sections/TwinScene.tsx` (chunk diferido, 5.8 KB + 2.4 KB de CSS gzip): título, CV de ejemplo, hueco de la cabeza, selector de candidato, entrevista y las cuatro razones. Textos en español dentro del chunk (`i18n/twin.es.json`); inglés en `en.json`.
+  - `twin/script.ts`: el guion de la entrevista. `field/twin.ts`: el estado que comparte con la cabeza. `field/shapes/head.ts` y `headModel.ts`: la cabeza.
+- **Guion**: tarea `write` de `FrameDriver`; el scroll avanza la conversación (pregunta → "pensando" → respuesta tipeada con las palabras del CV marcadas y el pasaje que la respalda resaltado) y, pasado el 88 %, aparecen tres preguntas para probar. No mide nada: las cajas del hueco de la cabeza y de los pasajes salen del layout cacheado. Escribe en el DOM solo cuando cambia algo. Con movimiento reducido se ve la entrevista completa en una pantalla.
+- **Cabeza** (forma `head` del campo): María y Carlos en 3D (relieve, luz, peinado, anteojos), con mirada al mouse, parpadeo, mirada hacia arriba al pensar y boca que se mueve al responder; etiquetas del CV que orbitan y se encienden con la respuesta; etiqueta punteada "no figura"; haz de puntos desde el pasaje a la frente. `headModel.ts` es un puerto literal de `makeHead` (con la misma semilla da los mismos puntos que el prototipo: 0 diferencias). Carlos aparece primero.
+- **Motor del campo**: las formas con comportamiento propio declaran un `ShapeFx` (`states.ts`) y viajan en su chunk: el campo lo pide cuando una zona usa la forma, y mientras no llega (o no hay partículas suficientes: tier bajo, móvil de tier medio) la zona se ve como el caos del hero. Los puntos de la cabeza se asignan a las partículas ordenados por color, así el motor cambia de estilo unas pocas veces por cuadro. Nada se asigna por cuadro (0.6 MB/s de basura con la cabeza en pantalla).
+- **Regulador por umbral**: cada partícula tiene un umbral aleatorio y se dibuja si `umbral < calidad`. Antes se recortaba el final de cada grupo de color, lo que en la cabeza habría borrado rasgos enteros (pupilas, anteojos); ahora la cara se sigue leyendo al 37 %.
+- **Afirmaciones respaldadas**: el gemelo responde en primera persona con el prompt `digital_twin` ("estrictamente la información del CV"; si no está, "no tienes experiencia en eso"); recupera los fragmentos del CV más cercanos a la pregunta por embeddings (`_retrieve`, y guarda `retrieved_chunk_ids`); corre en Groq con Gemini de respaldo ([[ADR_15_Proveedor_IA_Multi]]). **La app no devuelve citas ni resalta pasajes**: el resaltado y las citas numeradas de la escena son una ilustración y así lo dice la nota de la sección. Los dos candidatos, sus CVs y las respuestas son de muestra.
+- **Textos que cambié respecto del prototipo**: la bajada ("Si algo no figura, lo dice", en vez de "no lo inventa"); "Respuestas con respaldo" → "Respuestas desde el CV" y "Ningún CV se pierde" → "Cola con reintentos" (la cola reintenta, pero no se promete que nada se pierda); la nota aclara que el resaltado ilustra.
+- **Accesibilidad**: la conversación visible va oculta para lectores de pantalla; un resumen y una región `aria-live` (anuncia la respuesta de las preguntas de prueba al terminar) la reemplazan.
+
 ## Estructura (`client/src/landing/`)
 | Carpeta | Contenido |
 |---|---|
@@ -171,8 +185,9 @@ Decisiones y alternativas en [[ADR_18_Campo_Particulas_Fondo]].
 | `three/` | Geometría procedural (`shapes`, `phone`, `mac`, `textures`), catálogo de materiales por tier y `assets` (todo se crea una vez por tier) |
 | `dev/` | Banco de pruebas del motor, solo en desarrollo: ruta `/__engine` |
 | `i18n/` | Textos que viajan con un chunk diferido en vez de `es.json` (`score.es.json`: «Así puntúa») |
-| `field/` | Fondo de partículas (ADR-18): `FieldZone` y `zones` (chunk inicial), `FieldLayer`, `FieldEngine`, `states`, `config`, `field.css` (chunk diferido) |
-| `sections/` | Secciones de la landing: `LandingNav`, `Hero`, `DataSection`, `MetricsSection`, `ScoreBlock` ("Así puntúa", diferido), `ComparatorSection`; `Deferred` (suspende lo que está fuera de pantalla) |
+| `field/` | Fondo de partículas (ADR-18): `FieldZone` y `zones` (chunk inicial), `FieldLayer`, `FieldEngine`, `states`, `config`, `twin` (estado compartido con el Digital Twin), `field.css` (chunk diferido) y `shapes/` (`head`, `headModel`: formas con chunk propio) |
+| `twin/` | Guion de la entrevista del Digital Twin (`script`) |
+| `sections/` | Secciones de la landing: `LandingNav`, `Hero`, `DataSection`, `MetricsSection`, `ScoreBlock` ("Así puntúa", diferido), `ComparatorSection`, `DigitalTwinSection` y `TwinScene` (diferido); `Deferred` (suspende lo que está fuera de pantalla) |
 | `screens/` | Pantallas DOM que viven dentro de los dispositivos: `DashMock` (teléfono), `DashMac` (Mac, con `macMetrics` como contrato con el controlador) y datos de muestra; `DashCompare` (teléfono del comparador), `CompareScreen` (la pantalla, compartida con la Mac) y `cmpMetrics` |
 | `ingest/` | Línea de tiempo de la ingesta del hero |
 | `controllers/` | Controladores 3D de producción: `hero`, `mac` (y el guion de su pantalla, `macScreen`) y `cmp` |
@@ -255,6 +270,7 @@ Las cajas de las etapas coinciden al píxel (hero 584 × 774; comparador 460 × 
   - **Motor**: tier, DPR, búfer, materiales, efectos, FPS, registro del monitor (`adaptLog`), renders.
   - **GPU**: draw calls, triángulos, programas, geometrías, texturas.
   - **Vistas**: rectángulos en píxeles de dispositivo y etapas.
+  - **Digital Twin** (`info().twin`, solo mientras la escena está montada): candidato, `speak`/`think`/`beam`, etiquetas encendidas, etiqueta "no figura", si hay pasaje, caja de la cabeza y estado de la pregunta de prueba.
   - **Campo** (`info().field`): tier, modo quieto, tamaño, DPR, partículas y dibujadas, calidad del regulador, costo en ms por cuadro, cuadros dibujados, formas de las zonas, estado continuo `s` y si hay algo en pantalla.
   - **Fugas**, consultable aun sin motor montado: motores vivos, canvases (`canvases` y `fieldCanvases`), driver, observers y lo que quedó en GPU al último desmontaje (`lastDispose`). Ahí puede quedar 1 textura: la LUT DFG de three, que se libera con el contexto.
 
