@@ -15,6 +15,45 @@ export interface View {
 /** Posición de salida: un typed array (x, y) para no asignar un objeto numérico por escritura. */
 export type Pair = Float64Array;
 
+/** Lo que el motor le cuenta a una forma con efectos propios en cada cuadro. Un solo objeto, reutilizado. */
+export interface FxEnv {
+  W: number;
+  H: number;
+  dark: boolean;
+  additive: boolean;
+  pal: readonly string[];
+  /** Tamaño de los puntos en tema claro (1.18) u oscuro (1). */
+  grow: number;
+  /** Mouse presente (nunca en modo quieto ni en el tier bajo) y su posición. */
+  mouseOn: boolean;
+  px: number;
+  py: number;
+  /** Tipografía de la landing, para los textos que la forma dibuja sobre el canvas. */
+  font: string;
+}
+
+/**
+ * Forma con comportamiento propio (la cabeza del Digital Twin): su código y sus datos viajan en un chunk aparte y se
+ * cargan cuando hay una zona que la pide. Todos los métodos de cada cuadro escriben en búferes: nada se asigna.
+ */
+export interface ShapeFx {
+  /** Cantidad de partículas: se llama al cargar y cada vez que cambia. */
+  setup(n: number): void;
+  /** Una vez por cuadro, con el peso de la forma (0–1) y `steps` = 0 en modo quieto. */
+  begin(w: number, time: number, steps: number, env: FxEnv): void;
+  /** Posición objetivo de la partícula `i`. */
+  at(i: number, out: Pair): void;
+  /**
+   * Ajuste de la partícula `i`, en `out`: [alfa ×, tamaño ×, color de la paleta (−1 = el de su grupo), ángulo del
+   * trazo (NaN = es un punto) y mitad de su largo]. `phs` es la fase de cada partícula.
+   */
+  style(i: number, time: number, phs: Float32Array, out: Float64Array): void;
+  /** Resplandor detrás de las partículas (con el peso de la forma). */
+  glow(ctx: CanvasRenderingContext2D, w: number): void;
+  /** Encima de las partículas: etiquetas, ondas, haz. */
+  overlay(ctx: CanvasRenderingContext2D, w: number, time: number, steps: number): void;
+}
+
 export interface StateDef {
   /** Intensidad general de la forma (prototipo: ALPHA). */
   alpha: number;
@@ -25,6 +64,16 @@ export interface StateDef {
    * de su grupo. Los bloques se alternan para que el regulador, que recorta el final de cada grupo, no desbalancee.
    */
   sides?: boolean;
+  /** Efectos propios de la forma, una vez cargados (ver `load`). */
+  fx?: ShapeFx;
+  /** Carga el chunk con `fx`. Mientras no esté (o si falla, o hay pocas partículas) la zona usa `fallback`. */
+  load?: () => Promise<ShapeFx>;
+  /** Cantidad mínima de partículas para que la forma se reconozca. */
+  minN?: number;
+  fallback?: FieldState;
+  /** Estado de la carga y para cuántas partículas se preparó (lo maneja el motor). */
+  requested?: boolean;
+  setupN?: number;
   /** Escribe en `out[o]` y `out[o + 1]` los dos parámetros de la partícula `i`. */
   seed(i: number, rnd: Rnd, v: View, out: Float32Array, o: number): void;
   /**
@@ -123,4 +172,24 @@ const versus: StateDef = {
   },
 };
 
-export const STATES: Record<FieldState, StateDef> = { chaos, table, orbit, versus };
+/**
+ * Cabeza del candidato (Digital Twin): se arma en 3D y mira al mouse. Hasta que su chunk llega, o si no hay
+ * partículas suficientes (tier bajo, pantallas angostas de un tier medio), la zona se ve como el caos del hero.
+ */
+const head: StateDef = {
+  alpha: 1,
+  quiet: 1,
+  minN: 1500,
+  fallback: 'chaos',
+  seed: chaos.seed,
+  at(par, i, zs, phs, time, v, out) {
+    if (head.fx) head.fx.at(i, out);
+    else chaos.at(par, i, zs, phs, time, v, out);
+  },
+  load: () => import('./shapes/head').then((m) => m.headFx),
+};
+
+export const STATES: Record<FieldState, StateDef> = { chaos, table, orbit, versus, head };
+
+/** Sube cada vez que llega el chunk de una forma: el motor rehace su orden de zonas. */
+export const shapes = { rev: 0 };

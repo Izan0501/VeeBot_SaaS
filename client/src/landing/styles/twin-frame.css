@@ -1,0 +1,17 @@
+/* Marco de la sección Digital Twin: va en el CSS inicial porque la escena (`TwinScene`) llega en un chunk diferido y
+   el hueco que la reserva tiene que medir lo mismo que ella. El tramo fijo es de 3.9 pantallas (3.4 en pantallas
+   angostas); con movimiento reducido la entrevista se muestra completa y el tramo mide una pantalla. */
+.vb .gm { position: relative; padding: 0; background: transparent; overflow: visible; }
+.vb .gm-pin { height: calc(var(--vh) * 3.9px); }
+/* Hueco de lo que va debajo del tramo (las cuatro razones): alto medido a 1920/1440/1280 (365), 1100 (386), 1024 (539),
+   900 (586), 768 (539), 640 (586), 500 (842) y 390 (911). */
+.vb .gm-fph { min-height: 365px; }
+@media (max-width: 1100px) { .vb .gm-fph { min-height: 386px; } }
+@media (max-width: 1050px) { .vb .gm-fph { min-height: 539px; } }
+@media (max-width: 960px) { .vb .gm-fph { min-height: 586px; } }
+@media (max-width: 820px) { .vb .gm-fph { min-height: 539px; } }
+@media (max-width: 700px) { .vb .gm-fph { min-height: 586px; } }
+@media (max-width: 560px) { .vb .gm-fph { min-height: 842px; } }
+@media (max-width: 450px) { .vb .gm-fph { min-height: 911px; } }
+@media (max-width: 1000px) { .vb .gm-pin { height: calc(var(--vh) * 3.4px); } }
+@media (prefers-reduced-motion: reduce) { .vb .gm-pin { height: calc(var(--vh) * 1px); } }

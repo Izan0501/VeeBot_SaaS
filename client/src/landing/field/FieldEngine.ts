@@ -17,7 +17,7 @@ import { clamp, sm } from '../engine/math';
 import type { Tier } from '../engine/quality';
 import { scroll } from '../engine/scrollStore';
 import { COLOR_SPLIT, FIELD_QUALITY, INTRO_S, MOBILE_W, PALETTE, RAMP, type FieldQuality } from './config';
-import { SIDE_BLOCK_BITS, STATES, type Pair, type StateDef, type View } from './states';
+import { shapes, SIDE_BLOCK_BITS, STATES, type FxEnv, type Pair, type ShapeFx, type StateDef, type View } from './states';
 import { getZones, zoneRevision, type FieldState, type Zone } from './zones';
 
 /** Sin entradas (scroll, puntero) durante este tiempo el movimiento ambiente baja a `idleFps`; pasado `DEEP_IDLE_MS`, a la mitad. */
@@ -72,8 +72,16 @@ export class FieldEngine {
   private page = new Uint8Array(0);
   private readonly start = [0, 0, 0, 0];
   private readonly len = [0, 0, 0, 0];
-  private readonly active = [0, 0, 0, 0];
-  private readonly snapFrom = [Infinity, Infinity, Infinity, Infinity];
+  /**
+   * Umbral de cada partícula, uniforme en [0, 1): se dibuja la que tenga `thr < gov`. El regulador baja `gov` y
+   * quita partículas de todas las zonas y de todos los colores por igual (con un tramo al final de cada grupo, una
+   * forma con color por lado o por rasgo —la cabeza— perdería justo ciertos rasgos).
+   */
+  private thr = new Float32Array(0);
+  private drawnN = 0;
+  /** Partículas que vuelven a dibujarse tras subir `gov`: las de umbral en [snapLo, snapHi) se ubican en su objetivo. */
+  private snapLo = 0;
+  private snapHi = 0;
   private snapAll = true;
   /** Parámetros de cada forma por partícula (2 floats), sembrados al armar. */
   private readonly params = new Map<FieldState, Float32Array>();
@@ -88,6 +96,9 @@ export class FieldEngine {
   private readonly out: Pair = new Float64Array(2);
   private readonly out2: Pair = new Float64Array(2);
   private readonly near = new Float32Array(NEAR_MAX * 2);
+  private readonly st = new Float64Array(5);
+  private readonly env: FxEnv = { W: 0, H: 0, dark: false, additive: false, pal: PALETTE.light, grow: 1, mouseOn: false, px: 0, py: 0, font: 'system-ui, sans-serif' };
+  private font = 'system-ui, sans-serif';
   private dirty = true;
   private drawn = false;
   private born = 0;
@@ -116,6 +127,8 @@ export class FieldEngine {
     this.still = this.q.still || scroll.reducedMotion || scroll.poster;
     this.dark = document.documentElement.classList.contains('dark');
     this.main = track('field:main', host);
+    // La tipografía de la landing, para lo que las formas escriben sobre el canvas (se lee una vez: no es del loop).
+    this.font = getComputedStyle(host.querySelector('.vb') ?? host).fontFamily || this.font;
 
     this.ro = new ResizeObserver((entries) => {
       const r = entries[0]?.contentRect;
@@ -173,6 +186,7 @@ export class FieldEngine {
       this.size = new Float32Array(n);
       this.ph = new Float32Array(n);
       this.page = new Uint8Array(n);
+      this.thr = new Float32Array(n);
     }
     const rnd = rng(7);
     for (let i = 0; i < n; i++) {
@@ -182,6 +196,8 @@ export class FieldEngine {
       this.ph[i] = rnd() * 6.28;
       this.page[i] = i % 55 === 0 ? 1 : 0;
     }
+    const rt = rng(11);
+    for (let i = 0; i < n; i++) this.thr[i] = rt();
     let from = 0;
     for (let g = 0; g < 4; g++) {
       const end = g === 3 ? n : Math.round(n * COLOR_SPLIT[g]!);
@@ -201,7 +217,9 @@ export class FieldEngine {
   }
 
   private syncActive(): void {
-    for (let g = 0; g < 4; g++) this.active[g] = Math.ceil(this.len[g]! * this.gov);
+    let c = 0;
+    for (let i = 0; i < this.n; i++) if (this.thr[i]! < this.gov) c++;
+    this.drawnN = c;
   }
 
   private paramsFor(state: FieldState): Float32Array {
@@ -217,13 +235,42 @@ export class FieldEngine {
 
   /** Rehace el orden de las zonas cuando se registra o se quita una, o cuando el layout se midió de nuevo. */
   private refreshZones(): void {
-    const key = zoneRevision() * 1_000_003 + layoutVersion() * 31 + this.buildId;
+    const key = zoneRevision() * 1_000_003 + layoutVersion() * 31 + this.buildId + shapes.rev * 7;
     if (key === this.orderKey) return;
     this.orderKey = key;
     this.ordered = [...getZones()].sort((a, b) => a.box.top - b.box.top);
-    this.seq = this.ordered.map((z) => STATES[z.state]);
-    this.seqParams = this.ordered.map((z) => this.paramsFor(z.state));
+    const resolved = this.ordered.map((z) => this.resolve(z.state));
+    this.seq = resolved.map((s) => STATES[s]);
+    this.seqParams = resolved.map((s) => this.paramsFor(s));
     this.dirty = true;
+  }
+
+  /**
+   * Forma que de verdad se usa para `state`: las que tienen chunk propio piden su carga la primera vez y mientras no
+   * llegan (o si fallan, o no alcanzan las partículas) la zona toma su `fallback`.
+   */
+  private resolve(state: FieldState): FieldState {
+    const d = STATES[state];
+    if (!d.load) return state;
+    if (d.minN && this.n < d.minN) return d.fallback!;
+    if (!d.requested) {
+      d.requested = true;
+      d.load().then(
+        (fx: ShapeFx) => {
+          d.fx = fx;
+          shapes.rev++;
+          this.dirty = true;
+          wake(2);
+        },
+        () => undefined,
+      );
+    }
+    if (!d.fx) return d.fallback!;
+    if (d.setupN !== this.n) {
+      d.setupN = this.n;
+      d.fx.setup(this.n);
+    }
+    return state;
   }
 
   // ── Reloj ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -281,7 +328,7 @@ export class FieldEngine {
     this.dirty = false;
     this.drawn = true;
     this.snapAll = false;
-    this.snapFrom[0] = this.snapFrom[1] = this.snapFrom[2] = this.snapFrom[3] = Infinity;
+    this.snapLo = this.snapHi = 0;
     this.frames++;
     if (!this.still) this.regulate(performance.now() - t0, frame.chained);
     return !this.still || this.intro < 1;
@@ -311,12 +358,13 @@ export class FieldEngine {
     } else if (this.cost < budget * 0.55) {
       this.over = 0;
       if (++this.under >= GOV_UP && this.gov < 1) {
-        const before = this.active.slice();
+        const before = this.gov;
         this.gov = Math.min(1, this.gov * 1.18);
         this.under = 0;
         this.syncActive();
         // Las que vuelven a dibujarse estaban congeladas: se ubican en su objetivo en vez de cruzar la pantalla.
-        for (let g = 0; g < 4; g++) this.snapFrom[g] = before[g]!;
+        this.snapLo = before;
+        this.snapHi = this.gov;
       }
     } else {
       this.over = 0;
@@ -352,7 +400,16 @@ export class FieldEngine {
     const mouseOn = this.q.pointer && !still && ptr.on;
     const mx = mouseOn ? ptr.cx : W / 2;
     const my = mouseOn ? ptr.cy : H / 2;
-    const kSpring = 0.012 * steps;
+    const gov = this.gov;
+    const T = this.thr;
+    const snapLo = this.snapLo;
+    const snapHi = this.snapHi;
+    // Forma con efectos propios (la cabeza): su peso en este cuadro, de 0 (fuera) a 1 (toda la pantalla).
+    const fxd = d0.fx ?? d1.fx;
+    const hw = fxd ? (d0.fx ? 1 - f : 0) + (d1.fx ? f : 0) : 0;
+    const kSpring = (0.012 + 0.05 * hw) * steps;
+    const pushK = 1 - 0.88 * hw;
+    const par = 1 - hw;
     const damp = Math.pow(0.86, steps);
     const pageK = 1 - s;
     const X = this.x;
@@ -366,6 +423,7 @@ export class FieldEngine {
     const out = this.out;
     const out2 = this.out2;
     const near = this.near;
+    const st = this.st;
     let nearN = 0;
 
     ctx.clearRect(0, 0, W, H);
@@ -379,23 +437,32 @@ export class FieldEngine {
       ctx.clip();
     }
     ctx.globalCompositeOperation = additive ? 'lighter' : 'source-over';
+    if (fxd && hw > 0.0005) {
+      const env = this.env;
+      env.W = W;
+      env.H = H;
+      env.dark = dark;
+      env.additive = additive;
+      env.pal = pal;
+      env.grow = grow;
+      env.mouseOn = mouseOn;
+      env.px = ptr.cx;
+      env.py = ptr.cy;
+      env.font = this.font;
+      fxd.begin(hw, time, steps, env);
+      if (hw > 0.3) fxd.glow(ctx, hw);
+    }
 
     for (let g = 0; g < 4; g++) {
       const from = this.start[g]!;
-      const to = from + this.active[g]!;
-      const snapFrom = this.snapFrom[g]!;
-      let side = 0;
-      ctx.fillStyle = bySide ? pal[0] : pal[g]!;
-      ctx.strokeStyle = bySide ? pal[0] : pal[g]!;
+      const to = from + this.len[g]!;
+      // Color de la paleta vigente: el del grupo, el del lado (versus) o el del rasgo (cabeza).
+      let cur = bySide ? 0 : g;
+      ctx.fillStyle = pal[cur]!;
+      ctx.strokeStyle = pal[cur]!;
       for (let i = from; i < to; i++) {
-        if (bySide) {
-          const sd = (i >> SIDE_BLOCK_BITS) & 1;
-          if (sd !== side) {
-            side = sd;
-            ctx.fillStyle = pal[sd];
-            ctx.strokeStyle = pal[sd];
-          }
-        }
+        const th = T[i]!;
+        if (th >= gov) continue;
         const z = Z[i]!;
         const ph = PH[i]!;
         d0.at(p0, i, Z, PH, time, v, out);
@@ -408,7 +475,7 @@ export class FieldEngine {
         }
         let px: number;
         let py: number;
-        if (still || this.snapAll || i >= snapFrom) {
+        if (still || this.snapAll || (th >= snapLo && th < snapHi)) {
           px = tx;
           py = ty;
           VX[i] = 0;
@@ -424,7 +491,7 @@ export class FieldEngine {
             const d2 = ddx * ddx + ddy * ddy;
             if (d2 < PUSH_R * PUSH_R && d2 > 1) {
               const d = Math.sqrt(d2);
-              const push = (1 - d / PUSH_R) * 1.7 * z * steps;
+              const push = (1 - d / PUSH_R) * 1.7 * z * steps * pushK;
               vx += (ddx / d) * push;
               vy += (ddy / d) * push;
             }
@@ -432,18 +499,34 @@ export class FieldEngine {
           VX[i] = vx;
           VY[i] = vy;
           px += vx * steps;
-          py += vy * steps - dy * (z - 0.45) * 0.16;
+          py += vy * steps - dy * (z - 0.45) * 0.16 * par;
         }
         X[i] = px;
         Y[i] = py;
 
-        // Profundidad: las más cercanas se desplazan un poco con el mouse.
-        const ox = px + (mx - W / 2) * (z - 0.8) * 0.05;
-        const oy = py + (my - H / 2) * (z - 0.8) * 0.05;
+        // Profundidad: las más cercanas se desplazan un poco con el mouse (menos mientras hay una cabeza).
+        const ox = px + (mx - W / 2) * (z - 0.8) * 0.05 * par;
+        const oy = py + (my - H / 2) * (z - 0.8) * 0.05 * par;
         const quiet = mobile ? 0.42 : ox < W * 0.47 ? quietK + (1 - quietK) * clamp((ox - W * 0.38) / (W * 0.09)) : 1;
-        const a = (0.26 + z * 0.52) * quiet * base;
+        let a = (0.26 + z * 0.52) * quiet * base;
+        let sz = SZ[i]!;
+        let want = bySide ? (i >> SIDE_BLOCK_BITS) & 1 : g;
+        let strokeAng = NaN;
+        let strokeLen = 0;
+        if (fxd && hw > 0.0005) {
+          fxd.style(i, time, PH, st);
+          a *= st[0]!;
+          sz *= st[1]!;
+          if (st[2]! >= 0) want = st[2]!;
+          strokeAng = st[3]!;
+          strokeLen = st[4]!;
+        }
+        if (want !== cur) {
+          cur = want;
+          ctx.fillStyle = pal[want]!;
+          ctx.strokeStyle = pal[want]!;
+        }
         ctx.globalAlpha = a > 1 ? 1 : a < 0 ? 0 : a;
-        const sz = SZ[i]!;
         if (PG[i] === 1 && pageK > 0) {
           // Hojas de CV sueltas: se desvanecen a medida que el campo se ordena.
           const w = 18 * z * pageK + 2;
@@ -455,6 +538,16 @@ export class FieldEngine {
           ctx.strokeRect(-w / 2, -h / 2, w, h);
           for (let l = 0; l < 3; l++) ctx.fillRect(-w * 0.3, -h * 0.22 + l * h * 0.2, w * (l === 2 ? 0.35 : 0.6), 1.2);
           ctx.restore();
+        } else if (strokeAng === strokeAng) {
+          // Mechones y cejas de la cabeza: trazo corto en la dirección del pelo (gira con la cabeza).
+          ctx.lineWidth = (1.1 + z * 0.7) * grow;
+          ctx.lineCap = 'round';
+          const cx = Math.cos(strokeAng) * strokeLen;
+          const cy = Math.sin(strokeAng) * strokeLen;
+          ctx.beginPath();
+          ctx.moveTo(ox - cx, oy - cy);
+          ctx.lineTo(ox + cx, oy + cy);
+          ctx.stroke();
         } else if (sz < 2.1) {
           ctx.fillRect(ox, oy, sz * grow, sz * grow);
         } else {
@@ -473,6 +566,7 @@ export class FieldEngine {
         }
       }
     }
+    ctx.lineCap = 'butt';
 
     if (nearN > 0) {
       ctx.strokeStyle = pal[0];
@@ -487,6 +581,7 @@ export class FieldEngine {
         ctx.stroke();
       }
     }
+    if (fxd && hw > 0.5) fxd.overlay(ctx, hw, time, steps);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
     if (clipped) ctx.restore();
@@ -501,7 +596,7 @@ export class FieldEngine {
     size: [this.v.W, this.v.H],
     dpr: this.dpr,
     particles: this.n,
-    drawn: this.active.reduce((a, b) => a + b, 0),
+    drawn: this.drawnN,
     quality: Number(this.gov.toFixed(2)),
     costMs: Number(this.cost.toFixed(2)),
     frames: this.frames,
