@@ -597,6 +597,101 @@
           "text": "Each organization only accesses its own candidates and files. AI is called from the server, never from the browser."
         }
       ]
+    },
+    "mission": {
+      "eyebrow": "Our mission",
+      "title": "May no good profile get lost in a pile of PDFs.",
+      "lede": "Recruiting for technical teams usually means reading dozens of different résumés, copying data into a spreadsheet and deciding with a tired memory. VeeBot does the mechanical part so your time goes to people.",
+      "pillars": [
+        {
+          "title": "Evidence over keywords",
+          "text": "The rubric rewards achievements with dates and metrics, and takes points off technology lists with no context."
+        },
+        {
+          "title": "The decision is people's",
+          "text": "AI sorts, summarizes and suggests. Automatic rejection is off by default."
+        },
+        {
+          "title": "Answers from the résumé",
+          "text": "The Digital Twin is instructed to answer with what the résumé says. It prepares the interview; it doesn't replace it."
+        },
+        {
+          "title": "Every team in its own space",
+          "text": "Candidates and files are separated by organization. AI is only called from the server."
+        }
+      ]
+    },
+    "pricing": {
+      "eyebrow": "Simple Plans",
+      "title": "Transparent Pricing",
+      "lede": "No hidden fees. Start free and move to Agency when you need it.",
+      "starter": {
+        "name": "Starter",
+        "tagline": "Perfect to try the technology.",
+        "price": "$0",
+        "per": "/mo",
+        "cta": "Create Free Account",
+        "on": [
+          "Score and summary for every résumé",
+          "3 AI assistant queries",
+          "3 messages with the Digital Twin",
+          "Candidates kept for 25 days"
+        ],
+        "off": [
+          "No comparator",
+          "No emails"
+        ]
+      },
+      "agency": {
+        "tag": "Recommended",
+        "name": "Agency",
+        "tagline": "Every feature, no plan limits.",
+        "price": "$29",
+        "per": "/mo",
+        "cta": "Get Full Access",
+        "on": [
+          "Digital Twin and assistant with no plan limit",
+          "Versus 1 vs 1 comparator",
+          "Interview and rejection emails from templates",
+          "Candidates kept with no expiry by default",
+          "Everything in Starter"
+        ]
+      }
+    },
+    "faq": {
+      "eyebrow": "Answers",
+      "title": "Frequently Asked <acc>Questions</acc>",
+      "lede": "Everything you need to know about your new recruiting assistant.",
+      "items": [
+        {
+          "q": "Which artificial intelligence does VeeBot use?",
+          "a": "Gemini, from Google, analyzes and scores résumés. Groq answers the Digital Twin, the comparator and the assistant. If one provider is saturated, the request goes to the other."
+        },
+        {
+          "q": "How is the score calculated?",
+          "a": "With a 0 to 100 rubric by experience level, based on evidence: dates, metrics and context. It takes points off unexplained technology lists and missing dates. It is built for technical profiles."
+        },
+        {
+          "q": "Which files can I upload?",
+          "a": "PDFs up to 10 MB with selectable text, one at a time or in batches. A résumé scanned as an image can't be read yet."
+        },
+        {
+          "q": "Does the AI decide who to hire?",
+          "a": "No. It sorts, summarizes and suggests. Automatic rejection is off by default and only turns on if you choose it."
+        },
+        {
+          "q": "What is the “Digital Twin”?",
+          "a": "A simulation that answers in the first person using only what the résumé says. It helps prepare the interview; it doesn't replace the candidate."
+        },
+        {
+          "q": "Who can see my data?",
+          "a": "Each organization only accesses its own candidates and files. Résumé text is processed by Google (Gemini) and Groq, called from our server."
+        },
+        {
+          "q": "Can I write to candidates from VeeBot?",
+          "a": "Yes, on the Agency plan: you send interview or rejection emails from templates."
+        }
+      ]
     }
   }
 }

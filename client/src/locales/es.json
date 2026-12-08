@@ -231,6 +231,101 @@
       "wins": "{{name}} gana",
       "plan": "Disponible en el plan Agency",
       "cta": "Probar Versus AI"
+    },
+    "mission": {
+      "eyebrow": "Nuestra misión",
+      "title": "Que ningún buen perfil se pierda en una pila de PDFs.",
+      "lede": "Reclutar para equipos técnicos suele significar leer decenas de CVs distintos, copiar datos a una planilla y decidir con la memoria cansada. VeeBot hace la parte mecánica para que tu tiempo vaya a las personas.",
+      "pillars": [
+        {
+          "title": "Evidencia antes que palabras clave",
+          "text": "La rúbrica premia logros con fechas y métricas, y resta puntos a las listas de tecnologías sin contexto."
+        },
+        {
+          "title": "La decisión es de las personas",
+          "text": "La IA ordena, resume y sugiere. El descarte automático viene apagado."
+        },
+        {
+          "title": "Respuestas desde el CV",
+          "text": "El Digital Twin está instruido para responder con lo que figura en el CV. Prepara la entrevista; no la reemplaza."
+        },
+        {
+          "title": "Cada equipo en su espacio",
+          "text": "Candidatos y archivos separados por organización. La IA se llama solo desde el servidor."
+        }
+      ]
+    },
+    "pricing": {
+      "eyebrow": "Planes Simples",
+      "title": "Inversión Transparente",
+      "lede": "Sin tarifas ocultas. Comienza gratis y pasa a Agency cuando lo necesites.",
+      "starter": {
+        "name": "Starter",
+        "tagline": "Perfecto para probar la tecnología.",
+        "price": "$0",
+        "per": "/mes",
+        "cta": "Crear Cuenta Gratis",
+        "on": [
+          "Puntaje y resumen de cada CV",
+          "3 consultas al asistente de IA",
+          "3 mensajes con el Digital Twin",
+          "Candidatos guardados por 25 días"
+        ],
+        "off": [
+          "Sin comparador",
+          "Sin envío de correos"
+        ]
+      },
+      "agency": {
+        "tag": "Recomendado",
+        "name": "Agency",
+        "tagline": "Todas las funciones, sin límites de plan.",
+        "price": "$29",
+        "per": "/mes",
+        "cta": "Obtener Acceso Total",
+        "on": [
+          "Digital Twin y asistente sin límite de plan",
+          "Comparador Versus 1 vs 1",
+          "Correos de entrevista y rechazo desde plantillas",
+          "Candidatos guardados sin vencimiento por defecto",
+          "Todo lo del plan Starter"
+        ]
+      }
+    },
+    "faq": {
+      "eyebrow": "Resolver Dudas",
+      "title": "Preguntas <acc>Frecuentes</acc>",
+      "lede": "Todo lo que necesitas saber sobre tu nuevo asistente de reclutamiento.",
+      "items": [
+        {
+          "q": "¿Qué inteligencia artificial usa VeeBot?",
+          "a": "Gemini, de Google, analiza y puntúa los CVs. Groq responde el Digital Twin, el comparador y el asistente. Si un proveedor está saturado, la solicitud pasa al otro."
+        },
+        {
+          "q": "¿Cómo se calcula el puntaje?",
+          "a": "Con una rúbrica de 0 a 100 por niveles de experiencia, basada en evidencia: fechas, métricas y contexto. Resta puntos por listas de tecnologías sin explicar y por fechas faltantes. Está pensada para perfiles técnicos."
+        },
+        {
+          "q": "¿Qué archivos puedo subir?",
+          "a": "PDF de hasta 10 MB con texto seleccionable, de a uno o en lote. Un CV escaneado como imagen todavía no se puede leer."
+        },
+        {
+          "q": "¿La IA decide a quién contratar?",
+          "a": "No. Ordena, resume y sugiere. El descarte automático viene apagado y solo se activa si tú lo eliges."
+        },
+        {
+          "q": "¿En qué consiste el «Gemelo Digital»?",
+          "a": "Es una simulación que responde en primera persona usando solo lo que dice el CV. Sirve para preparar la entrevista; no reemplaza al candidato."
+        },
+        {
+          "q": "¿Quién puede ver mis datos?",
+          "a": "Cada organización accede solo a sus candidatos y archivos. El texto de los CVs lo procesan Google (Gemini) y Groq, llamados desde nuestro servidor."
+        },
+        {
+          "q": "¿Puedo escribir a los candidatos desde VeeBot?",
+          "a": "Sí, en el plan Agency: envías correos de entrevista o de rechazo a partir de plantillas."
+        }
+      ]
     }
   }
 }

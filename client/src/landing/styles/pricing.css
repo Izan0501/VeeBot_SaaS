@@ -1,0 +1,39 @@
+/* 6. Precios (prototipo: veebot.css → "6. Pricing"). Dos planes: Starter y Agency. Valores literales del prototipo, bajo `.vb`. */
+
+.vb .pr { padding:128px 0;background:var(--bg2);border-top:1px solid var(--line) }
+.vb .pr-h { text-align:center;margin-bottom:80px }
+.vb .pr-h .eyebrow { margin-bottom:24px;color:var(--accent);border-color:var(--accent-line) }
+.vb .pr-h h2 { font-size:clamp(36px,4vw,48px);font-weight:800;letter-spacing:-.03em;margin-bottom:24px }
+.vb .pr-h p { color:var(--ink3);font-size:18px;max-width:576px;margin:0 auto;line-height:1.5 }
+.vb .pr-g { display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;max-width:1152px;margin:0 auto }
+.vb .pc { background:var(--surface);border-radius:24px;padding:32px;border:1px solid var(--line);display:flex;flex-direction:column;box-shadow:var(--shadow);height:100% }
+.vb .pc h3 { font-size:24px;font-weight:700;margin-bottom:8px;letter-spacing:-.02em }
+.vb .pc>p { color:var(--ink3);font-size:14px;margin-bottom:32px }
+.vb .pc-v { font-size:48px;font-weight:800;letter-spacing:-.04em;margin-bottom:32px }
+.vb .pc-v small { font-size:20px;font-weight:500;color:var(--ink3);letter-spacing:0 }
+.vb .pc ul { display:flex;flex-direction:column;gap:20px;margin-bottom:40px;flex:1 }
+.vb .pc li { display:flex;align-items:center;gap:12px;font-size:14px;font-weight:500;color:var(--ink2) }
+.vb .pc li b { padding:4px;border-radius:50%;background:var(--surface2);font-size:12px;color:var(--ink2);display:block }
+.vb .pc li.off { color:var(--ink3);text-decoration:line-through;font-weight:400 }
+.vb .pc li.off b { background:transparent;border:1px solid var(--line);color:var(--ink3) }
+.vb .pc-b { width:100%;padding:16px;border-radius:16px;border:1px solid var(--line);font-weight:700;text-align:center;transition:background .2s,transform .15s }
+.vb .pc-b:hover { background:var(--surface2) }
+.vb .pc-b:active { transform:scale(.97) }
+.vb .pa { position:relative;background:#0B2530;color:#fff;border-radius:35px;padding:40px;display:flex;flex-direction:column;height:100%;overflow:hidden;box-shadow:0 40px 70px -30px rgba(11,37,48,.65) }
+.vb .pa-tag { position:absolute;top:0;right:0;background:#E8702A;color:#fff;font-size:10px;font-weight:800;padding:8px 16px;border-radius:0 0 0 16px;text-transform:uppercase;letter-spacing:.1em }
+.vb .pa h3 { font-size:30px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:8px;letter-spacing:-.024em }
+.vb .pa h3 .i { color:#F6B23C;fill:#F6B23C;font-size:24px }
+.vb .pa>p { color:#9FC6C4;font-size:14px;margin-bottom:32px }
+.vb .pa-v { font-size:60px;font-weight:800;letter-spacing:-.045em;margin-bottom:32px;line-height:1 }
+.vb .pa-v small { font-size:18px;font-weight:400;color:#9DB4BA;letter-spacing:0 }
+.vb .pa-hr { height:1px;background:#274552;margin-bottom:32px }
+.vb .pa ul { display:flex;flex-direction:column;gap:20px;margin-bottom:40px;flex:1 }
+.vb .pa li { display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700 }
+.vb .pa li b { padding:4px;border-radius:50%;background:#4FD6BF;color:#04231F;font-size:14px;display:block }
+.vb .pa li .i { stroke-width:3.5 }
+.vb .pa-b { width:100%;padding:20px;border-radius:16px;background:#fff;color:#0B2530;font-weight:800;font-size:18px;display:flex;justify-content:center;align-items:center;gap:12px;transition:transform .15s }
+.vb .pa-b:hover { transform:scale(1.02) }
+.vb .pa-b:active { transform:scale(.98) }
+.vb .pa-b .i { font-size:20px;color:#0B7A75 }
+.dark .vb .pa { border: 1px solid #2A5462; }
+@media (max-width: 1023px) { .vb .pr-g { grid-template-columns: minmax(0, 1fr); } }

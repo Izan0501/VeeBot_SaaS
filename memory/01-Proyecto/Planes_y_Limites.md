@@ -32,6 +32,9 @@ tags: [veebot, planes, cuotas, producto]
 > 3. Exportación: gratis (código) o solo premium (Landing).
 > 4. Bajada de agency a starter: los candidatos creados con agency tienen `expires_at` null y no vencen nunca. ¿Se les recalcula la retención de starter o se conservan? ([[Cron_y_Retencion]])
 >
+> [!note] Qué muestra la landing desde M7 (2026-12-07)
+> La landing nueva solo promete lo que la base impone: 3 consultas al asistente y 3 mensajes con el Twin, retención de 25 días, comparador y correos solo en Agency. **No dice** "5 CVs al mes", "sin exportación" ni nombra un canal de soporte, porque son las decisiones 1 y 3 de arriba y el canal está sin confirmar. Cuando se decida, es cambiar `landing.pricing.*` ([[Landing_Motor3D]] → M7).
+>
 > Cambiar un límite es un `UPDATE` sobre [[Tabla_Plan_Entitlements]], sin tocar código: [[Cuota_Atomica]].
 
 ## Techo real: la cuota del proveedor de IA (medido el 2026-09-16)

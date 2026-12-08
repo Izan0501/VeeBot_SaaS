@@ -2,7 +2,7 @@
 tipo: adr
 dominio: frontend
 estado: propuesto
-rama: refactor/m6-digital-twin
+rama: refactor/m7-pricing-faq-mission
 actualizado: 2026-12-07
 tags: [veebot, adr, frontend, landing, particulas, rendimiento]
 ---
@@ -33,6 +33,9 @@ Una forma puede declarar `sides: true` (la de *versus*): el color de cada partí
 - **Regulador por umbral**: cada partícula tiene un umbral uniforme en [0, 1) y se dibuja si es menor que la calidad. Antes se recortaba el final de cada grupo de color; con formas cuyo color depende del rasgo, eso borra rasgos enteros (las pupilas, los anteojos). Al subir la calidad, las partículas que vuelven se ubican en su objetivo.
 - **Estilos ordenados por color**: los puntos de la cabeza se asignan a las partículas ordenados por color, así el motor cambia de estilo unas pocas veces por cuadro en vez de en cada partícula.
 - **Estado compartido** (`field/twin.ts`): el guion DOM de la escena escribe un objeto mutable por cuadro y la cabeza lo lee; no pasa nada por React.
+
+## Formas de cierre (M7)
+`mark` (la "V" de VeeBot: dos brazos que convergen a la derecha del texto de la misión) y `calm` (deriva a media velocidad y menos opacidad, para precios y preguntas frecuentes) son formas sin estado propio: solo parámetros por partícula y una `at` sin asignaciones. Con ellas el campo cubre toda la landing salvo el pie (la forma del robot llega en M8).
 
 ## Alternativas descartadas
 - **WebGL (Points) en el canvas 3D.** Mezcla el costo del fondo con el del modelo, obliga a un segundo pase por vista y no ahorra nada: el cuello de botella son las ~4 000 llamadas de dibujo en CPU, que en 2D se reparten bien por lotes. Se revisa si algún tier real no llega a 60 fps.

@@ -9,7 +9,9 @@
 /* Solo mientras el campo está vivo (`<html data-field>`): sin él, las secciones siguen opacas como en M3. */
 :root[data-field] .vb .hero,
 :root[data-field] .vb .cmp { background: transparent; }
+:root[data-field] .vb .fq { background: transparent; }
 :root[data-field] .vb .data,
-:root[data-field] .vb .ana { background: color-mix(in srgb, var(--bg2) 42%, transparent); border-color: color-mix(in srgb, var(--line) 55%, transparent); }
+:root[data-field] .vb .ana,
+:root[data-field] .vb .pr { background: color-mix(in srgb, var(--bg2) 42%, transparent); border-color: color-mix(in srgb, var(--line) 55%, transparent); }
 /* La ola del hero era el borde curvo hacia la sección siguiente (opaca): con fondo translúcido no tiene sentido. */
 :root[data-field] .vb .wave { display: none; }
