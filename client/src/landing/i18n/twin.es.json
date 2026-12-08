@@ -1,0 +1,310 @@
+{
+  "eyebrow": "Digital Twin",
+  "title": "Pregúntale <acc>al CV</acc>",
+  "lede": "Conversa con una simulación del candidato que responde en primera persona, <strong>solo con lo que dice su CV</strong>. Si algo no figura, lo dice.",
+  "cv": {
+    "label": "CV de ejemplo",
+    "pages": "2 páginas"
+  },
+  "note": "Simulación con un CV de ejemplo y un avatar abstracto: no representa a nadie. El resaltado ilustra de qué fragmento del CV sale cada respuesta.",
+  "pick": "Candidato de ejemplo",
+  "chat": {
+    "label": "Entrevista simulada con el Digital Twin",
+    "sub": "Entrevista simulada · solo su CV",
+    "chip": "AI TWIN",
+    "you": "Tú",
+    "sim": "{{first}} · simulación",
+    "ask": "Pruébalo tú",
+    "none": "Sin respaldo en el CV · no se afirma",
+    "ghost": "{{label}} · no figura"
+  },
+  "cands": [
+    {
+      "name": "María González",
+      "first": "María",
+      "role": "Senior Frontend Engineer",
+      "file": "cv_maria_gonzalez.pdf",
+      "tags": [
+        {
+          "t": "React",
+          "k": [
+            "react"
+          ]
+        },
+        {
+          "t": "TypeScript",
+          "k": [
+            "typescript"
+          ]
+        },
+        {
+          "t": "Three.js",
+          "k": [
+            "three.js"
+          ]
+        },
+        {
+          "t": "GraphQL",
+          "k": [
+            "graphql"
+          ]
+        },
+        {
+          "t": "Nimbus",
+          "k": [
+            "nimbus",
+            "frontend lead"
+          ]
+        },
+        {
+          "t": "Visor 3D",
+          "k": [
+            "visor de producto"
+          ]
+        },
+        {
+          "t": "Open source",
+          "k": [
+            "open source"
+          ]
+        },
+        {
+          "t": "Inglés C1",
+          "k": [
+            "c1"
+          ]
+        }
+      ],
+      "pass": [
+        [
+          "Frontend Lead · Nimbus",
+          "2021–2024",
+          "React, TypeScript, Three.js y GraphQL en el equipo de visualización."
+        ],
+        [
+          "Visor 3D de producto",
+          "",
+          "Más de 3 millones de usuarios activos. Colaboradora de proyectos open source."
+        ],
+        [
+          "Educación e idiomas",
+          "",
+          "Ingeniería en Sistemas · Inglés C1"
+        ]
+      ],
+      "qa": [
+        {
+          "q": "¿Con qué tecnologías trabajaste en tu último puesto?",
+          "a": "Principalmente React y TypeScript, con Three.js para visualización y GraphQL en la capa de datos. Fue en Nimbus, entre 2021 y 2024.",
+          "src": 0,
+          "hl": [
+            "React",
+            "TypeScript",
+            "Three.js",
+            "GraphQL",
+            "Nimbus",
+            "2021",
+            "2024"
+          ]
+        },
+        {
+          "q": "¿Qué resultado concreto destacarías?",
+          "a": "Construí un visor de producto que hoy usan más de 3 millones de personas, y sigo colaborando en proyectos open source.",
+          "src": 1,
+          "hl": [
+            "visor de producto",
+            "3 millones",
+            "open source"
+          ]
+        },
+        {
+          "q": "¿Lideraste un equipo?",
+          "a": "En mi CV no figura experiencia liderando equipos, así que no puedo afirmarlo.",
+          "src": -1,
+          "hl": [],
+          "gh": "Liderazgo de equipos"
+        }
+      ],
+      "extra": [
+        {
+          "q": "¿Cuánto tiempo estuviste en Nimbus?",
+          "a": "Desde 2021 hasta 2024, como Frontend Lead del equipo de visualización.",
+          "src": 0,
+          "hl": [
+            "2021",
+            "2024",
+            "Frontend Lead"
+          ]
+        },
+        {
+          "q": "¿Dónde estudiaste?",
+          "a": "Estudié Ingeniería en Sistemas y mi nivel de inglés es C1.",
+          "src": 2,
+          "hl": [
+            "Ingeniería en Sistemas",
+            "C1"
+          ]
+        },
+        {
+          "q": "¿Hablas francés?",
+          "a": "En mi CV no figura el francés, así que no puedo afirmarlo.",
+          "src": -1,
+          "hl": [],
+          "gh": "Francés"
+        }
+      ],
+      "sr": "Entrevista simulada con una candidata de ejemplo. Las respuestas se apoyan solo en lo que figura en su CV; cuando algo no figura, el gemelo lo dice y no lo afirma. Ejemplo: a la pregunta por las tecnologías de su último puesto responde que trabajó con React, TypeScript, Three.js y GraphQL en Nimbus entre 2021 y 2024; a la pregunta por si lideró un equipo responde que en su CV no figura esa experiencia, así que no puede afirmarlo."
+    },
+    {
+      "name": "Carlos Reyes",
+      "first": "Carlos",
+      "role": "Full Stack Developer",
+      "file": "cv_carlos_reyes.pdf",
+      "tags": [
+        {
+          "t": "Node.js",
+          "k": [
+            "node.js"
+          ]
+        },
+        {
+          "t": "React",
+          "k": [
+            "react"
+          ]
+        },
+        {
+          "t": "AWS",
+          "k": [
+            "aws"
+          ]
+        },
+        {
+          "t": "Docker",
+          "k": [
+            "docker"
+          ]
+        },
+        {
+          "t": "500 mil usuarios",
+          "k": [
+            "500 mil usuarios"
+          ]
+        },
+        {
+          "t": "Costos −40 %",
+          "k": [
+            "40 %"
+          ]
+        },
+        {
+          "t": "Equipo de 8",
+          "k": [
+            "equipo de 8"
+          ]
+        },
+        {
+          "t": "Inglés B2",
+          "k": [
+            "b2"
+          ]
+        }
+      ],
+      "pass": [
+        [
+          "Full Stack Developer · Orbita",
+          "2020–2024",
+          "Node.js, React, AWS y Docker en una plataforma de pagos."
+        ],
+        [
+          "Infraestructura para 500 mil usuarios diarios",
+          "",
+          "Líder de un equipo de 8 personas. Costos de nube reducidos un 40 %."
+        ],
+        [
+          "Educación e idiomas",
+          "",
+          "Ingeniería Informática · Inglés B2"
+        ]
+      ],
+      "qa": [
+        {
+          "q": "¿Con qué tecnologías trabajaste en tu último puesto?",
+          "a": "Sobre todo Node.js y React, desplegados en AWS con Docker. Fue en Orbita, entre 2020 y 2024.",
+          "src": 0,
+          "hl": [
+            "Node.js",
+            "React",
+            "AWS",
+            "Docker",
+            "Orbita",
+            "2020",
+            "2024"
+          ]
+        },
+        {
+          "q": "¿Qué resultado concreto destacarías?",
+          "a": "Diseñé la infraestructura que hoy soporta 500 mil usuarios diarios y reduje los costos de nube un 40 %.",
+          "src": 1,
+          "hl": [
+            "500 mil usuarios diarios",
+            "40 %"
+          ]
+        },
+        {
+          "q": "¿Trabajaste con Kubernetes?",
+          "a": "En mi CV no figura Kubernetes, así que no puedo afirmarlo.",
+          "src": -1,
+          "hl": [],
+          "gh": "Kubernetes"
+        }
+      ],
+      "extra": [
+        {
+          "q": "¿Qué tamaño tenía tu equipo?",
+          "a": "Lideré un equipo de 8 personas.",
+          "src": 1,
+          "hl": [
+            "equipo de 8 personas"
+          ]
+        },
+        {
+          "q": "¿Qué tipo de plataforma era?",
+          "a": "Era una plataforma de pagos, en Orbita.",
+          "src": 0,
+          "hl": [
+            "plataforma de pagos",
+            "Orbita"
+          ]
+        },
+        {
+          "q": "¿Hablas inglés?",
+          "a": "Sí, mi nivel de inglés es B2.",
+          "src": 2,
+          "hl": [
+            "B2"
+          ]
+        }
+      ],
+      "sr": "Entrevista simulada con un candidato de ejemplo. Las respuestas se apoyan solo en lo que figura en su CV; cuando algo no figura, el gemelo lo dice y no lo afirma. Ejemplo: a la pregunta por las tecnologías de su último puesto responde que trabajó con Node.js, React, AWS y Docker en Orbita entre 2020 y 2024; a la pregunta por Kubernetes responde que en su CV no figura, así que no puede afirmarlo."
+    }
+  ],
+  "features": [
+    {
+      "title": "Respuestas desde el CV",
+      "text": "El CV se divide en fragmentos y, para cada pregunta, se recuperan los más cercanos por significado. El gemelo responde con ellos."
+    },
+    {
+      "title": "Groq responde",
+      "text": "El gemelo, el comparador y el asistente del panel corren en Groq, con Gemini de respaldo."
+    },
+    {
+      "title": "Cola con reintentos",
+      "text": "Los CVs se puntúan en segundo plano. Si un proveedor se satura responde el otro; si los dos, la cola espera y reintenta."
+    },
+    {
+      "title": "Cada equipo en su espacio",
+      "text": "Cada organización accede solo a sus candidatos y archivos. La IA se llama desde el servidor, nunca desde el navegador."
+    }
+  ]
+}

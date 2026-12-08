@@ -2,7 +2,7 @@ import React from 'react';
 import FieldZone        from '../landing/field/FieldZone';
 import Hero             from '../landing/sections/Hero';
 import DataSection      from '../landing/sections/DataSection';
-import DigitalTwinSection from '../components/landing/DigitalTwinSection';
+import DigitalTwinSection from '../landing/sections/DigitalTwinSection';
 import ComparatorSection  from '../landing/sections/ComparatorSection';
 import MetricsSection   from '../landing/sections/MetricsSection';
 import Deferred         from '../landing/sections/Deferred';
@@ -29,7 +29,7 @@ const LandingPage = () => {
       <FieldZone state="versus"><ComparatorSection /></FieldZone>
 
       {/* 5. Digital Twin */}
-      <Deferred><DigitalTwinSection /></Deferred>
+      <FieldZone state="head"><DigitalTwinSection /></FieldZone>
 
       {/* 6. Pricing */}
       <Deferred><Pricing /></Deferred>

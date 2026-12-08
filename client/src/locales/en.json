@@ -287,6 +287,316 @@
       "wins": "{{name}} wins",
       "plan": "Available on the Agency plan",
       "cta": "Try Versus AI"
+    },
+    "twin": {
+      "eyebrow": "Digital Twin",
+      "title": "Ask <acc>the résumé</acc>",
+      "lede": "Talk to a simulation of the candidate that answers in the first person, <strong>only with what their résumé says</strong>. If something isn't there, it says so.",
+      "cv": {
+        "label": "Sample résumé",
+        "pages": "2 pages"
+      },
+      "note": "A simulation with a sample résumé and an abstract avatar: it doesn't represent anyone. The highlighting illustrates which part of the résumé each answer comes from.",
+      "pick": "Sample candidate",
+      "chat": {
+        "label": "Simulated interview with the Digital Twin",
+        "sub": "Simulated interview · résumé only",
+        "chip": "AI TWIN",
+        "you": "You",
+        "sim": "{{first}} · simulation",
+        "ask": "Try it yourself",
+        "none": "Not backed by the résumé · not claimed",
+        "ghost": "{{label}} · not in résumé"
+      },
+      "cands": [
+        {
+          "name": "María González",
+          "first": "María",
+          "role": "Senior Frontend Engineer",
+          "file": "cv_maria_gonzalez.pdf",
+          "tags": [
+            {
+              "t": "React",
+              "k": [
+                "react"
+              ]
+            },
+            {
+              "t": "TypeScript",
+              "k": [
+                "typescript"
+              ]
+            },
+            {
+              "t": "Three.js",
+              "k": [
+                "three.js"
+              ]
+            },
+            {
+              "t": "GraphQL",
+              "k": [
+                "graphql"
+              ]
+            },
+            {
+              "t": "Nimbus",
+              "k": [
+                "nimbus",
+                "frontend lead"
+              ]
+            },
+            {
+              "t": "3D viewer",
+              "k": [
+                "product viewer"
+              ]
+            },
+            {
+              "t": "Open source",
+              "k": [
+                "open source"
+              ]
+            },
+            {
+              "t": "English C1",
+              "k": [
+                "c1"
+              ]
+            }
+          ],
+          "pass": [
+            [
+              "Frontend Lead · Nimbus",
+              "2021–2024",
+              "React, TypeScript, Three.js and GraphQL on the visualization team."
+            ],
+            [
+              "3D product viewer",
+              "",
+              "More than 3 million active users. Contributor to open source projects."
+            ],
+            [
+              "Education and languages",
+              "",
+              "Systems Engineering · English C1"
+            ]
+          ],
+          "qa": [
+            {
+              "q": "Which technologies did you work with in your last role?",
+              "a": "Mainly React and TypeScript, with Three.js for visualization and GraphQL in the data layer. It was at Nimbus, between 2021 and 2024.",
+              "src": 0,
+              "hl": [
+                "React",
+                "TypeScript",
+                "Three.js",
+                "GraphQL",
+                "Nimbus",
+                "2021",
+                "2024"
+              ]
+            },
+            {
+              "q": "What concrete result would you highlight?",
+              "a": "I built a product viewer that more than 3 million people use today, and I keep contributing to open source projects.",
+              "src": 1,
+              "hl": [
+                "product viewer",
+                "3 million",
+                "open source"
+              ]
+            },
+            {
+              "q": "Did you lead a team?",
+              "a": "My résumé doesn't show experience leading teams, so I can't claim it.",
+              "src": -1,
+              "hl": [],
+              "gh": "Team leadership"
+            }
+          ],
+          "extra": [
+            {
+              "q": "How long were you at Nimbus?",
+              "a": "From 2021 to 2024, as Frontend Lead of the visualization team.",
+              "src": 0,
+              "hl": [
+                "2021",
+                "2024",
+                "Frontend Lead"
+              ]
+            },
+            {
+              "q": "Where did you study?",
+              "a": "I studied Systems Engineering and my English level is C1.",
+              "src": 2,
+              "hl": [
+                "Systems Engineering",
+                "C1"
+              ]
+            },
+            {
+              "q": "Do you speak French?",
+              "a": "French isn't in my résumé, so I can't claim it.",
+              "src": -1,
+              "hl": [],
+              "gh": "French"
+            }
+          ],
+          "sr": "Simulated interview with a sample candidate. Answers rely only on what her résumé says; when something isn't there, the twin says so and doesn't claim it. Example: asked about the technologies in her last role, she answers that she worked with React, TypeScript, Three.js and GraphQL at Nimbus between 2021 and 2024; asked whether she led a team, she answers that her résumé doesn't show that experience, so she can't claim it."
+        },
+        {
+          "name": "Carlos Reyes",
+          "first": "Carlos",
+          "role": "Full Stack Developer",
+          "file": "cv_carlos_reyes.pdf",
+          "tags": [
+            {
+              "t": "Node.js",
+              "k": [
+                "node.js"
+              ]
+            },
+            {
+              "t": "React",
+              "k": [
+                "react"
+              ]
+            },
+            {
+              "t": "AWS",
+              "k": [
+                "aws"
+              ]
+            },
+            {
+              "t": "Docker",
+              "k": [
+                "docker"
+              ]
+            },
+            {
+              "t": "500k users",
+              "k": [
+                "500 thousand daily users"
+              ]
+            },
+            {
+              "t": "Costs −40 %",
+              "k": [
+                "40 %"
+              ]
+            },
+            {
+              "t": "Team of 8",
+              "k": [
+                "team of 8"
+              ]
+            },
+            {
+              "t": "English B2",
+              "k": [
+                "b2"
+              ]
+            }
+          ],
+          "pass": [
+            [
+              "Full Stack Developer · Orbita",
+              "2020–2024",
+              "Node.js, React, AWS and Docker on a payments platform."
+            ],
+            [
+              "Infrastructure for 500 thousand daily users",
+              "",
+              "Led a team of 8 people. Cloud costs cut by 40 %."
+            ],
+            [
+              "Education and languages",
+              "",
+              "Computer Engineering · English B2"
+            ]
+          ],
+          "qa": [
+            {
+              "q": "Which technologies did you work with in your last role?",
+              "a": "Mostly Node.js and React, deployed on AWS with Docker. It was at Orbita, between 2020 and 2024.",
+              "src": 0,
+              "hl": [
+                "Node.js",
+                "React",
+                "AWS",
+                "Docker",
+                "Orbita",
+                "2020",
+                "2024"
+              ]
+            },
+            {
+              "q": "What concrete result would you highlight?",
+              "a": "I designed the infrastructure that now serves 500 thousand daily users and cut cloud costs by 40 %.",
+              "src": 1,
+              "hl": [
+                "500 thousand daily users",
+                "40 %"
+              ]
+            },
+            {
+              "q": "Did you work with Kubernetes?",
+              "a": "Kubernetes isn't in my résumé, so I can't claim it.",
+              "src": -1,
+              "hl": [],
+              "gh": "Kubernetes"
+            }
+          ],
+          "extra": [
+            {
+              "q": "How big was your team?",
+              "a": "I led a team of 8 people.",
+              "src": 1,
+              "hl": [
+                "team of 8 people"
+              ]
+            },
+            {
+              "q": "What kind of platform was it?",
+              "a": "It was a payments platform, at Orbita.",
+              "src": 0,
+              "hl": [
+                "payments platform",
+                "Orbita"
+              ]
+            },
+            {
+              "q": "Do you speak English?",
+              "a": "Yes, my English level is B2.",
+              "src": 2,
+              "hl": [
+                "B2"
+              ]
+            }
+          ],
+          "sr": "Simulated interview with a sample candidate. Answers rely only on what his résumé says; when something isn't there, the twin says so and doesn't claim it. Example: asked about the technologies in his last role, he answers that he worked with Node.js, React, AWS and Docker at Orbita between 2020 and 2024; asked about Kubernetes, he answers that it isn't in his résumé, so he can't claim it."
+        }
+      ],
+      "features": [
+        {
+          "title": "Answers from the résumé",
+          "text": "The résumé is split into fragments and, for each question, the closest ones by meaning are retrieved. The twin answers with them."
+        },
+        {
+          "title": "Groq answers",
+          "text": "The twin, the comparator and the dashboard assistant run on Groq, with Gemini as a backup."
+        },
+        {
+          "title": "Queue with retries",
+          "text": "Résumés are scored in the background. If one provider is saturated the other answers; if both are, the queue waits and retries."
+        },
+        {
+          "title": "Every team in its own space",
+          "text": "Each organization only accesses its own candidates and files. AI is called from the server, never from the browser."
+        }
+      ]
     }
   }
 }
