@@ -100,7 +100,7 @@
     },
     "mac": {
       "title": "Measure what matters. <acc>Scale your team.</acc>",
-      "lede": "Real-time metrics on AI accuracy, time saved and the pipeline of processed candidates.",
+      "lede": "Candidates, analytics, digital twins and comparisons in a single panel.",
       "figure": "MacBook showing VeeBot's dashboard screens",
       "steps": [
         "Candidates",
@@ -108,18 +108,6 @@
         "Digital Twin AI",
         "Compare CVs"
       ],
-      "bento": {
-        "accuracyTag": "AI Match Accuracy",
-        "accuracyText": "Average semantic alignment with your job descriptions.",
-        "speedTag": "Speed",
-        "speedText": "Time-to-hire saved per position.",
-        "before": "Before (Manual)",
-        "after": "Now (VeeBot)",
-        "engineTag": "Llama 3.3 Engine",
-        "processed": "Processed Candidates",
-        "processedText": "Over 500,000 résumés analyzed into structured data.",
-        "scaleMax": "8.5k Processed"
-      },
       "side": {
         "groups": {
           "dashboard": "Dashboard",
@@ -220,6 +208,62 @@
         "verdictTitle": "AI Verdict",
         "verdict": "\"María González is the better fit: she combines scale-up experience with a portfolio of 3M users. Carlos Reyes brings more on infrastructure and team leadership.\"",
         "suggested": "Suggested Winner: María González"
+      }
+    },
+    "score": {
+      "title": "A score that <acc>can be explained.</acc>",
+      "lede": "<strong>Gemini</strong> audits every technical résumé against the same rubric. Only what is backed by dates, metrics and context counts: it never assumes skills.",
+      "levels": [
+        {
+          "name": "Trainee",
+          "text": "Personal projects, courses or certificates. No production experience."
+        },
+        {
+          "name": "Junior",
+          "text": "One or two years, generically described tasks and no impact metrics."
+        },
+        {
+          "name": "Semi-senior",
+          "text": "Two to four years. Solves problems and names tools in context."
+        },
+        {
+          "name": "Senior",
+          "text": "Four years or more: technical leadership, architecture and business metrics."
+        },
+        {
+          "name": "Staff",
+          "text": "Organization-wide impact, large scale and cross-team standards."
+        }
+      ],
+      "decide": {
+        "title": "You decide where the line is.",
+        "label": "Minimum score for high potential",
+        "auto": "Automatically reject anyone who lands in low potential (off by default)",
+        "note": "Sample candidates. Medium band: the 20 points below your threshold.",
+        "status": {
+          "hi": "High potential",
+          "mid": "Medium potential",
+          "lo": "Low potential",
+          "out": "Rejected"
+        }
+      },
+      "penalties": {
+        "title": "What takes points off.",
+        "items": [
+          {
+            "value": "−15",
+            "text": "Listing twenty or more technologies without saying where they were used."
+          },
+          {
+            "value": "−20",
+            "text": "Experience without clear dates."
+          },
+          {
+            "value": "max. 10",
+            "text": "Non-technical profiles: the rubric is built for technical searches."
+          }
+        ],
+        "outro": "For every résumé you get the detected role, the score, the backed skills and a three-line summary of strengths and gaps. The AI ranks; <strong>the decision is yours.</strong>"
       }
     }
   }

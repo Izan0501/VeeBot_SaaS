@@ -7,7 +7,7 @@ import type { ControllerFactory } from './engine/Stage';
 import { heroController } from './controllers/hero';
 import { macController } from './controllers/mac';
 
-/** Un controlador por etapa (M4 suma el comparador). */
+/** Un controlador por etapa (M5 suma el comparador). */
 const controllers: Record<string, ControllerFactory> = { hero: heroController, mac: macController };
 
 export default function Scene3D({ quality, onContextFail }: { quality: QualityConfig; onContextFail: () => void }) {

@@ -100,7 +100,7 @@
     },
     "mac": {
       "title": "Mide lo que importa. <acc>Escala tu equipo.</acc>",
-      "lede": "Métricas en tiempo real sobre la precisión de la IA, el tiempo ahorrado y el pipeline de candidatos procesados.",
+      "lede": "Candidatos, analíticas, gemelos digitales y comparaciones en un mismo panel.",
       "figure": "MacBook con las pantallas del dashboard de VeeBot",
       "steps": [
         "Candidatos",
@@ -108,18 +108,6 @@
         "Digital Twin AI",
         "Comparar CVs"
       ],
-      "bento": {
-        "accuracyTag": "Precisión del Match IA",
-        "accuracyText": "Alineación semántica promedio con tus Job Descriptions.",
-        "speedTag": "Velocidad",
-        "speedText": "Tiempo de contratación ahorrado por posición.",
-        "before": "Antes (Manual)",
-        "after": "Ahora (VeeBot)",
-        "engineTag": "Motor Llama 3.3",
-        "processed": "Candidatos Procesados",
-        "processedText": "Más de 500,000 currículums analizados estructuradamente.",
-        "scaleMax": "8.5k Procesados"
-      },
       "side": {
         "groups": {
           "dashboard": "Dashboard",

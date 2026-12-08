@@ -1,26 +1,29 @@
 // Sección 3, Métricas (prototipo: sección `#analytics` de Main.dc.html). Encabezado, MacBook fija durante el
-// recorrido y su cierre (`screens/macMetrics`) con el dashboard (sidebar nuevo, decisión 7) y bento de cifras. El dashboard va en un chunk diferido:
+// recorrido y su cierre (`screens/macMetrics`) con el dashboard (sidebar nuevo, decisión 7) y, debajo, "Así puntúa"
+// (`ScoreBlock`), que reemplazó al bento de cifras. El dashboard y "Así puntúa" van en chunks diferidos: el dashboard
 // está oculto hasta que el motor lo revela (o, sin WebGL, se muestra plano con tamaño fijo).
 
-import { Brain, Clock, Target } from 'lucide-react';
-import { lazy, Suspense, useRef, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import StageSlot from '../engine/StageSlot';
 import { useReveal } from '../engine/useReveal';
+import { afterLoadIdle } from '../engine/idle';
 import { MAC_PIN_VH, MAC_TOUR_END } from '../screens/macMetrics';
 import '../styles/tokens.css';
 import '../styles/landing.css';
 import '../styles/metrics.css';
 
 const DashMac = lazy(() => import('../screens/DashMac'));
-
-/** Alturas de las barras de precisión (prototipo). */
-const BARS = ['40%', '60%', '45%', '80%', '55%', '90%', '75%', '100%'];
+/** Si el chunk no llega (red cortada), el bloque se omite: un `lazy` que falla sin captura desmontaría toda la landing. */
+const ScoreBlock = lazy(() => import('./ScoreBlock').catch(() => ({ default: () => <></> })));
 
 export default function MetricsSection() {
   const { t } = useTranslation();
   const root = useRef<HTMLDivElement>(null);
   useReveal(root);
+  // "Así puntúa" se pide cuando la página terminó de cargar y el hilo está ocioso: está varias pantallas más abajo.
+  const [score, setScore] = useState(false);
+  useEffect(() => afterLoadIdle(() => setScore(true)), []);
   const steps = t('landing.mac.steps', { returnObjects: true }) as string[];
 
   return (
@@ -46,41 +49,14 @@ export default function MetricsSection() {
           </div>
         </StageSlot>
 
-        <div className="vwrap">
-          <div className="bento">
-            <div className="bc b1 rv">
-              <div>
-                <span className="bc-tag"><Target className="i" />{t('landing.mac.bento.accuracyTag')}</span>
-                <h3>94.8%</h3>
-                <p>{t('landing.mac.bento.accuracyText')}</p>
-              </div>
-              <div className="bc-bars" aria-hidden="true">{BARS.map((h, i) => <div key={i} style={{ '--h': h } as CSSProperties}><i /></div>)}</div>
-            </div>
-            <div className="bc rv" style={{ '--dl': '120ms' } as CSSProperties}>
-              <div>
-                <span className="bc-tag w"><Clock className="i" />{t('landing.mac.bento.speedTag')}</span>
-                <h3>-70%</h3>
-                <p>{t('landing.mac.bento.speedText')}</p>
-              </div>
-              <div className="sp" aria-hidden="true">
-                <div><i /></div>
-                <div className="n"><i /></div>
-                <p><span>{t('landing.mac.bento.before')}</span><span>{t('landing.mac.bento.after')}</span></p>
-              </div>
-            </div>
-            <div className="bc b3 rv" style={{ '--dl': '200ms' } as CSSProperties}>
-              <div>
-                <span className="bc-tag"><Brain className="i" />{t('landing.mac.bento.engineTag')}</span>
-                <h4>{t('landing.mac.bento.processed')}</h4>
-                <p>{t('landing.mac.bento.processedText')}</p>
-              </div>
-              <div className="b3-r">
-                <div className="b3-t"><i /></div>
-                <div className="b3-l"><span>0</span><span>{t('landing.mac.bento.scaleMax')}</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* "Así puntúa": chunk diferido. El hueco reserva su alto para que la página no cambie de largo al llegar. */}
+        {score ? (
+          <Suspense fallback={<div className="vwrap sc-ph" aria-hidden="true" />}>
+            <ScoreBlock />
+          </Suspense>
+        ) : (
+          <div className="vwrap sc-ph" aria-hidden="true" />
+        )}
       </section>
     </div>
   );

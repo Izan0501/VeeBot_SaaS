@@ -32,12 +32,12 @@ aliases: [Home, Inicio, Mapa VeeBot]
 - [[Arquitectura_Backend]]: capas de `server/` (core, domain, integrations, repositories), reglas y tests.
 - [[Contrato_API_Compat]]: respuestas que el backend reescrito mantiene para el frontend actual.
 - [[Frontend_Paginas]]: páginas React, APIs que usan y datos.
-- [[Landing_Motor3D]]: motor 3D de la landing (canvas único, tiers, módulos M0–M7).
+- [[Landing_Motor3D]]: motor 3D y fondo de partículas de la landing (canvas único, tiers, módulos M0–M8).
 - [[Variables_Entorno]]: nombres de variables (nunca valores).
 - [[Planes_y_Limites]]: planes, cuotas y decisiones de producto pendientes.
 
 ## 2 · Decisiones (ADR)
-[[ADR_01_Supabase_Auth]] · [[ADR_02_Tenant_Obligatorio]] · [[ADR_03_Plan_vs_Rol]] · [[ADR_04_Visibilidad_Pool_Chats_Privados]] · [[ADR_05_IA_Solo_Backend]] · [[ADR_06_FKs_Compuestas]] · [[ADR_07_Estado_Descompuesto]] · [[ADR_08_Postgres_Fuente_de_Verdad]] · [[ADR_09_Settings_por_Tenant]] · [[ADR_10_Esquemas]] · [[ADR_11_Claves_y_JWT]] · [[ADR_12_Nomenclatura]] · [[ADR_13_Acceso_Datos_Backend]] · [[ADR_14_Auth_Proxy_Transitorio]] · [[ADR_15_Proveedor_IA_Multi]] · [[ADR_16_Motor_3D_Landing]] · [[ADR_17_Motor_3D_Sin_R3F]]
+[[ADR_01_Supabase_Auth]] · [[ADR_02_Tenant_Obligatorio]] · [[ADR_03_Plan_vs_Rol]] · [[ADR_04_Visibilidad_Pool_Chats_Privados]] · [[ADR_05_IA_Solo_Backend]] · [[ADR_06_FKs_Compuestas]] · [[ADR_07_Estado_Descompuesto]] · [[ADR_08_Postgres_Fuente_de_Verdad]] · [[ADR_09_Settings_por_Tenant]] · [[ADR_10_Esquemas]] · [[ADR_11_Claves_y_JWT]] · [[ADR_12_Nomenclatura]] · [[ADR_13_Acceso_Datos_Backend]] · [[ADR_14_Auth_Proxy_Transitorio]] · [[ADR_15_Proveedor_IA_Multi]] · [[ADR_16_Motor_3D_Landing]] · [[ADR_17_Motor_3D_Sin_R3F]] · [[ADR_18_Campo_Particulas_Fondo]]
 
 ## 3 · Estado actual (MongoDB)
 [[Mongo_tenants]] · [[Mongo_users]] · [[Mongo_candidates]] · [[Mongo_chats]] · [[Mongo_twins_chat]] · [[Mongo_user_usage]] · [[Pinecone_Actual]] · [[Gemini_Actual]] · [[Email_Actual]]
