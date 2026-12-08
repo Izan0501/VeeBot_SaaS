@@ -2,7 +2,7 @@
 tipo: git
 dominio: git
 estado: vigente
-rama: refactor/m5-comparator
+rama: refactor/m6-digital-twin
 actualizado: 2026-12-07
 tags: [veebot, git, ramas]
 ---
@@ -15,13 +15,14 @@ tags: [veebot, git, ramas]
 ## Rama activa
 | Rama | Base | Merge a | Alcance |
 |---|---|---|---|
-| `refactor/m5-comparator` | `dev` | `dev` | M5 de la landing: sección Comparador (iPhone azul fijo con la pantalla Versus AI entre las tarjetas de los candidatos, barra de análisis), pantalla compartida con la Mac (`CompareScreen`) y forma *versus* del fondo de partículas; reemplaza al componente viejo ([[Landing_Motor3D]], [[ADR_18_Campo_Particulas_Fondo]], [[Bitacora_refactor-m5-comparator]]) |
+| `refactor/m6-digital-twin` | `dev` | `dev` | M6 de la landing: sección Digital Twin (entrevista simulada con CV de ejemplo, cabeza de partículas en 3D que mira al mouse y responde, etiquetas del CV), formas con chunk propio y regulador del fondo por umbral; reemplaza al componente viejo ([[Landing_Motor3D]], [[ADR_18_Campo_Particulas_Fondo]], [[Bitacora_refactor-m6-digital-twin]]) |
 
 ## Integradas en `dev`
-> Verificado con `git merge-base --is-ancestor`: **todas están contenidas en `dev`**. La columna "Tip" es el último commit de cada rama. Al 2026-12-07 el tip de `dev` es el merge de M4, `86a2bee`.
+> Verificado con `git merge-base --is-ancestor`: **todas están contenidas en `dev`**. La columna "Tip" es el último commit de cada rama. Al 2026-12-07 el tip de `dev` es el merge de M5, `a80c5a6`.
 
 | Rama | Tip | Alcance |
 |---|---|---|
+| `refactor/m5-comparator` | `d993d6f`, merge `a80c5a6` | Sección Comparador (iPhone fijo con la pantalla Versus AI entre las tarjetas), pantalla compartida con la Mac y forma *versus* del fondo ([[Bitacora_refactor-m5-comparator]]) |
 | `refactor/m4-particle-field` | `e4dab05`, merge `86a2bee` (PR #7) | Fondo de partículas (un canvas 2D, zonas por sección, formas caos, tabla y órbita), calidad por tier y regulador de costo, y «Así puntúa» en lugar del bento ([[Bitacora_refactor-m4-particle-field]] · [[ADR_18_Campo_Particulas_Fondo]]) |
 | `refactor/m3-metrics-mac3d` | `3be55d7`, merge `78e4fd4` (PR #6) | Sección Métricas con la MacBook y el dashboard, cierre de la Mac, pantalla animada con el scroll, rendimiento y textos en inglés diferidos ([[Bitacora_refactor-m3-metrics-mac3d]]) |
 | `refactor/db-structure` | `0cfba2f`, merge `92fd52d` | 15 migraciones Supabase, RLS, funciones, datos de referencia, tests pgTAP, bóveda `memory/` y `supabase/config.toml` ([[Bitacora_refactor-db-structure]]) |

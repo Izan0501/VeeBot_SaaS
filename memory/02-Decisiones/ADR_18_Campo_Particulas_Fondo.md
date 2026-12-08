@@ -2,7 +2,7 @@
 tipo: adr
 dominio: frontend
 estado: propuesto
-rama: refactor/m5-comparator
+rama: refactor/m6-digital-twin
 actualizado: 2026-12-07
 tags: [veebot, adr, frontend, landing, particulas, rendimiento]
 ---
@@ -26,7 +26,13 @@ tags: [veebot, adr, frontend, landing, particulas, rendimiento]
 9. **Formas pesadas, en chunks propios.** Cabeza, robot y compañía no entran en el chunk del campo: cada forma se carga cuando su zona existe.
 
 ## Formas con color por lado (M5)
-Una forma puede declarar `sides: true` (la de *versus*): el color de cada partícula sale de su lado, no de su grupo de color. Los lados son **bloques de 16 partículas alternados** (`(i >> 4) & 1`) y no mitades del arreglo, porque el regulador de costo recorta el final de cada grupo: con mitades, bajar la calidad dejaría un solo candidato. El estilo se cambia solo al cruzar de bloque (unos 130 cambios por cuadro con 4200 partículas). Comprobado con el regulador al 61 %: los dos grupos siguen parejos.
+Una forma puede declarar `sides: true` (la de *versus*): el color de cada partícula sale de su lado, no de su grupo de color. Los lados son **bloques de 16 partículas alternados** (`(i >> 4) & 1`): el estilo cambia solo al cruzar de bloque (unos 130 cambios por cuadro con 4200 partículas). Con el regulador por umbral de M6 ya no hace falta alternarlos para que el recorte sea parejo, pero se mantienen por el costo de los cambios de estilo.
+
+## Formas con efectos propios y chunk propio (M6)
+- **`ShapeFx`**: una forma con comportamiento propio (la cabeza del Digital Twin) declara `fx` en `states.ts`: dónde va cada partícula en cada cuadro, cómo se ve (opacidad, tamaño, color, trazo), un resplandor de fondo y un dibujo encima (etiquetas, ondas, haz). Su código y sus datos viajan en un chunk aparte (`shapes/head`, 6.7 KB gzip); el motor lo pide cuando una zona usa la forma. Mientras no llega, o no alcanzan las partículas (`minN`), la zona usa su `fallback`. El motor no conoce a la cabeza: solo llama a esas funciones, ponderadas por el peso de la forma en el cuadro.
+- **Regulador por umbral**: cada partícula tiene un umbral uniforme en [0, 1) y se dibuja si es menor que la calidad. Antes se recortaba el final de cada grupo de color; con formas cuyo color depende del rasgo, eso borra rasgos enteros (las pupilas, los anteojos). Al subir la calidad, las partículas que vuelven se ubican en su objetivo.
+- **Estilos ordenados por color**: los puntos de la cabeza se asignan a las partículas ordenados por color, así el motor cambia de estilo unas pocas veces por cuadro en vez de en cada partícula.
+- **Estado compartido** (`field/twin.ts`): el guion DOM de la escena escribe un objeto mutable por cuadro y la cabeza lo lee; no pasa nada por React.
 
 ## Alternativas descartadas
 - **WebGL (Points) en el canvas 3D.** Mezcla el costo del fondo con el del modelo, obliga a un segundo pase por vista y no ahorra nada: el cuello de botella son las ~4 000 llamadas de dibujo en CPU, que en 2D se reparten bien por lotes. Se revisa si algún tier real no llega a 60 fps.
