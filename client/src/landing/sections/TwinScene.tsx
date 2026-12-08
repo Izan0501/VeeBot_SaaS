@@ -29,11 +29,13 @@ function collect(root: HTMLElement): TwinDom {
     st: root.querySelector<HTMLElement>('.gm-st')!,
     pin: root.querySelector<HTMLElement>('.gm-pin')!,
     chat: root.querySelector<HTMLElement>('.gm-chat')!,
+    msgs: root.querySelector<HTMLElement>('.gm-msgs')!,
+    roll: root.querySelector<HTMLElement>('.gm-roll')!,
     head: root.querySelector<HTMLElement>('.gm-c')!,
-    qs: all('.gm-msgs > .gm-m.q'),
-    as: all('.gm-msgs > .gm-m.a'),
-    texts: all('.gm-msgs > .gm-m.a .gm-t'),
-    srcs: all('.gm-msgs > .gm-m.a .gm-src'),
+    qs: all('.gm-roll > .gm-m.q'),
+    as: all('.gm-roll > .gm-m.a'),
+    texts: all('.gm-roll > .gm-m.a .gm-t'),
+    srcs: all('.gm-roll > .gm-m.a .gm-src'),
     passes: all('.gm-pass'),
     asks: all<HTMLButtonElement>('.gm-askb'),
     extraBox: root.querySelector<HTMLElement>('.gm-extra')!,
@@ -115,13 +117,15 @@ export default function TwinScene() {
                 <span className="gm-chip">{t('landing.twin.chat.chip')}</span>
               </div>
               <div className="gm-msgs" aria-hidden="true">
-                {d.qa.map((qa, i) => (
-                  <Fragment key={i}>
-                    <div className="gm-m q"><small>{t('landing.twin.chat.you')}</small><p>{qa.q}</p></div>
-                    <div className="gm-m a"><small>{t('landing.twin.chat.sim', { first: d.first })}</small><p className="gm-t" /><span className="gm-src" /></div>
-                  </Fragment>
-                ))}
-                <div className="gm-extra" />
+                <div className="gm-roll" data-roll="init">
+                  {d.qa.map((qa, i) => (
+                    <Fragment key={i}>
+                      <div className="gm-m q"><small>{t('landing.twin.chat.you')}</small><p>{qa.q}</p></div>
+                      <div className="gm-m a"><small>{t('landing.twin.chat.sim', { first: d.first })}</small><p className="gm-t" /><span className="gm-src" /></div>
+                    </Fragment>
+                  ))}
+                  <div className="gm-extra" />
+                </div>
               </div>
               <div className="gm-ask">
                 <span>{t('landing.twin.chat.ask')}</span>

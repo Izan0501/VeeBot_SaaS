@@ -14,7 +14,7 @@
         "data": "Data",
         "metrics": "Métricas",
         "comparator": "Comparador",
-        "twin": "DigitalTwin",
+        "twin": "Digital Twin",
         "pricing": "Pricing",
         "faq": "FAQ´s"
       }
@@ -326,6 +326,52 @@
           "a": "Sí, en el plan Agency: envías correos de entrevista o de rechazo a partir de plantillas."
         }
       ]
+    },
+    "footer": {
+      "cta": {
+        "eyebrow": "Tu primera búsqueda",
+        "title": [
+          "Menos planillas.",
+          "Mejores entrevistas."
+        ],
+        "text": "Sube tus primeros CVs y mira cada puntaje con su criterio a la vista. El plan Starter no tiene costo.",
+        "start": "Empezar gratis",
+        "how": "Ver cómo puntúa",
+        "logoAlt": "VeeBot, el robot que revisa los CV"
+      },
+      "about": "Reclutamiento técnico con IA: Gemini puntúa, Groq conversa y la decisión es tuya.",
+      "home": "VeeBot, inicio",
+      "product": {
+        "title": "Producto",
+        "links": {
+          "home": "Inicio",
+          "twin": "Digital Twin",
+          "score": "Cómo puntúa",
+          "comparator": "Comparador",
+          "pricing": "Precios"
+        }
+      },
+      "resources": {
+        "title": "Recursos",
+        "links": {
+          "faq": "Preguntas frecuentes",
+          "mission": "Nuestra misión",
+          "contact": "Contacto"
+        }
+      },
+      "legal": {
+        "title": "Legal",
+        "links": {
+          "privacy": "Privacidad",
+          "terms": "Términos del servicio"
+        }
+      },
+      "rights": "© {{year}} VeeBot. Todos los derechos reservados."
+    },
+    "float": {
+      "top": "Volver arriba",
+      "toLight": "Cambiar a modo claro",
+      "toDark": "Cambiar a modo oscuro"
     }
   }
 }

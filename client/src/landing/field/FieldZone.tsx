@@ -4,13 +4,16 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { registerZone, type FieldState } from './zones';
 
-export default function FieldZone({ state, children }: { state: FieldState; children: ReactNode }) {
+/** `ramp`: dónde empieza (fracción del viewport) y cuánto dura el paso a esta forma, si no es el de siempre. */
+export default function FieldZone({ state, ramp, children }: { state: FieldState; ramp?: readonly [number, number]; children: ReactNode }) {
   const el = useRef<HTMLDivElement>(null);
   const id = useId();
+  const rampStart = ramp?.[0];
+  const rampSpan = ramp?.[1];
   useEffect(() => {
     if (!el.current) return;
-    return registerZone(id, el.current, state);
-  }, [id, state]);
+    return registerZone(id, el.current, state, rampStart === undefined ? undefined : { start: rampStart, span: rampSpan ?? 0.7 });
+  }, [id, state, rampStart, rampSpan]);
   return (
     <div ref={el} data-field-zone={state}>
       {children}

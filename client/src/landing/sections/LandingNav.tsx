@@ -10,24 +10,23 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'r
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { addTask, scrollToY } from '../engine/FrameDriver';
+import { NAV_OFFSET } from '../engine/anchor';
 import { scroll } from '../engine/scrollStore';
 import '../styles/tokens.css';
 import '../styles/landing.css';
 
-/** Secciones de la landing (los ids que ya usan las secciones actuales) y su clave de texto. */
+/** Secciones de la landing, en el orden de la página (el de `LandingPage`), y su clave de texto. La misión no está en el menú. */
 const LINKS = [
   ['hero', 'home'],
-  ['data', 'data'],
+  ['DigitalTwin', 'twin'],
   ['analytics', 'metrics'],
   ['comparator', 'comparator'],
-  ['DigitalTwin', 'twin'],
+  ['data', 'data'],
   ['pricing', 'pricing'],
   ['FAQ', 'faq'],
 ] as const;
 type SectionId = (typeof LINKS)[number][0];
 
-/** Alto del navbar: el desplazamiento a una sección deja ese margen arriba. */
-const NAV_OFFSET = 80;
 
 export default function LandingNav() {
   const { t, i18n } = useTranslation();

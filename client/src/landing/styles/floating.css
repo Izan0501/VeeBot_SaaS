@@ -1,0 +1,17 @@
+/* Botones flotantes (prototipo: veebot.css → "Flotantes"): volver arriba, con un anillo que muestra cuánto se leyó de la
+   página, y el cambio de tema. El anillo (`--sp`, de 0 a 1) y `data-on` los escribe la fase `write` del driver. Valores
+   literales del prototipo, bajo `.vb`; el botón de volver arriba no es enfocable mientras está oculto. El anillo se llama
+   `fb-ring` y no `ring` (como en el prototipo) porque `ring` es una utilidad de Tailwind y dibuja un halo azul de 3 px. */
+
+.vb .fbtn { position:fixed;right:24px;z-index:60;border-radius:50%;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lg);display:grid;place-items:center;color:var(--ink);transition:transform .2s }
+.vb .fbtn:hover { transform:scale(1.1) }
+.vb .fbtn:active { transform:scale(.9) }
+.vb .fb-th { bottom:24px;width:56px;height:56px;font-size:24px }
+.vb .fb-top { bottom:96px;width:56px;height:56px;font-size:24px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s linear .25s,transform .2s }
+.vb .fb-top[data-on=true] { opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s }
+.vb .fb-top svg.fb-ring { position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg) }
+.vb .fb-top circle { fill:none;stroke-width:3 }
+.vb .fb-top .t { stroke:var(--surface3) }
+.vb .fb-top .v { stroke:var(--accent);stroke-linecap:round;stroke-dasharray:289;stroke-dashoffset:calc(289 - 289*var(--sp,0)) }
+.vb .fbtn .i { display: block; }
+@media (prefers-reduced-motion: reduce) { .vb .fbtn, .vb .fb-top { transition: none; } }
