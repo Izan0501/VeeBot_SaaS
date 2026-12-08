@@ -2,7 +2,7 @@
 tipo: git
 dominio: git
 estado: vigente
-rama: refactor/m4-particle-field
+rama: refactor/m5-comparator
 actualizado: 2026-12-07
 tags: [veebot, git, ramas]
 ---
@@ -15,14 +15,15 @@ tags: [veebot, git, ramas]
 ## Rama activa
 | Rama | Base | Merge a | Alcance |
 |---|---|---|---|
-| `refactor/m4-particle-field` | `dev` | `dev` | M4 de la landing: fondo de partículas (un canvas 2D, zonas por sección, formas caos, tabla y órbita) sobre hero, Data y Métricas; calidad por tier y regulador de costo; «Así puntúa» en lugar del bento bajo la Mac ([[Landing_Motor3D]], [[ADR_18_Campo_Particulas_Fondo]], [[Bitacora_refactor-m4-particle-field]]) |
-| `refactor/m3-metrics-mac3d` | `dev` | `dev` | _(integrada en `dev` según el pedido del 2026-12-07; falta confirmar el hash del merge con `git pull`)_ M3 de la landing: sección Métricas con la MacBook y el dashboard (sidebar nuevo), cierre de la Mac, pantalla animada con el scroll, rendimiento y textos en inglés diferidos ([[Landing_Motor3D]], [[Bitacora_refactor-m3-metrics-mac3d]]) |
+| `refactor/m5-comparator` | `dev` | `dev` | M5 de la landing: sección Comparador (iPhone azul fijo con la pantalla Versus AI entre las tarjetas de los candidatos, barra de análisis), pantalla compartida con la Mac (`CompareScreen`) y forma *versus* del fondo de partículas; reemplaza al componente viejo ([[Landing_Motor3D]], [[ADR_18_Campo_Particulas_Fondo]], [[Bitacora_refactor-m5-comparator]]) |
 
 ## Integradas en `dev`
-> Verificado con `git merge-base --is-ancestor`: **todas están contenidas en `dev`**, cuyo tip es `992d293` (2026-11-29). La columna "Tip" es el último commit de cada rama.
+> Verificado con `git merge-base --is-ancestor`: **todas están contenidas en `dev`**. La columna "Tip" es el último commit de cada rama. Al 2026-12-07 el tip de `dev` es el merge de M4, `86a2bee`.
 
 | Rama | Tip | Alcance |
 |---|---|---|
+| `refactor/m4-particle-field` | `e4dab05`, merge `86a2bee` (PR #7) | Fondo de partículas (un canvas 2D, zonas por sección, formas caos, tabla y órbita), calidad por tier y regulador de costo, y «Así puntúa» en lugar del bento ([[Bitacora_refactor-m4-particle-field]] · [[ADR_18_Campo_Particulas_Fondo]]) |
+| `refactor/m3-metrics-mac3d` | `3be55d7`, merge `78e4fd4` (PR #6) | Sección Métricas con la MacBook y el dashboard, cierre de la Mac, pantalla animada con el scroll, rendimiento y textos en inglés diferidos ([[Bitacora_refactor-m3-metrics-mac3d]]) |
 | `refactor/db-structure` | `0cfba2f`, merge `92fd52d` | 15 migraciones Supabase, RLS, funciones, datos de referencia, tests pgTAP, bóveda `memory/` y `supabase/config.toml` ([[Bitacora_refactor-db-structure]]) |
 | `fix/db-review-hardening` | `f5f5d55`, merge `2939300` | Revisión post-suspensión: migración `20260915120000_review_hardening.sql` (🔁 R27–R30), 77 tests pgTAP e [[Inventario_Catalogo]] |
 | `refactor/backend-supabase-data-layer` | `8723259` | Reescritura de `server/` sobre Supabase, checkpoints 2–5 ([[Bitacora_refactor-backend-supabase-data-layer]] · [[ADR_13_Acceso_Datos_Backend]] · [[ADR_14_Auth_Proxy_Transitorio]] · [[Contrato_API_Compat]] · [[H19_Runtime_Python_Divergente]]) |

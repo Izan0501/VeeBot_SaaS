@@ -5,7 +5,7 @@
 import { track, type Box } from '../engine/layout';
 
 /** Forma que toma el campo en una zona. Cada módulo de la landing suma las suyas (versus, cabeza, V, robot…). */
-export type FieldState = 'chaos' | 'table' | 'orbit';
+export type FieldState = 'chaos' | 'table' | 'orbit' | 'versus';
 
 export interface Zone {
   id: string;

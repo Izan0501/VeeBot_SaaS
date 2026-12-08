@@ -5,10 +5,11 @@
 // Cada pantalla es una capa; el controlador 3D decide según el progreso cuál se ve y cómo se mueve. Lo que hay
 // que medir y buscar en el DOM se resuelve acá, fuera del loop (contrato en `macMetrics`).
 
-import { ArrowUpRight, Award, Bot, Brain, ChartColumn, ChartPie, ChevronDown, CircleAlert, CircleCheckBig, CloudUpload, Download, Fingerprint, Funnel, LifeBuoy, LoaderCircle, LogOut, Mail, Moon, PanelLeft, Radio, Search, Send, Settings, Sparkle, Sun, Swords, Target, Trash2, TrendingUp, Trophy, User, Users, X, Zap, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, Award, Bot, Brain, ChartColumn, ChartPie, ChevronDown, CloudUpload, Download, Fingerprint, Funnel, LifeBuoy, LogOut, Mail, Moon, PanelLeft, Radio, Search, Send, Settings, Sparkle, Sun, Swords, Target, Trash2, TrendingUp, User, Users, X, Zap, type LucideIcon } from 'lucide-react';
 import { Fragment, useEffect, useRef, type CSSProperties } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { wake } from '../engine/FrameDriver';
+import CompareScreen from './CompareScreen';
 import { MAC_DATA as D } from './dashData';
 import { MAC_SCREENS, macMetrics, type MacDom, type MacScreen } from './macMetrics';
 import '../styles/dash.css';
@@ -280,41 +281,7 @@ export default function DashMac() {
           {/* Comparador */}
           <div className="mscr" data-s="compare">
             <div className="mscr-view"><div className="mscr-in">
-              <div className="cp">
-                <div className="page-head" style={{ marginBottom: 48 }}>
-                  <div className="page-ic"><Swords className="i" /></div>
-                  <p className="page-t" style={{ fontSize: 36 }}><Trans i18nKey="landing.mac.cmp.title" components={{ acc: <span className="acc" /> }} /></p>
-                  <p className="page-p">{t('landing.mac.cmp.lede')}</p>
-                </div>
-                <div className="cp-sel">
-                  <div className="cp-g">
-                    {(['a', 'b'] as const).map((side, i) => (
-                      <span key={side} style={{ display: 'contents' }}>
-                        {i === 1 && <div className="cp-vs">VS</div>}
-                        <div>
-                          <span className="cp-lb">{t(`landing.mac.cmp.${side}`)}</span>
-                          <div className="cp-f"><span className="cp-sv">{t('landing.mac.cmp.pick')}</span><User className="i" /></div>
-                        </div>
-                      </span>
-                    ))}
-                  </div>
-                  <div className="cp-b-w"><span className="cp-b"><Sparkle className="i idle" /><LoaderCircle className="i spin" /><span className="t-i">{t('landing.mac.cmp.start')}</span><span className="t-l">{t('landing.mac.cmp.busy')}</span></span></div>
-                </div>
-                <div className="cp-res">
-                  {([['true', 'winner', CircleCheckBig], ['false', 'other', CircleAlert]] as const).map(([w, key, Icon]) => (
-                    <div className="rc" data-w={w} key={key}>
-                      <div className="rc-tag">{t('landing.mac.cmp.best')}</div>
-                      <p className="rc-t">{t(`landing.mac.cmp.${key}.name`)}</p>
-                      <ul>{(t(`landing.mac.cmp.${key}.points`, { returnObjects: true }) as string[]).map((p) => <li key={p}><span><Icon className="i" /></span><span>{p}</span></li>)}</ul>
-                    </div>
-                  ))}
-                  <div className="vd">
-                    <p className="vd-t"><Trophy className="i" /> {t('landing.mac.cmp.verdictTitle')}</p>
-                    <p>{t('landing.mac.cmp.verdict')}</p>
-                    <span>{t('landing.mac.cmp.suggested')}</span>
-                  </div>
-                </div>
-              </div>
+              <CompareScreen />
             </div></div>
           </div>
         </div>

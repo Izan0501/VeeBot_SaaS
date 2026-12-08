@@ -9,8 +9,13 @@ import { registerStage } from './stageSlots';
 export interface StageSlotProps {
   id: string;
   fov: number;
-  /** Etapa fija durante `vh` pantallas; `poster` es el progreso que muestra con `?poster=1`. */
-  pinned?: { vh: number; poster: number };
+  /**
+   * Etapa fija durante `vh` pantallas; `poster` es el progreso que muestra con `?poster=1`. El contenedor fijo
+   * (`.st-sticky`) puede llevar una clase propia (`className`, para su grilla), contenido a los lados de la etapa
+   * (`before` y `after`) y un envoltorio de la etapa (`frameClass`). La etapa puede quedar desplazada dentro de él:
+   * el motor mide el desplazamiento con el layout.
+   */
+  pinned?: { vh: number; poster: number; className?: string; frameClass?: string; before?: ReactNode; after?: ReactNode };
   /** Caja de la etapa (por defecto, todo el contenedor). */
   style?: CSSProperties;
   children?: ReactNode;
@@ -36,7 +41,11 @@ export default function StageSlot({ id, fov, pinned, style, children }: StageSlo
   if (!pinned) return stage;
   return (
     <div ref={pin} data-pin={id} style={{ height: `calc(var(--vh) * ${pinned.vh}px)` }}>
-      <div ref={sticky} className="st-sticky" style={{ overflow: 'hidden' }}>{stage}</div>
+      <div ref={sticky} className={pinned.className ? `st-sticky ${pinned.className}` : 'st-sticky'} style={{ overflow: 'hidden' }}>
+        {pinned.before}
+        {pinned.frameClass ? <div className={pinned.frameClass}>{stage}</div> : stage}
+        {pinned.after}
+      </div>
     </div>
   );
 }

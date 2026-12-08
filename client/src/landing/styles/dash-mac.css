@@ -227,6 +227,15 @@
 /* Inputs y selects del prototipo, como texto: el color de su placeholder. */
 .vb .tw-q .tw-qi, .vb .tw-in .tw-ii { display: block; color: var(--ink3); }
 .vb .cp-f .cp-sv { display: block; }
+/* Medir con `offsetTop` hasta `.scroll-in` exige que sea el `offsetParent` de lo que contiene (si no, la cadena sube hasta el teléfono). */
+.vb .dash[data-embed=phone] .scroll-in { position: relative; }
+/* Teléfono del comparador: el selector muestra "Seleccionar…" y, según `data-cmp`, el candidato elegido (A desde 1, B desde 2). */
+.vb .cp-sv .sv-name { display: none; }
+.vb .dash[data-embed=phone][data-cmp="1"] .cp-f[data-side=a] .sv-pick,
+.vb .dash[data-embed=phone][data-cmp="2"] .cp-f .sv-pick, .vb .dash[data-embed=phone][data-cmp="3"] .cp-f .sv-pick, .vb .dash[data-embed=phone][data-cmp="4"] .cp-f .sv-pick { display: none; }
+.vb .dash[data-embed=phone][data-cmp="1"] .cp-f[data-side=a] .sv-name,
+.vb .dash[data-embed=phone][data-cmp="2"] .cp-f .sv-name, .vb .dash[data-embed=phone][data-cmp="3"] .cp-f .sv-name, .vb .dash[data-embed=phone][data-cmp="4"] .cp-f .sv-name { display: block; }
+.vb .dash[data-embed=phone][data-cmp="1"] .cp-f[data-side=a] .cp-sv, .vb .dash[data-embed=phone][data-cmp="2"] .cp-f .cp-sv, .vb .dash[data-embed=phone][data-cmp="3"] .cp-f .cp-sv, .vb .dash[data-embed=phone][data-cmp="4"] .cp-f .cp-sv { color: var(--ink); font-weight: 700; }
 
 @container dash (max-width: 1000px) {
   .vb .an-g, .vb .an-g2 { grid-template-columns: 1fr; }
@@ -238,3 +247,15 @@
 .vb .side-theme .moon { display: none; }
 .dark .vb .side-theme .moon { display: block; }
 .dark .vb .side-theme .sun { display: none; }
+
+/* Comparador en el teléfono (prototipo: reglas del contenedor ≤ 767 px). */
+@container dash (max-width: 767px) {
+  .vb .cp { padding: 24px; }
+  .vb .cp-sel { padding: 24px; }
+  .vb .cp-g { grid-template-columns: 1fr; }
+  .vb .cp-res { grid-template-columns: 1fr; gap: 24px; }
+  .vb .rc { padding: 24px; }
+  .vb .vd { padding: 24px; }
+  .vb .vd p { font-size: 16px; }
+  .vb .cp-b { padding: 16px 24px; width: 100%; justify-content: center; }
+}

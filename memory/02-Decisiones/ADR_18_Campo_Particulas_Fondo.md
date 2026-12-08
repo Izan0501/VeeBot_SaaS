@@ -2,7 +2,7 @@
 tipo: adr
 dominio: frontend
 estado: propuesto
-rama: refactor/m4-particle-field
+rama: refactor/m5-comparator
 actualizado: 2026-12-07
 tags: [veebot, adr, frontend, landing, particulas, rendimiento]
 ---
@@ -24,6 +24,9 @@ tags: [veebot, adr, frontend, landing, particulas, rendimiento]
 7. **Degradación limpia.** `html[data-field]` solo se pone mientras el campo está vivo. Las secciones son translúcidas únicamente bajo ese atributo; sin campo (tier sin soporte, error, otra ruta) la landing queda exactamente como en M3.
 8. **Recorte al `<main>`.** El canvas es fijo y el `<main>` pinta por encima del footer (aún sin migrar), así que el campo se recorta al borde inferior del `<main>`; no tapa nada fuera de él.
 9. **Formas pesadas, en chunks propios.** Cabeza, robot y compañía no entran en el chunk del campo: cada forma se carga cuando su zona existe.
+
+## Formas con color por lado (M5)
+Una forma puede declarar `sides: true` (la de *versus*): el color de cada partícula sale de su lado, no de su grupo de color. Los lados son **bloques de 16 partículas alternados** (`(i >> 4) & 1`) y no mitades del arreglo, porque el regulador de costo recorta el final de cada grupo: con mitades, bajar la calidad dejaría un solo candidato. El estilo se cambia solo al cruzar de bloque (unos 130 cambios por cuadro con 4200 partículas). Comprobado con el regulador al 61 %: los dos grupos siguen parejos.
 
 ## Alternativas descartadas
 - **WebGL (Points) en el canvas 3D.** Mezcla el costo del fondo con el del modelo, obliga a un segundo pase por vista y no ahorra nada: el cuello de botella son las ~4 000 llamadas de dibujo en CPU, que en 2D se reparten bien por lotes. Se revisa si algún tier real no llega a 60 fps.

@@ -3,7 +3,7 @@ import FieldZone        from '../landing/field/FieldZone';
 import Hero             from '../landing/sections/Hero';
 import DataSection      from '../landing/sections/DataSection';
 import DigitalTwinSection from '../components/landing/DigitalTwinSection';
-import ComparatorSection  from '../components/landing/ComparatorSection';
+import ComparatorSection  from '../landing/sections/ComparatorSection';
 import MetricsSection   from '../landing/sections/MetricsSection';
 import Deferred         from '../landing/sections/Deferred';
 import Pricing            from '../components/landing/Pricing';
@@ -26,7 +26,7 @@ const LandingPage = () => {
       <FieldZone state="orbit"><MetricsSection /></FieldZone>
 
       {/* 4. Comparator — Versus AI */}
-      <Deferred><ComparatorSection /></Deferred>
+      <FieldZone state="versus"><ComparatorSection /></FieldZone>
 
       {/* 5. Digital Twin */}
       <Deferred><DigitalTwinSection /></Deferred>

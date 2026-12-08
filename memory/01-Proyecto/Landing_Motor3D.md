@@ -2,7 +2,7 @@
 tipo: proyecto
 dominio: frontend
 estado: implementado
-rama: refactor/m4-particle-field
+rama: refactor/m5-comparator
 actualizado: 2026-12-07
 tags: [veebot, frontend, landing, 3d, particulas, rendimiento]
 ---
@@ -19,8 +19,8 @@ Reimplementación de la landing según el prototipo **"VeeBot Prototipo 3D"** (a
 | M1 | `refactor/m1-navbar-hero` | Navbar + hero con el iPhone de la ingesta | Integrado en `dev` (PR #4) |
 | M2 | `refactor/m2-data-morph` | Tabla → Excel → CSV en CSS | Integrado en `dev` (PR #5) |
 | M3 | `refactor/m3-metrics-mac3d` | MacBook *pinned* con las pantallas del dashboard | Integrado en `dev` |
-| M4 | `refactor/m4-particle-field` | Fondo de partículas (un canvas 2D) en hero, Data y Métricas; infraestructura de formas por sección; **"Así puntúa"** bajo la Mac en lugar del bento | Implementado, pendiente de PR |
-| M5 | `refactor/m5-comparator` | iPhone del comparador + forma *versus* del fondo | — |
+| M4 | `refactor/m4-particle-field` | Fondo de partículas (un canvas 2D) en hero, Data y Métricas; infraestructura de formas por sección; **"Así puntúa"** bajo la Mac en lugar del bento | Integrado en `dev` (PR #7) |
+| M5 | `refactor/m5-comparator` | iPhone del comparador (etapa fija) + forma *versus* del fondo | Implementado, pendiente de PR |
 | M6 | `refactor/m6-digital-twin` | Digital Twin: escena fija con la cabeza de partículas, CV y chat + forma *cabeza* del fondo | — |
 | M7 | `refactor/m7-pricing-faq-mission` | Pricing, FAQ y misión (forma *V*) | — |
 | M8 | `refactor/m8-footer-global-polish` | Footer con el robot de partículas, **reorden final de secciones**, tema sin FOUC, JSON-LD, limpieza final | — |
@@ -151,6 +151,19 @@ Decisiones y alternativas en [[ADR_18_Campo_Particulas_Fondo]].
 - **Sin animar layout**: la línea del umbral se mueve con `transform` (`--th` en % de la pista, con unidades de contenedor `cqw`) y sin transición con movimiento reducido. La aparición usa `.rv` con su propio observer (el de la sección ya había recorrido el DOM cuando el chunk llega).
 - Los enlaces del menú y del footer a `#puntaje` ("Cómo puntúa") del prototipo se agregan en M8, junto con el reorden del navbar.
 
+## M5 · Comparador
+- **Componentes**:
+  - `sections/ComparatorSection.tsx` reemplaza a `components/landing/ComparatorSection.jsx` (framer-motion, colores violeta/rosa fuera de la paleta), que se borró.
+  - `screens/DashCompare.tsx` (chunk diferido, 0.9 KB gzip) es el dashboard del teléfono con la pantalla Comparador. `screens/CompareScreen.tsx` es esa pantalla, compartida con la Mac: M3 la tenía escrita dentro de `DashMac`.
+  - `controllers/cmp.ts` es el controlador 3D; `screens/cmpMetrics.ts`, el contrato de medición (`y0`, `y1`) entre la pantalla y el controlador.
+- **Etapa fija de 4 pantallas** (`CMP_PIN_VH`). `StageSlot` suma a `pinned` una clase para el contenedor fijo, contenido a los lados de la etapa (`before`/`after`) y un envoltorio de la etapa (`frameClass`): el comparador es una grilla de tres columnas (tarjeta A · iPhone · tarjeta B) más la barra de análisis. El motor ya medía una etapa desplazada dentro del sticky, así que no cambia nada en `layout`.
+- **Guion** (`controllers/cmp.ts`, todo desde el progreso, igual hacia atrás): el teléfono entra girando y se balancea (azul, `assets.phone('blue')`); el dashboard elige A, elige B, pulsa «Iniciar comparación», analiza y muestra los resultados (`data-cmp` 0–4, `data-press` y el desplazamiento del contenido); entran las dos tarjetas con su anillo de score y la barra con los pasos y el ganador. Solo se escribe cuando cambia el valor y las variables CSS van en cada elemento que las usa. Con movimiento reducido las tarjetas no se deslizan.
+- **Medición**: `DashCompare` mide al montar, con las fuentes y al cambiar de idioma, con los resultados abiertos (`data-measure` + `data-cmp="4"`). `.scroll-in` del teléfono lleva `position: relative`: sin eso `offsetParent` se salta el contenedor y la cadena de `offsetTop` suma los offsets de toda la página (el contenido salía desplazado 11 600 px).
+- **Por debajo de 1100 px** las tarjetas pasan debajo del teléfono (`.cmp-mob`). Sin WebGL el tramo mide una pantalla y las tarjetas y la barra se ven completas.
+- **Forma *versus* del fondo**: dos grupos que giran a los lados del teléfono (teal a la izquierda, naranja a la derecha) y un puente de puntos entre ellos. El color sale del lado (bloques de 16 partículas alternados, `SIDE_BLOCK_BITS`) y no del grupo: así el regulador de costo, que recorta el final de cada grupo, no desbalancea los lados. Se declara con `sides: true` en `states.ts`.
+- **Afirmaciones respaldadas**: «ventajas de cada uno, un ganador sugerido y el porqué» es la salida del prompt `versus` (`advantage_a`, `advantage_b`, `winner`, `reason`, `verdict`); «Disponible en el plan Agency» es `comparisons` = deshabilitado en starter e ilimitado en agency ([[Planes_y_Limites]]). El botón «Probar Versus AI» lleva a `/onboarding`, igual que el del hero. Los dos candidatos y sus datos son de muestra, como los de Data.
+- **Verificación (2026-12-07)**: ver [[Bitacora_refactor-m5-comparator]].
+
 ## Estructura (`client/src/landing/`)
 | Carpeta | Contenido |
 |---|---|
@@ -159,10 +172,10 @@ Decisiones y alternativas en [[ADR_18_Campo_Particulas_Fondo]].
 | `dev/` | Banco de pruebas del motor, solo en desarrollo: ruta `/__engine` |
 | `i18n/` | Textos que viajan con un chunk diferido en vez de `es.json` (`score.es.json`: «Así puntúa») |
 | `field/` | Fondo de partículas (ADR-18): `FieldZone` y `zones` (chunk inicial), `FieldLayer`, `FieldEngine`, `states`, `config`, `field.css` (chunk diferido) |
-| `sections/` | Secciones de la landing: `LandingNav`, `Hero`, `DataSection`, `MetricsSection`, `ScoreBlock` ("Así puntúa", diferido); `Deferred` (suspende lo que está fuera de pantalla) |
-| `screens/` | Pantallas DOM que viven dentro de los dispositivos: `DashMock` (teléfono), `DashMac` (Mac, con `macMetrics` como contrato con el controlador) y datos de muestra |
+| `sections/` | Secciones de la landing: `LandingNav`, `Hero`, `DataSection`, `MetricsSection`, `ScoreBlock` ("Así puntúa", diferido), `ComparatorSection`; `Deferred` (suspende lo que está fuera de pantalla) |
+| `screens/` | Pantallas DOM que viven dentro de los dispositivos: `DashMock` (teléfono), `DashMac` (Mac, con `macMetrics` como contrato con el controlador) y datos de muestra; `DashCompare` (teléfono del comparador), `CompareScreen` (la pantalla, compartida con la Mac) y `cmpMetrics` |
 | `ingest/` | Línea de tiempo de la ingesta del hero |
-| `controllers/` | Controladores 3D de producción: `hero`, `mac` y el guion de su pantalla (`macScreen`) |
+| `controllers/` | Controladores 3D de producción: `hero`, `mac` (y el guion de su pantalla, `macScreen`) y `cmp` |
 | `styles/` | `tokens`, `landing` y `dash`, todo bajo `.vb` |
 
 Chunks: `engine/` sin three (FrameDriver, layout, stageSlots, quality, debug, webgl) puede ir en el chunk de la landing; `SceneRoot`, `Engine3D`, `fpsMonitor`, `Stage`, `ProjectedScreen`, `environment` y `three/` van en el chunk 3D diferido (147.0 KB gzip con three, medido aislado).

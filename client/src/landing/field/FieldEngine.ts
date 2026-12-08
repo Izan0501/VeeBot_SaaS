@@ -17,7 +17,7 @@ import { clamp, sm } from '../engine/math';
 import type { Tier } from '../engine/quality';
 import { scroll } from '../engine/scrollStore';
 import { COLOR_SPLIT, FIELD_QUALITY, INTRO_S, MOBILE_W, PALETTE, RAMP, type FieldQuality } from './config';
-import { STATES, type Pair, type StateDef, type View } from './states';
+import { SIDE_BLOCK_BITS, STATES, type Pair, type StateDef, type View } from './states';
 import { getZones, zoneRevision, type FieldState, type Zone } from './zones';
 
 /** Sin entradas (scroll, puntero) durante este tiempo el movimiento ambiente baja a `idleFps`; pasado `DEEP_IDLE_MS`, a la mitad. */
@@ -346,6 +346,8 @@ export class FieldEngine {
     const quietK = d0.quiet + (d1.quiet - d0.quiet) * f;
     const mobile = v.mobile;
     const mix = f > 0.0005;
+    // En las formas con `sides` (versus) el color sale del lado de la partícula; cambia de estilo solo al cruzar de bloque.
+    const bySide = ((d0.sides ? 1 - f : 0) + (d1.sides ? f : 0)) > 0.5;
     const ptr = scroll.pointer;
     const mouseOn = this.q.pointer && !still && ptr.on;
     const mx = mouseOn ? ptr.cx : W / 2;
@@ -382,9 +384,18 @@ export class FieldEngine {
       const from = this.start[g]!;
       const to = from + this.active[g]!;
       const snapFrom = this.snapFrom[g]!;
-      ctx.fillStyle = pal[g]!;
-      ctx.strokeStyle = pal[g]!;
+      let side = 0;
+      ctx.fillStyle = bySide ? pal[0] : pal[g]!;
+      ctx.strokeStyle = bySide ? pal[0] : pal[g]!;
       for (let i = from; i < to; i++) {
+        if (bySide) {
+          const sd = (i >> SIDE_BLOCK_BITS) & 1;
+          if (sd !== side) {
+            side = sd;
+            ctx.fillStyle = pal[sd];
+            ctx.strokeStyle = pal[sd];
+          }
+        }
         const z = Z[i]!;
         const ph = PH[i]!;
         d0.at(p0, i, Z, PH, time, v, out);
