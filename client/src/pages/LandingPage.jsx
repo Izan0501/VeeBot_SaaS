@@ -5,9 +5,9 @@ import DataSection      from '../landing/sections/DataSection';
 import DigitalTwinSection from '../landing/sections/DigitalTwinSection';
 import ComparatorSection  from '../landing/sections/ComparatorSection';
 import MetricsSection   from '../landing/sections/MetricsSection';
-import Deferred         from '../landing/sections/Deferred';
-import Pricing            from '../components/landing/Pricing';
-import FaqSection         from '../components/landing/FAQ';
+import MissionSection   from '../landing/sections/MissionSection';
+import PricingSection   from '../landing/sections/PricingSection';
+import FaqSection       from '../landing/sections/FaqSection';
 import ScrollToTopBtn     from '../components/landing/ScrollToTopBtn';
 
 const LandingPage = () => {
@@ -31,11 +31,14 @@ const LandingPage = () => {
       {/* 5. Digital Twin */}
       <FieldZone state="head"><DigitalTwinSection /></FieldZone>
 
+      {/* Misión: el fondo dibuja la V de VeeBot (en el orden final va después de Data) */}
+      <FieldZone state="mark"><MissionSection /></FieldZone>
+
       {/* 6. Pricing */}
-      <Deferred><Pricing /></Deferred>
+      <FieldZone state="calm"><PricingSection /></FieldZone>
 
       {/* 7. FAQ */}
-      <Deferred><FaqSection /></Deferred>
+      <FieldZone state="calm"><FaqSection /></FieldZone>
 
       {/* 8. Scroll-to-top (Floating) */}
       <ScrollToTopBtn />

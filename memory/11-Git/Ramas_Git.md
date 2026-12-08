@@ -2,7 +2,7 @@
 tipo: git
 dominio: git
 estado: vigente
-rama: refactor/m6-digital-twin
+rama: refactor/m7-pricing-faq-mission
 actualizado: 2026-12-07
 tags: [veebot, git, ramas]
 ---
@@ -15,13 +15,14 @@ tags: [veebot, git, ramas]
 ## Rama activa
 | Rama | Base | Merge a | Alcance |
 |---|---|---|---|
-| `refactor/m6-digital-twin` | `dev` | `dev` | M6 de la landing: sección Digital Twin (entrevista simulada con CV de ejemplo, cabeza de partículas en 3D que mira al mouse y responde, etiquetas del CV), formas con chunk propio y regulador del fondo por umbral; reemplaza al componente viejo ([[Landing_Motor3D]], [[ADR_18_Campo_Particulas_Fondo]], [[Bitacora_refactor-m6-digital-twin]]) |
+| `refactor/m7-pricing-faq-mission` | `dev` | `dev` | M7 de la landing: misión con la "V" de partículas, Pricing y FAQ (acordeón accesible) con textos respaldados por la base y el backend, y las formas `mark` y `calm` del fondo; reemplazan a los componentes viejos ([[Landing_Motor3D]], [[ADR_18_Campo_Particulas_Fondo]], [[Bitacora_refactor-m7-pricing-faq-mission]]) |
 
 ## Integradas en `dev`
-> Verificado con `git merge-base --is-ancestor`: **todas están contenidas en `dev`**. La columna "Tip" es el último commit de cada rama. Al 2026-12-07 el tip de `dev` es el merge de M5, `a80c5a6`.
+> Verificado con `git merge-base --is-ancestor`: **todas están contenidas en `dev`**. La columna "Tip" es el último commit de cada rama. Al 2026-12-07 el tip de `dev` es el merge de M6, `f5ac4a3`.
 
 | Rama | Tip | Alcance |
 |---|---|---|
+| `refactor/m6-digital-twin` | `8adf0d3`, `8ff463e`, merge `f5ac4a3` (PR #10) | Sección Digital Twin con la cabeza de partículas y la entrevista simulada, formas del fondo con chunk propio y regulador por umbral ([[Bitacora_refactor-m6-digital-twin]]) |
 | `refactor/m5-comparator` | `d993d6f`, merge `a80c5a6` | Sección Comparador (iPhone fijo con la pantalla Versus AI entre las tarjetas), pantalla compartida con la Mac y forma *versus* del fondo ([[Bitacora_refactor-m5-comparator]]) |
 | `refactor/m4-particle-field` | `e4dab05`, merge `86a2bee` (PR #7) | Fondo de partículas (un canvas 2D, zonas por sección, formas caos, tabla y órbita), calidad por tier y regulador de costo, y «Así puntúa» en lugar del bento ([[Bitacora_refactor-m4-particle-field]] · [[ADR_18_Campo_Particulas_Fondo]]) |
 | `refactor/m3-metrics-mac3d` | `3be55d7`, merge `78e4fd4` (PR #6) | Sección Métricas con la MacBook y el dashboard, cierre de la Mac, pantalla animada con el scroll, rendimiento y textos en inglés diferidos ([[Bitacora_refactor-m3-metrics-mac3d]]) |

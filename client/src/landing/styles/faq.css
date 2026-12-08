@@ -1,0 +1,25 @@
+/* 7. Preguntas frecuentes (prototipo: veebot.css → "7. FAQ"): acordeón. Valores literales del prototipo, bajo `.vb`. */
+
+.vb .fq { padding:128px 0;background:var(--bg);position:relative }
+.vb .fq-w { max-width:896px;margin:0 auto;padding:0 24px }
+.vb .fq-h { text-align:center;margin-bottom:80px }
+.vb .fq-h .eyebrow { color:var(--accent);margin-bottom:16px }
+.vb .fq-h h2 { font-size:clamp(36px,4vw,48px);font-weight:800;letter-spacing:-.03em;margin-bottom:24px }
+.vb .fq-h h2 span { color:var(--accent) }
+.vb .fq-h p { color:var(--ink3);font-size:18px }
+.vb .fq-l { display:flex;flex-direction:column;gap:16px }
+.vb .fq-i { border-radius:16px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .3s,box-shadow .3s }
+.vb .fq-i:hover { border-color:var(--accent-line) }
+.vb .fq-i[data-open=true] { border-color:var(--accent);box-shadow:var(--shadow-lg) }
+.vb .fq-q { width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px;text-align:left }
+.vb .fq-ql { display:flex;align-items:center;gap:16px }
+.vb .fq-ic { padding:8px;border-radius:8px;background:var(--surface2);color:var(--ink3);font-size:20px;display:block;transition:background .2s,color .2s }
+.vb .fq-i[data-open=true] .fq-ic { background:var(--accent-soft);color:var(--accent) }
+.vb .fq-qt { font-size:18px;font-weight:700;letter-spacing:-.012em }
+.vb .fq-ch { font-size:20px;color:var(--ink3);transition:transform .3s }
+.vb .fq-i[data-open=true] .fq-ch { transform:rotate(180deg);color:var(--accent) }
+.vb .fq-a { display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.22,1,.36,1) }
+.vb .fq-i[data-open=true] .fq-a { grid-template-rows:1fr }
+.vb .fq-a>div { overflow:hidden }
+.vb .fq-a p { padding:0 24px 24px 72px;color:var(--ink2);line-height:1.6;font-size:16px }
+@media (max-width: 640px) { .vb .fq-a p { padding-left: 24px; } .vb .fq-qt { font-size: 16px; } }

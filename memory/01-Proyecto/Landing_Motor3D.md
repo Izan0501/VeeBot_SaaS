@@ -2,7 +2,7 @@
 tipo: proyecto
 dominio: frontend
 estado: implementado
-rama: refactor/m6-digital-twin
+rama: refactor/m7-pricing-faq-mission
 actualizado: 2026-12-07
 tags: [veebot, frontend, landing, 3d, particulas, rendimiento]
 ---
@@ -21,8 +21,8 @@ Reimplementación de la landing según el prototipo **"VeeBot Prototipo 3D"** (a
 | M3 | `refactor/m3-metrics-mac3d` | MacBook *pinned* con las pantallas del dashboard | Integrado en `dev` |
 | M4 | `refactor/m4-particle-field` | Fondo de partículas (un canvas 2D) en hero, Data y Métricas; infraestructura de formas por sección; **"Así puntúa"** bajo la Mac en lugar del bento | Integrado en `dev` (PR #7) |
 | M5 | `refactor/m5-comparator` | iPhone del comparador (etapa fija) + forma *versus* del fondo | Integrado en `dev` |
-| M6 | `refactor/m6-digital-twin` | Digital Twin: escena fija con la cabeza de partículas, CV y entrevista + forma *cabeza* del fondo | Implementado, pendiente de PR |
-| M7 | `refactor/m7-pricing-faq-mission` | Pricing, FAQ y misión (forma *V*) | — |
+| M6 | `refactor/m6-digital-twin` | Digital Twin: escena fija con la cabeza de partículas, CV y entrevista + forma *cabeza* del fondo | Integrado en `dev` (PR #10) |
+| M7 | `refactor/m7-pricing-faq-mission` | Misión (forma *V*), Pricing y FAQ (forma *calma*) | Implementado, pendiente de PR |
 | M8 | `refactor/m8-footer-global-polish` | Footer con el robot de partículas, **reorden final de secciones**, tema sin FOUC, JSON-LD, limpieza final | — |
 
 > [!note] 🔁 Refinamiento (2026-12-07): el plan M4–M7 cambió
@@ -178,6 +178,18 @@ Decisiones del fondo en [[ADR_18_Campo_Particulas_Fondo]]; verificación en [[Bi
 - **Textos que cambié respecto del prototipo**: la bajada ("Si algo no figura, lo dice", en vez de "no lo inventa"); "Respuestas con respaldo" → "Respuestas desde el CV" y "Ningún CV se pierde" → "Cola con reintentos" (la cola reintenta, pero no se promete que nada se pierda); la nota aclara que el resaltado ilustra.
 - **Accesibilidad**: la conversación visible va oculta para lectores de pantalla; un resumen y una región `aria-live` (anuncia la respuesta de las preguntas de prueba al terminar) la reemplazan.
 
+## M7 · Misión, Pricing y FAQ
+Verificación en [[Bitacora_refactor-m7-pricing-faq-mission]].
+- **Componentes** (`sections/`): `MissionSection`, `PricingSection` y `FaqSection` reemplazan a `components/landing/{Pricing,FAQ}.jsx`, que se borraron (la misión es nueva). Son secciones estáticas en el chunk inicial (ya no hay framer-motion en ellas); estilos en `styles/{mission,pricing,faq}.css` bajo `.vb`.
+- **Fondo**: la misión es la forma `mark` (la "V" de VeeBot a la derecha del texto; a todo el ancho en pantallas angostas) y Pricing y FAQ, la forma `calm` (la deriva del caos a media velocidad y más tenue). En el orden actual la misión va entre el Digital Twin y los precios; en el orden final (M8) va después de Data.
+- **FAQ**: acordeón con una sola respuesta abierta; cada botón lleva `aria-expanded` y `aria-controls`, y la respuesta cerrada es `inert` (queda fuera del árbol de accesibilidad y del orden de tabulación).
+- **Textos respaldados por el código** (`landing.mission`, `landing.pricing`, `landing.faq`, en es y en):
+  - Starter promete solo lo que la base impone: 3 consultas al asistente y 3 mensajes con el Digital Twin (`plan_entitlements`, de por vida), candidatos guardados 25 días, sin comparador y sin correos (`comparisons` y `emails_sent` deshabilitados). Agency: Digital Twin y asistente sin límite de plan, comparador, correos de entrevista y rechazo desde plantillas, candidatos sin vencimiento por defecto.
+  - **Se sacó lo que el código no respalda**: "5 CVs al mes" (el backend y el seed dan ilimitado), "Sin exportación de datos" (hoy es gratis), "Soporte Prioritario WhatsApp" y "Soporte Comunitario" (canal sin confirmar), "Motor Llama 3.3" (ya no se usa) y "Poder ilimitado" (pasó a "Todas las funciones, sin límites de plan"). Ver [[Planes_y_Limites]].
+  - FAQ: proveedores de IA ([[ADR_15_Proveedor_IA_Multi]]), rúbrica, PDF de hasta 10 MB con texto seleccionable (`MAX_PDF_BYTES`), descarte automático apagado por defecto, privacidad por organización, correos solo en Agency.
+  - **Misión**: la redacción es la propuesta del diseño y **todavía no está confirmada por el producto**. El tercer pilar pasó de "Respuestas con respaldo" a "Respuestas desde el CV" por coherencia con el Digital Twin ([[Bitacora_refactor-m6-digital-twin]]).
+- Los botones llevan a `/onboarding` (Starter) y `/upgrade` (Agency), como los viejos.
+
 ## Estructura (`client/src/landing/`)
 | Carpeta | Contenido |
 |---|---|
@@ -187,7 +199,7 @@ Decisiones del fondo en [[ADR_18_Campo_Particulas_Fondo]]; verificación en [[Bi
 | `i18n/` | Textos que viajan con un chunk diferido en vez de `es.json` (`score.es.json`: «Así puntúa») |
 | `field/` | Fondo de partículas (ADR-18): `FieldZone` y `zones` (chunk inicial), `FieldLayer`, `FieldEngine`, `states`, `config`, `twin` (estado compartido con el Digital Twin), `field.css` (chunk diferido) y `shapes/` (`head`, `headModel`: formas con chunk propio) |
 | `twin/` | Guion de la entrevista del Digital Twin (`script`) |
-| `sections/` | Secciones de la landing: `LandingNav`, `Hero`, `DataSection`, `MetricsSection`, `ScoreBlock` ("Así puntúa", diferido), `ComparatorSection`, `DigitalTwinSection` y `TwinScene` (diferido); `Deferred` (suspende lo que está fuera de pantalla) |
+| `sections/` | Secciones de la landing: `LandingNav`, `Hero`, `DataSection`, `MetricsSection`, `ScoreBlock` ("Así puntúa", diferido), `ComparatorSection`, `DigitalTwinSection` y `TwinScene` (diferido), `MissionSection`, `PricingSection` y `FaqSection`; `Deferred` (suspende lo que está fuera de pantalla) |
 | `screens/` | Pantallas DOM que viven dentro de los dispositivos: `DashMock` (teléfono), `DashMac` (Mac, con `macMetrics` como contrato con el controlador) y datos de muestra; `DashCompare` (teléfono del comparador), `CompareScreen` (la pantalla, compartida con la Mac) y `cmpMetrics` |
 | `ingest/` | Línea de tiempo de la ingesta del hero |
 | `controllers/` | Controladores 3D de producción: `hero`, `mac` (y el guion de su pantalla, `macScreen`) y `cmp` |

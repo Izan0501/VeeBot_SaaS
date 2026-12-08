@@ -1,0 +1,16 @@
+/* Misión (prototipo: fondo.css → "Misión"): el texto va a la izquierda y, a la derecha, el fondo de partículas dibuja la "V"
+   de VeeBot (forma `mark` del campo). Valores literales del prototipo, bajo `.vb`. */
+
+.vb .mis { position:relative;min-height:calc(var(--vh)*1px);display:flex;align-items:center;padding:140px 0 112px }
+.vb .mis .vwrap { width:100% }
+.vb .mis-h { max-width:720px;margin-bottom:80px }
+.vb .mis-h .eyebrow { margin-bottom:24px;background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line) }
+.vb .mis-h h2 { font-size:clamp(40px,5.4vw,76px);line-height:1.02;font-weight:800;letter-spacing:-.034em;margin-bottom:28px }
+.vb .mis-h .lede { max-width:620px }
+.vb .mis-g { display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:40px }
+.vb .mis-g>div { padding-top:24px;border-top:3px solid var(--accent) }
+.vb .mis-g>div:nth-child(2) { border-color:var(--warm-fill) }
+.vb .mis-g>div:nth-child(3) { border-color:var(--xl) }
+.vb .mis-g>div:nth-child(4) { border-color:var(--ink) }
+.vb .mis-g h3 { font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin-bottom:12px }
+.vb .mis-g p { font-size:15px;line-height:1.6;color:var(--ink2) }

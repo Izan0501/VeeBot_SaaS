@@ -172,6 +172,37 @@ const versus: StateDef = {
   },
 };
 
+/** Marca: la "V" de VeeBot, a la derecha del texto de la misión (en pantallas angostas, a todo el ancho). `a` es x e `b` es y. */
+const mark: StateDef = {
+  alpha: 0.95,
+  quiet: 0.2,
+  seed(i, rnd, v, out, o) {
+    const arm = i % 2;
+    const t = rnd();
+    const wob = (rnd() - 0.5) * v.W * (v.mobile ? 0.05 : 0.03);
+    const x0 = v.mobile ? (arm ? 0.88 - t * 0.38 : 0.12 + t * 0.38) : arm ? 0.93 - t * 0.13 : 0.67 + t * 0.13;
+    out[o] = v.W * x0 + wob;
+    out[o + 1] = v.H * (0.15 + t * 0.46) + (rnd() - 0.5) * 14;
+  },
+  at(par, i, _zs, _phs, _time, _v, out) {
+    out[0] = par[i * 2]!;
+    out[1] = par[i * 2 + 1]!;
+  },
+};
+
+/** Calma: la deriva del caos a la mitad de velocidad y bastante más tenue (precios y preguntas frecuentes). */
+const calm: StateDef = {
+  alpha: 0.46,
+  quiet: 1,
+  seed: chaos.seed,
+  at(par, i, zs, phs, time, _v, out) {
+    const z = zs[i]!;
+    const ph = phs[i]!;
+    out[0] = par[i * 2]! + Math.sin(time * 0.175 + ph) * 22 * z;
+    out[1] = par[i * 2 + 1]! + Math.cos(time * 0.14 + ph * 1.7) * 18 * z;
+  },
+};
+
 /**
  * Cabeza del candidato (Digital Twin): se arma en 3D y mira al mouse. Hasta que su chunk llega, o si no hay
  * partículas suficientes (tier bajo, pantallas angostas de un tier medio), la zona se ve como el caos del hero.
@@ -189,7 +220,7 @@ const head: StateDef = {
   load: () => import('./shapes/head').then((m) => m.headFx),
 };
 
-export const STATES: Record<FieldState, StateDef> = { chaos, table, orbit, versus, head };
+export const STATES: Record<FieldState, StateDef> = { chaos, table, orbit, versus, head, mark, calm };
 
 /** Sube cada vez que llega el chunk de una forma: el motor rehace su orden de zonas. */
 export const shapes = { rev: 0 };
