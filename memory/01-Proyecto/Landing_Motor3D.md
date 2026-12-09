@@ -2,7 +2,7 @@
 tipo: proyecto
 dominio: frontend
 estado: implementado
-rama: refactor/m8-footer-global-polish
+rama: refactor/m9-navbar-island
 actualizado: 2026-12-08
 tags: [veebot, frontend, landing, 3d, particulas, rendimiento]
 ---
@@ -23,7 +23,8 @@ Reimplementación de la landing según el prototipo **"VeeBot Prototipo 3D"** (a
 | M5 | `refactor/m5-comparator` | iPhone del comparador (etapa fija) + forma *versus* del fondo | Integrado en `dev` |
 | M6 | `refactor/m6-digital-twin` | Digital Twin: escena fija con la cabeza de partículas, CV y entrevista + forma *cabeza* del fondo | Integrado en `dev` (PR #10) |
 | M7 | `refactor/m7-pricing-faq-mission` | Misión (forma *V*), Pricing y FAQ (forma *calma*) | Integrado en `dev` (merge `41b250f`) |
-| M8 | `refactor/m8-footer-global-polish` | Footer con el robot de partículas, **reorden final de secciones**, botones flotantes, tema sin FOUC, JSON-LD, limpieza final | Implementado, pendiente de PR |
+| M8 | `refactor/m8-footer-global-polish` | Footer con el robot de partículas, **reorden final de secciones**, botones flotantes, tema sin FOUC, JSON-LD, limpieza final | Integrado en `dev` (commit `2aa7d7e`) |
+| M9 | `refactor/m9-navbar-island` | Navbar en tres modos (completo, compacto, escondido); esconder y mostrar con la animación de la **Dynamic Island** | Implementado, pendiente de PR |
 
 > [!note] 🔁 Refinamiento (2026-12-07): el plan M4–M7 cambió
 > El diseño del prototipo se aprobó con un fondo de partículas y una escena nueva de Digital Twin. Por pedido del producto, M4 pasó a ser el fondo (sobre lo ya migrado), y el comparador, el Twin y el resto se corren un módulo. **Las secciones no se reubican hasta M8**, cuando todas están migradas: hasta entonces la landing mantiene el orden de M3 (Hero → Data → Métricas → Comparador → Digital Twin → Pricing → FAQ).
@@ -200,10 +201,19 @@ Decisiones del campo en [[ADR_18_Campo_Particulas_Fondo]]; verificación en [[Bi
 - **Chat del Digital Twin sin layout shift**: `.gm-roll` apila los mensajes desde arriba y `twin/script.ts` lo desplaza con `transform` (`alto del chat − alto del contenido`, cajas cacheadas; la primera posición sin transición). Antes `flex-end` movía a los mensajes anteriores con cada mensaje y cada línea tipeada.
 - **Limpieza**: sin `Deferred`, `Footer`, `ThemeController` ni `ScrollToTopBtn`; sin framer-motion en el código de la landing (las otras páginas lo siguen usando).
 
+## M9 · Navbar con isla
+Lógica en `engine/navIsland.ts`, uso en `sections/LandingNav.tsx`, estilos en `styles/landing.css`; verificación en [[Bitacora_refactor-m9-navbar-island]].
+- **Tres modos según el scroll:** `top` (hasta 40 px: navbar completo), `shown` (compacto: la píldora de links) y `hidden`. Se esconde con **120 px de bajada continua** desde que apareció el compacto (con rueda: la 1ª vuelta deja el compacto, la 2ª lo esconde) y tras 0.45 s de compacto; vuelve con **2 px de subida** (6 en táctil). Constantes exportadas: `HIDE_RUN`, `SHOW_RUN`, `DWELL`.
+- **No se esconde** con el menú móvil abierto, con foco de teclado dentro del navbar, ni mientras dura un desplazamiento pedido desde el navbar. Escondido, los links siguen en el árbol de accesibilidad y el foco de teclado abre la isla.
+- **La isla:** tres resortes en JS (ancho, alto con achatamiento, presencia) que escriben `--gx --gy --gs --gp` solo mientras se mueven; el loop duerme en reposo (0 cuadros). Están en JS y no en CSS porque conservan la velocidad cuando el usuario invierte el scroll a mitad del recorrido.
+- **Excepción documentada:** el ancho y el alto de `.nb-shell` se animan (es `position:absolute` con `contain: layout style`: ~40 layouts de ≤3 objetos por animación). Es lo que permite que borde, sombra y desenfoque sigan la forma sin deformarse.
+- **Contenido:** cada link aparece cuando el borde de la isla lo cubre (`--t` por link, medido); del centro a los bordes al abrir y al revés al cerrar.
+- **Regla de CSS:** las variables de la isla van en el elemento que las usa (`.nb-shell`, `.nb-mid`, `.nb-tg`), no en `.nb`: una variable heredada recalcula el estilo de todo el subárbol.
+
 ## Estructura (`client/src/landing/`)
 | Carpeta | Contenido |
 |---|---|
-| `engine/` | `anchor`, `math`, `quality`, `scrollStore`, `layout`, `FrameDriver`, `stageSlots`, `Stage`, `SceneRoot`, `Engine3D`, `fpsMonitor`, `ProjectedScreen`, `environment`, `webgl`, `debug`, `engine.css` |
+| `engine/` | `anchor`, `navIsland` (modos y resortes del navbar), `math`, `quality`, `scrollStore`, `layout`, `FrameDriver`, `stageSlots`, `Stage`, `SceneRoot`, `Engine3D`, `fpsMonitor`, `ProjectedScreen`, `environment`, `webgl`, `debug`, `engine.css` |
 | `three/` | Geometría procedural (`shapes`, `phone`, `mac`, `textures`), catálogo de materiales por tier y `assets` (todo se crea una vez por tier) |
 | `dev/` | Banco de pruebas del motor, solo en desarrollo: ruta `/__engine` |
 | `i18n/` | Textos que viajan con un chunk diferido en vez de `es.json` (`score.es.json`: «Así puntúa») |
