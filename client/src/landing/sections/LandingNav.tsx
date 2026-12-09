@@ -1,6 +1,9 @@
 // Navbar de la landing (prototipo: .nb de Main.dc.html, misma estructura que el Navbar.jsx anterior).
-// - Estado compacto al pasar 40 px de scroll: un atributo que escribe la fase `write` del driver, sin estado de
-//   React por cuadro.
+// - Tres modos según el scroll (`engine/navIsland`): arriba (navbar completo), visible (compacto, tras 40 px) y escondido
+//   (una bajada continua de 120 px más lo repliega; la mínima subida lo vuelve a abrir). Los atributos y las variables
+//   CSS las escribe la fase `write` del driver solo cuando cambian: no hay estado de React por cuadro.
+// - Esconder y mostrar es una Dynamic Island: la píldora se repliega a una cápsula y desaparece en el borde de arriba;
+//   al volver, la cápsula asoma y se ensancha con rebote hasta ser el navbar. Los resortes y su porqué, en `navIsland`.
 // - Sección activa por IntersectionObserver (una línea al 45 % de la pantalla), no midiendo en cada cuadro.
 // - El indicador se mueve con clip-path; las posiciones de los links se miden al montar, al cambiar el tamaño
 //   de la píldora o el idioma, y cuando cargan las fuentes.
@@ -9,8 +12,12 @@ import { ChevronRight, Globe, Menu, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { addTask, scrollToY } from '../engine/FrameDriver';
+import { addTask, scrollToY, wake } from '../engine/FrameDriver';
 import { NAV_OFFSET } from '../engine/anchor';
+import { setDebugSection } from '../engine/debug';
+import { track } from '../engine/layout';
+import { clamp } from '../engine/math';
+import { createIntent, createIsland, SHOW_RUN, type NavMode } from '../engine/navIsland';
 import { scroll } from '../engine/scrollStore';
 import '../styles/tokens.css';
 import '../styles/landing.css';
@@ -38,17 +45,97 @@ export default function LandingNav() {
   const [active, setActive] = useState<SectionId>('hero');
   const [hover, setHover] = useState<SectionId | null>(null);
   const [measured, setMeasured] = useState(0);
+  /** Umbral de cada link: avance del ancho de la isla con el que ya lo cubre (`--t`). */
+  const thresholds = useRef(new Map<SectionId, number>());
+  // Lo que impide esconder el navbar. Son refs porque la tarea del driver los lee en cada cuadro sin re-render.
+  const menuOpen = useRef(false);
+  const kbdFocus = useRef(false);
+  const wantReveal = useRef(false);
+  /** Desplazamiento pedido desde el navbar: mientras dura, el navbar queda visible aunque el scroll baje. */
+  const rideLock = useRef(false);
+  menuOpen.current = menu;
 
-  // Estado compacto: se escribe solo cuando cambia.
+  // Modo del navbar y recorrido de la isla.
   useEffect(() => {
-    let last: boolean | null = null;
-    return addTask('write', () => {
-      const on = scroll.y > 40;
-      if (on !== last && nav.current) {
-        last = on;
-        nav.current.dataset.scrolled = String(on);
+    const el = nav.current;
+    if (!el) return;
+    // El alto del documento sale del layout cacheado: acota `y` (rebote de iOS) sin leer layout en el loop.
+    const doc = track('nav:doc', document.documentElement);
+    const intent = createIntent(scroll.y, matchMedia('(pointer: coarse)').matches ? SHOW_RUN.coarse : SHOW_RUN.fine);
+    const isl = createIsland(intent.mode, scroll.reducedMotion);
+    const unlock = (): void => {
+      rideLock.current = false;
+    };
+    window.addEventListener('wheel', unlock, { passive: true });
+    window.addEventListener('touchstart', unlock, { passive: true });
+    window.addEventListener('keydown', unlock);
+    let lastMove = 0;
+    let mode: NavMode | null = null;
+    let fx = '';
+    let hide = '';
+    let snap = 0;
+    /** Hay valores sin escribir (arranque, o una transición que dejó los resortes ya en reposo, como volver al tope). */
+    let dirty = true;
+    // Cada variable va en el elemento que la usa, no en `.nb`: así un cuadro de la isla recalcula el estilo de la cápsula
+    // (--gx, --gy, --gs, --gp), de los links (--gp en `.nb-mid`) y del botón de menú, y no el de todo el navbar.
+    const shell = el.querySelector<HTMLElement>('.nb-shell');
+    const mid = el.querySelector<HTMLElement>('.nb-mid');
+    const tg = el.querySelector<HTMLElement>('.nb-tg');
+    const put = (to: HTMLElement | null, name: string, v: number): void => to?.style.setProperty(name, v.toFixed(4));
+    const off = addTask('write', (f) => {
+      const max = Math.max(0, doc.box.height - scroll.vh);
+      // El modo anterior se lee antes de que el foco lo cambie: si no, la isla no vería la transición y no se abriría.
+      const prev = intent.mode;
+      if (wantReveal.current) {
+        wantReveal.current = false;
+        intent.reveal(f.time);
       }
+      if (rideLock.current) {
+        if (lastMove === 0 || Math.abs(intent.dy) > 0.5) lastMove = f.time;
+        else if (f.time - lastMove > 0.35) rideLock.current = false;
+      } else lastMove = 0;
+      const next = intent.step(clamp(scroll.y, 0, max), f.time, menuOpen.current || kbdFocus.current || rideLock.current);
+      if (mode === null) {
+        mode = next;
+        el.dataset.scrolled = String(next !== 'top');
+      } else if (next !== prev) {
+        mode = next;
+        el.dataset.scrolled = String(next !== 'top');
+        isl.go(next, prev, f.time);
+        dirty = true;
+        if (isl.snapped) {
+          el.dataset.snap = 'true';
+          snap = 2;
+        }
+      }
+      const busy = isl.step(f.dt, f.time);
+      if (busy || dirty || fx !== 'false') {
+        dirty = false;
+        const v = isl.values;
+        put(shell, '--gx', v.gx);
+        put(shell, '--gy', v.gy);
+        put(shell, '--gs', v.gs);
+        put(shell, '--gp', v.gp);
+        put(mid, '--gp', v.gp);
+        put(tg, '--gp', v.gp);
+      }
+      const nextFx = String(busy);
+      if (nextFx !== fx) el.dataset.fx = fx = nextFx;
+      const nextHide = String(isl.hidden);
+      if (nextHide !== hide) el.dataset.hide = hide = nextHide;
+      // El `snap` apaga las transiciones del cuerpo solo durante el cuadro del cambio.
+      if (snap > 0 && --snap === 0) delete el.dataset.snap;
+      return busy || intent.pending || snap > 0;
     });
+    setDebugSection('nav', () => ({ mode, ...isl.values, busy: isl.busy, hidden: isl.hidden }));
+    return () => {
+      off();
+      doc.untrack();
+      setDebugSection('nav', null);
+      window.removeEventListener('wheel', unlock);
+      window.removeEventListener('touchstart', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
   }, []);
 
   // Sección activa: la que cruza la línea del 45 % de la pantalla.
@@ -72,8 +159,18 @@ export default function LandingNav() {
     if (!p) return;
     const read = () => {
       const w = p.clientWidth;
+      // Medidas de la isla (variables CSS del navbar) para saber en qué punto del ensanche cubre a cada link.
+      const cs = nav.current ? getComputedStyle(nav.current) : null;
+      const full = parseFloat(cs?.getPropertyValue('--W') ?? '') || 740;
+      const seed = parseFloat(cs?.getPropertyValue('--SW') ?? '') || 46;
       p.querySelectorAll<HTMLAnchorElement>('.nb-l').forEach((a) => {
-        spans.current.set(a.dataset.id as SectionId, { l: a.offsetLeft, r: w - a.offsetLeft - a.offsetWidth });
+        const id = a.dataset.id as SectionId;
+        spans.current.set(id, { l: a.offsetLeft, r: w - a.offsetLeft - a.offsetWidth });
+        // La isla es simétrica: cubre al link cuando su semiancho llega al borde lejano del link, más un margen.
+        const reach = Math.abs(a.offsetLeft + a.offsetWidth / 2 - w / 2) + a.offsetWidth / 2 + 14;
+        const t = clamp((2 * reach - seed) / (full - seed), 0.05, 0.97);
+        thresholds.current.set(id, t);
+        a.style.setProperty('--t', t.toFixed(3));
       });
       setMeasured((n) => n + 1);
     };
@@ -95,6 +192,8 @@ export default function LandingNav() {
     if (!g || !span) return;
     g.style.setProperty('--l', `${span.l}px`);
     g.style.setProperty('--r', `${span.r}px`);
+    // Mientras la isla se abre, el indicador aparece junto con el link que marca, no antes.
+    g.style.setProperty('--t', String(thresholds.current.get(hover ?? active) ?? 0.5));
     g.dataset.on = 'true';
     // La primera ubicación no se anima.
     if (!g.dataset.ready) requestAnimationFrame(() => (g.dataset.ready = 'true'));
@@ -113,6 +212,7 @@ export default function LandingNav() {
     if (!el) return;
     e.preventDefault();
     setMenu(false);
+    rideLock.current = true;
     scrollToY(Math.max(0, el.getBoundingClientRect().top + window.scrollY - NAV_OFFSET));
   };
 
@@ -129,7 +229,27 @@ export default function LandingNav() {
 
   return (
     <div className="vb">
-      <nav ref={nav} className="nb" aria-label={t('landing.nav.label')} data-scrolled="false" data-menu={String(menu)}>
+      <nav
+        ref={nav}
+        className="nb"
+        aria-label={t('landing.nav.label')}
+        data-scrolled="false"
+        data-menu={String(menu)}
+        data-fx="false"
+        data-hide="false"
+        data-rm={scroll.reducedMotion ? 'true' : undefined}
+        onFocus={(e) => {
+          // Con el teclado, entrar al navbar lo muestra aunque esté escondido: los links siguen en el árbol de accesibilidad.
+          if (e.target.matches(':focus-visible')) {
+            kbdFocus.current = true;
+            wantReveal.current = true;
+            wake(4);
+          }
+        }}
+        onBlur={() => {
+          kbdFocus.current = false;
+        }}
+      >
         <div className="nb-shell" />
         <div className="nb-in">
           <div className="nb-side">
