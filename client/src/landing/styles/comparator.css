@@ -6,7 +6,7 @@
 .vb .cmp-st { overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 460px) minmax(0, 1fr); align-items: center; gap: 8px; max-width: 1360px; margin: 0 auto; padding: 72px 24px 96px; }
 .vb .cmp { background:var(--bg); position:relative }
 .vb .cmp-head { text-align:center; padding-top:160px; margin-bottom:0 }
-.vb .cmp-head .eyebrow { margin-bottom:24px }
+.vb .cmp-head .stag { margin-bottom:28px }
 .vb .cmp-h { font-stretch:62%; font-size:clamp(72px,12vw,160px); line-height:.88; font-weight:800; letter-spacing:-.012em; margin-bottom:20px; text-transform:none }
 .vb .cmp-h span { display:block }
 .vb .cmp-h span:last-child { color:var(--ink3); opacity:.5 }

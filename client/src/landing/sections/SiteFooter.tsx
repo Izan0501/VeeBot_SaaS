@@ -6,7 +6,7 @@
 // (ver `footer.css`). El id es `cierre` y no `pie` porque `pie` choca con el `<symbol id="pie">` del dashboard.
 // Los enlaces solo apuntan a lo que existe: no hay cuentas de redes ni política de cookies que mostrar.
 
-import { ArrowRight, ChevronRight, Rocket } from 'lucide-react';
+import { ArrowRight, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -14,6 +14,7 @@ import { goToSection } from '../engine/anchor';
 import { track } from '../engine/layout';
 import { scroll } from '../engine/scrollStore';
 import { registerLogo } from '../field/logo';
+import SectionTag from './SectionTag';
 import '../styles/tokens.css';
 import '../styles/landing.css';
 import '../styles/footer.css';
@@ -70,7 +71,7 @@ export default function SiteFooter() {
         <div className="vwrap">
           <div className="ft-cta">
             <div>
-              <span className="eyebrow"><Rocket className="i" />{t('landing.footer.cta.eyebrow')}</span>
+              <SectionTag kind="search">{t('landing.footer.cta.eyebrow')}</SectionTag>
               <h2>{title[0]} <span>{title[1]}</span></h2>
               <p className="ft-p">{t('landing.footer.cta.text')}</p>
               <div className="ft-btns">

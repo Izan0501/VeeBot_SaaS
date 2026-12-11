@@ -10,6 +10,8 @@ import PricingSection     from '../landing/sections/PricingSection';
 import FaqSection         from '../landing/sections/FaqSection';
 import SiteFooter         from '../landing/sections/SiteFooter';
 import LandingJsonLd      from '../landing/sections/LandingJsonLd';
+// Paleta del modo claro (una sala de color por sección). Va con la página, en el CSS inicial: sin ella hay un destello de blanco.
+import '../landing/styles/palette.css';
 
 /*
   Orden de la landing. Cada sección es una zona del campo de partículas: la forma que toma el fondo al recorrerla

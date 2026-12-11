@@ -3,7 +3,7 @@
 .vb .fq { padding:128px 0;background:var(--bg);position:relative }
 .vb .fq-w { max-width:896px;margin:0 auto;padding:0 24px }
 .vb .fq-h { text-align:center;margin-bottom:80px }
-.vb .fq-h .eyebrow { color:var(--accent);margin-bottom:16px }
+.vb .fq-h .stag { margin-bottom:22px }
 .vb .fq-h h2 { font-size:clamp(36px,4vw,48px);font-weight:800;letter-spacing:-.03em;margin-bottom:24px }
 .vb .fq-h h2 span { color:var(--accent) }
 .vb .fq-h p { color:var(--ink3);font-size:18px }

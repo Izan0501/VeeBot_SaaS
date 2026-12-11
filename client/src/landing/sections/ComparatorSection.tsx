@@ -8,6 +8,7 @@ import { Brain, ChevronRight, Swords, Target, Trophy, Zap, type LucideIcon } fro
 import { lazy, Suspense, useRef, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import SectionTag from './SectionTag';
 import StageSlot from '../engine/StageSlot';
 import { useReveal } from '../engine/useReveal';
 import { CMP_PIN_VH, CMP_POSTER } from '../screens/cmpMetrics';
@@ -57,7 +58,7 @@ export default function ComparatorSection() {
     <div className="vb" ref={root}>
       <section id="comparator" className="cmp">
         <div className="vwrap cmp-head rv">
-          <span className="eyebrow"><Swords className="i" />{t('landing.cmp.eyebrow')}</span>
+          <SectionTag kind="versus">{t('landing.cmp.eyebrow')}</SectionTag>
           <h2 className="cmp-h"><span>{title[0]}</span><span>{title[1]}</span></h2>
           <p className="lede">{t('landing.cmp.lede')}</p>
         </div>

@@ -12,6 +12,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import { useReveal } from '../engine/useReveal';
+import TwinTag from './TwinTag';
 import { resetTwin } from '../field/twin';
 import es from '../i18n/twin.es.json';
 import { startTwin, type TwinCand, type TwinDom, type TwinLabels, type TwinScript } from '../twin/script';
@@ -74,6 +75,13 @@ export default function TwinScene() {
       resetTwin();
     };
   }, []);
+  // El color de la sala del Twin en modo claro sigue al candidato (`palette.css`: celeste con Carlos, durazno con María).
+  useEffect(() => {
+    document.documentElement.dataset.twinCand = String(cand);
+    return () => {
+      delete document.documentElement.dataset.twinCand;
+    };
+  }, [cand]);
   // Candidato nuevo o idioma nuevo: el guion vuelve a empezar con los datos que corresponden.
   useEffect(() => script.current?.setCand(cand, cands, labels), [cand, cands, labels]);
 
@@ -83,7 +91,7 @@ export default function TwinScene() {
         <div className="gm-st" data-cand={cand}>
           <div className="gm-l">
             <div className="gm-h">
-              <span className="eyebrow"><Sparkles className="i" />{t('landing.twin.eyebrow')}</span>
+              <TwinTag cand={cand} label={t('landing.twin.eyebrow')} names={[cands[0]!.first, cands[1]!.first]} />
               <h2><Trans i18nKey="landing.twin.title" components={{ acc: <span /> }} /></h2>
               <p className="lede"><Trans i18nKey="landing.twin.lede" components={{ strong: <strong /> }} /></p>
             </div>
