@@ -1,0 +1,185 @@
+/* Landing nueva: navbar y hero (prototipo: veebot.css → LANDING). Valores literales del prototipo, salvo las
+   animaciones que movían layout (auditoría de M0): el navbar compacto, el indicador de links y la posición del
+   botón de menú se animan con transform, opacity y clip-path. */
+
+.vb .vwrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
+/* Encabezados compartidos por las secciones. */
+.vb .h2 { font-size: clamp(36px, 4.6vw, 60px); line-height: 1.04; font-weight: 800; letter-spacing: -.03em; }
+.vb .lede { font-size: 18px; line-height: 1.6; color: var(--ink2); }
+/* Aparición al entrar en pantalla (prototipo: .rv). Solo se oculta si el observer está activo (.rvk): sin JS
+   o con ?poster=1 el contenido se ve siempre. */
+.vb.rvk .rv { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.22, 1, .36, 1), transform .8s cubic-bezier(.22, 1, .36, 1); transition-delay: var(--dl, 0ms); }
+.vb.rvk .rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .vb.rvk .rv { transition: none; opacity: 1; transform: none; } }
+
+/* ── Navbar ─────────────────────────────────────────────────────────────── */
+/* Variables de la isla. --W × --H es la píldora completa y --SW × --SH la cápsula de la que sale. En escritorio la píldora
+   completa es exactamente la de los links (el navbar compacto no cambia de tamaño ni de lugar): LandingNav mide su ancho y
+   su alto (--W, --H) y su centro (--X desde el medio de la pantalla, --CY desde arriba). En móvil no hay píldora de links y
+   valen los números de abajo. --gx, --gy, --gs y --gp
+   las escribe el driver en cada cuadro del recorrido (engine/navIsland): avance del ancho, del alto, presencia y avance
+   del contenido. En reposo valen 1. */
+.vb .nb { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: center; pointer-events: none; --W: 617px; --H: 46px; --X: -16.5px; --CY: 40px; --SW: 46px; --SH: 28px; --gx: 1; --gy: 1; --gs: 1; --gp: 1; }
+
+/* Píldora del estado compacto = la isla. Su centro queda fijo sobre la píldora de links (--X, --CY) y crece desde la
+   cápsula: ancho y alto salen de las variables, `scale` y `translate` (propiedades individuales, que no pisan al `transform`
+   de la entrada) la replegan hacia el borde de arriba. Está contenida: animar su caja no toca el layout del resto. En
+   escritorio la entrada desde el navbar grande es un fundido bajo la píldora de links (mismo tamaño, mismo lugar); en móvil,
+   opacity + transform como antes. */
+.vb .nb-shell {
+  position: absolute; top: var(--CY); left: 50%; contain: layout style;
+  width: calc(var(--SW) + (var(--W) - var(--SW)) * var(--gx));
+  height: calc(var(--SH) + (var(--H) - var(--SH)) * var(--gy));
+  translate: calc(-50% + var(--X)) calc(-50% - (1 - var(--gs)) * 20px);
+  scale: var(--gs);
+  border-radius: 999px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  box-shadow: 0 16px 40px -12px rgba(7, 24, 31, .4);
+  opacity: 0; pointer-events: none;
+  transition: opacity .7s cubic-bezier(.4, 0, .2, 1), transform .7s cubic-bezier(.4, 0, .2, 1);
+}
+/* La cápsula es del color del botón principal (tinta) y se vuelve vidrio a medida que se ensancha. */
+.vb .nb-shell::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: var(--inv);
+  opacity: calc(1 - clamp(0, (var(--gp) - .1) * 4, 1));
+}
+/* El desenfoque solo en tiers medio y alto; en el bajo, la píldora es casi opaca. */
+:root:not([data-tier=low]) .vb .nb-shell { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+:root[data-tier=low] .vb .nb-shell { background: color-mix(in srgb, var(--surface) 96%, transparent); }
+.vb .nb[data-scrolled=true] .nb-shell { opacity: 1; transform: none; pointer-events: auto; }
+/* Al volver de escondido directo al navbar grande, la píldora se va sin transición (no hay nada que mostrar). */
+.vb .nb[data-snap=true] .nb-shell { transition: none; }
+.vb .nb[data-hide=true] .nb-shell { visibility: hidden; }
+
+.vb .nb-in {
+  position: relative; width: 100%; max-width: 1280px; height: 80px; padding: 0 24px;
+  display: flex; justify-content: space-between; align-items: center; pointer-events: auto;
+  container-type: inline-size;
+  transition: transform .7s cubic-bezier(.4, 0, .2, 1);
+}
+/* En escritorio los links se quedan donde estaban: el navbar compacto es la misma píldora, sin crecer ni bajar (en móvil, el
+   botón de menú sí baja: ver abajo). */
+/* En compacto y escondido el contenedor no tapa la página: solo la píldora y el botón de menú reciben el puntero. */
+.vb .nb[data-scrolled=true] .nb-in { pointer-events: none; }
+.vb .nb[data-scrolled=true] .nb-pill, .vb .nb[data-scrolled=true] .nb-tg { pointer-events: auto; }
+.vb .nb[data-hide=true] .nb-pill, .vb .nb[data-hide=true] .nb-tg { pointer-events: none; }
+.vb .nb-side { flex: 1; display: flex; }
+.vb .nb-side.r { justify-content: flex-end; }
+.vb .nb-fade { display: flex; align-items: center; gap: 12px; transition: opacity .7s cubic-bezier(.4, 0, .2, 1), transform .7s cubic-bezier(.4, 0, .2, 1); }
+.vb .nb[data-scrolled=true] .nb-fade { opacity: 0; transform: translateY(32px) scale(.95); pointer-events: none; }
+.vb .nb-logo { width: 56px; height: 56px; display: grid; place-items: center; margin-left: 8px; }
+.vb .nb-logo img { height: 44px; width: auto; }
+.vb .nb-mid { display: flex; align-items: center; flex-shrink: 0; }
+.vb .nb-pill {
+  position: relative; display: flex; align-items: center; padding: 6px; border-radius: 999px;
+  background: color-mix(in srgb, var(--surface2) 60%, transparent); border: 1px solid var(--line);
+  transition: background-color .7s, border-color .7s;
+}
+.vb .nb[data-scrolled=true] .nb-pill { background-color: transparent; border-color: transparent; }
+
+/* Indicador del link activo: ocupa todo el ancho de la píldora y se recorta al link con clip-path
+   (--l y --r: márgenes izquierdo y derecho en px). El borde es la capa de abajo, 1 px más grande. */
+.vb .nb-glide { position: absolute; top: 4px; bottom: 4px; left: 0; right: 0; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.vb .nb-glide::before, .vb .nb-glide::after {
+  content: ''; position: absolute; inset: 0;
+  transition: clip-path .5s cubic-bezier(.16, 1, .3, 1);
+}
+.vb .nb-glide::before { background: var(--line); clip-path: inset(0 var(--r, 100%) 0 var(--l, 0) round 999px); }
+.vb .nb-glide::after { background: var(--surface); clip-path: inset(1px calc(var(--r, 100%) + 1px) 1px calc(var(--l, 0px) + 1px) round 999px); }
+.vb .nb-glide[data-on=true] { opacity: 1; }
+/* La primera ubicación (al cargar) es directa, sin recorrido. */
+.vb .nb-glide:not([data-ready])::before, .vb .nb-glide:not([data-ready])::after { transition: none; }
+.vb .nb-l { position: relative; z-index: 1; padding: 8px 16px; font-weight: 500; font-size: 15px; color: var(--ink2); border-radius: 999px; transition: color .3s; white-space: nowrap; }
+.vb .nb-l:hover, .vb .nb-l[aria-current] { color: var(--accent); }
+/* Contenido de la isla: cada link (y el botón de menú en móvil) aparece cuando el borde de la isla lo cubre. --t es el
+   avance del ancho en que eso pasa y --tk la pendiente, ajustada para que cada link llegue a 1 antes del final (los mide LandingNav); al replegarse ocurre al revés, de los bordes al centro. */
+.vb .nb:is([data-fx=true], [data-hide=true]) .nb-l,
+.vb .nb:is([data-fx=true], [data-hide=true]) .nb-tg {
+  --c: clamp(0, (var(--gp) - var(--t, .5)) * var(--tk, 4.5), 1);
+  opacity: var(--c);
+  translate: 0 calc((1 - var(--c)) * 5px);
+  scale: calc(.86 + var(--c) * .14);
+  filter: blur(calc((1 - var(--c)) * 6px));
+}
+.vb .nb:is([data-fx=true], [data-hide=true]) .nb-glide[data-on=true] { opacity: clamp(0, (var(--gp) - var(--t, .5)) * var(--tk, 4.5), 1); transition: none; }
+.vb .nb[data-hide=true] .nb-l, .vb .nb[data-hide=true] .nb-tg { filter: none; }
+.vb .nb-tg { --t: .18; --tk: 4.5; }
+.vb .nb-div { width: 1px; height: 24px; background: var(--line); margin: 0 16px; transition: opacity .7s; }
+.vb .nb[data-scrolled=true] .nb-div { opacity: 0; }
+.vb .nb-lang { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--ink2); text-transform: uppercase; border: 1px solid transparent; transition: background-color .2s; }
+.vb .nb-lang:hover { background: var(--surface2); }
+.vb .nb-lang .i { font-size: 16px; }
+.vb .nb-login { font-size: 14px; font-weight: 700; padding: 8px 12px; transition: color .2s; }
+.vb .nb-login:hover { color: var(--accent); }
+.vb .nb-cta { display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: var(--inv); color: var(--inv-on) !important; font-size: 14px; font-weight: 700; border-radius: 12px; white-space: nowrap; transition: transform .2s, background-color .2s; }
+.vb .nb-cta:hover { transform: scale(1.05); background: var(--accent); color: var(--accent-on) !important; }
+.vb .nb-cta:active { transform: scale(.95); }
+.vb .nb-cta .i { font-size: 14px; }
+.vb .nb-tg { display: none; position: absolute; right: 24px; width: 40px; height: 40px; border-radius: 50%; background: var(--surface2); font-size: 18px; place-items: center; color: var(--ink); transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
+.vb .nb-menu { display: none; }
+
+/* Con movimiento reducido no hay recorrido: la isla cambia de estado de una vez y el navbar se desvanece. */
+@media (prefers-reduced-motion: reduce) {
+  .vb .nb[data-rm=true] .nb-l, .vb .nb[data-rm=true] .nb-tg { transition: opacity .2s linear, color .3s; }
+  .vb .nb[data-rm=true][data-hide=true] .nb-shell { opacity: 0; transition: opacity .2s linear, visibility 0s linear .2s; }
+}
+
+/* ── Hero ───────────────────────────────────────────────────────────────── */
+.vb .hero { position: relative; min-height: calc(var(--vh) * 1px); display: flex; align-items: center; overflow: hidden; background: var(--bg); color: var(--ink); }
+.vb .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; padding-top: 96px; padding-bottom: 120px; width: 100%; }
+.vb .hero-t { font-size: clamp(38px, 5.35vw, 80px); line-height: 1; font-weight: 800; font-stretch: 94%; letter-spacing: -.032em; margin-bottom: 32px; white-space: nowrap; }
+.vb .hero-t span { color: var(--accent); display: inline-block; }
+.vb .hero-p { font-size: clamp(18px, 1.5vw, 20px); line-height: 1.6; color: var(--ink2); margin-bottom: 48px; max-width: 672px; }
+.vb .hero-p strong { color: var(--ink); font-weight: 600; }
+.vb .btn-p { display: inline-flex; align-items: center; gap: 12px; padding: 16px 32px; background: var(--inv); color: var(--inv-on) !important; border-radius: 12px; font-size: 18px; font-weight: 800; letter-spacing: -.01em; transition: transform .2s, background-color .2s, color .2s; }
+.vb .btn-p:hover { transform: scale(1.02); background: var(--accent); color: var(--accent-on) !important; }
+.vb .btn-p:active { transform: scale(.98); }
+.vb .btn-p .i { font-size: 20px; transition: transform .2s; }
+.vb .btn-p:hover .i { transform: translateX(4px); }
+.vb .trust { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 12px 24px; font-size: 14px; font-weight: 500; color: var(--ink3); }
+.vb .trust li { display: flex; align-items: center; gap: 8px; }
+.vb .trust b { padding: 4px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 14px; }
+.vb .hero-st { position: relative; height: min(calc(var(--vh) * .86px), 820px); min-height: 560px; }
+.vb .wave { position: absolute; bottom: -1px; left: 0; width: 100%; line-height: 0; z-index: 3; pointer-events: none; }
+.vb .wave svg { display: block; width: calc(100% + 3px); height: 100px; }
+.vb .wave path { fill: var(--bg2); }
+
+/* Hoja de CV que entra al iPhone (plano proyectado; el tamaño lo fija el motor). */
+.vb .cvp { width: 210px; height: 297px; background: #FFFFFF; color: #0B2530; border-radius: 6px; padding: 20px; box-shadow: 0 20px 40px -12px rgba(7, 24, 31, .35); border: 1px solid #DDE4E3; display: flex; flex-direction: column; gap: 9px; font-size: 11px; overflow: hidden; }
+.vb .cvp b { font-size: 15px; font-weight: 800; letter-spacing: -.012em; line-height: 1.1; }
+.vb .cvp small { color: #587079; font-size: 10.5px; font-weight: 500; margin-top: -5px; }
+.vb .cvp i { display: block; height: 5px; background: #E2E9E8; border-radius: 3px; width: var(--w, 100%); }
+.vb .cvp hr { border: 0; border-top: 1px solid #E2E9E8; margin: 3px 0; width: 100%; }
+.vb .cvp em { margin-top: auto; align-self: flex-start; background: #B8322B; color: #fff; font-style: normal; font-weight: 800; font-size: 10px; padding: 3px 7px; border-radius: 4px; letter-spacing: .03em; }
+
+/* Sin WebGL: solo la pantalla, sin las hojas. */
+[data-no3d] .vb .hero .pl:not(.pl-screen) { display: none; }
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 1023px) {
+  .vb .nb-mid { display: none; }
+  .vb .nb-tg { display: grid; }
+  /* Móvil: no hay píldora de links; el compacto es una cápsula de 75 × 60 con el botón de menú, 14 px más abajo. */
+  .vb .nb { --W: 75px; --H: 60px; --X: 0px; --CY: 54px; }
+  .vb .nb[data-scrolled=true] .nb-in { transform: translateY(14px); }
+  .vb .nb-shell { transform: translateY(-24px) scale(1.73, 1.33); }
+  /* El botón pasa de la derecha al centro. cqw mide la caja de contenido (sin los 24 px de padding): el centro
+     del botón está en 24 + 100cqw − 20 y el de la barra en 24 + 50cqw, así que se corre 20 px − 50cqw. */
+  .vb .nb[data-scrolled=true] .nb-tg { transform: translateX(calc(20px - 50cqw)); }
+  .vb .nb[data-menu=true] + .nb-menu { display: flex; }
+  .vb .nb-menu { position: fixed; top: 80px; left: 0; right: 0; z-index: 49; flex-direction: column; gap: 8px; padding: 24px; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-lg); color: var(--ink); }
+  .vb .nb-menu a { padding: 14px 16px; border-radius: 16px; font-size: 18px; font-weight: 500; color: var(--ink2); }
+  .vb .nb-menu a:hover { background: var(--surface2); }
+  .vb .nb-menu .nb-m-cta { background: var(--inv); color: var(--inv-on) !important; text-align: center; font-weight: 700; border-radius: 12px; }
+  .vb .nb-menu .nb-m-login { text-align: center; font-weight: 700; border: 1px solid var(--line); border-radius: 12px; }
+  .vb .nb-menu .nb-m-sep { height: 1px; background: var(--line); margin: 8px 16px; }
+  .vb .hero-grid { grid-template-columns: minmax(0, 1fr); padding-top: 128px; padding-bottom: 160px; gap: 24px; text-align: center; }
+  .vb .hero-p { margin-inline: auto; }
+  .vb .trust { justify-content: center; }
+  .vb .hero-st { height: 600px; }
+}
+@media (max-width: 640px) {
+  .vb .wave svg { height: 60px; }
+  .vb .nb-side.r .nb-fade { display: none; }
+}
+@media (max-width: 370px) { .hero-t { white-space: normal; } }

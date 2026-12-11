@@ -1,28 +1,62 @@
+# Mismo nombre de proyecto que usa el CLI de Supabase (`project_id` en `supabase/config.toml`): así
+# OrbStack muestra **un solo grupo** (`veebot_saas`) con los 12 contenedores de Supabase más
+# `server` y `worker`. Compose exige minúsculas y normaliza lo que reciba, así que con `VeeBot_SaaS`
+# este `name` era inerte y aparecían dos grupos (memory/01-Proyecto/Stack_Tecnologico.md).
+#
+# ⚠️ Consecuencia: `docker compose down` alcanza también a los contenedores de Supabase (los datos se
+# conservan, son volúmenes con nombre; se vuelven a levantar con `supabase start`). Para parar solo
+# el backend, `make down`. Y nunca pasar `--remove-orphans`: Compose considera "huérfanos" a los de
+# Supabase porque no están en este archivo.
+name: veebot_saas
+
+# Solo el backend corre en contenedores (OrbStack). El frontend se levanta en el host con
+# `cd client && npm run dev`, porque resuelve la API con VITE_API_URL o http://127.0.0.1:8000.
+#
+# Dentro del contenedor, 127.0.0.1 es el propio contenedor: para llegar al stack local de Supabase
+# se usan los nombres de sus contenedores en la red que crea el CLI. Si apuntás a un proyecto en la
+# nube, definí SUPABASE_URL_DOCKER y DATABASE_URL_DOCKER en el .env con esas URLs.
+x-server: &server
+  build: ./server
+  env_file:
+    - .env
+  environment:
+    # El backend se une a la red del stack de Supabase (la crea el CLI), así que llega a los
+    # servicios por nombre de contenedor y en sus puertos internos: kong en 8000 y Postgres en 5432.
+    # Todo queda en la misma red de OrbStack y no depende de host.docker.internal.
+    SUPABASE_URL: ${SUPABASE_URL_DOCKER:-http://supabase_kong_veebot_saas:8000}
+    DATABASE_URL: ${DATABASE_URL_DOCKER:-postgresql://postgres:postgres@supabase_db_veebot_saas:5432/postgres}
+    # GoTrue firma los tokens con el `iss` de su URL externa (127.0.0.1), pero el contenedor
+    # la alcanza por el nombre del contenedor de kong. El JWKS se descarga de la URL alcanzable
+    # (derivada de SUPABASE_URL) y el `iss` solo se compara contra lo que trae el token, así que hay
+    # que fijarlo aparte. Sin esto, el onboarding responde 502 y todo lo autenticado, 401.
+    SUPABASE_JWT_ISSUER: ${SUPABASE_JWT_ISSUER:-http://127.0.0.1:54321/auth/v1}
+  volumes:
+    - ./server:/app
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  dns:
+    - 8.8.8.8
+    - 8.8.4.4
+  networks:
+    - supabase
+
 services:
   server:
-    build: ./server
+    <<: *server
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
     ports:
       - "8000:8000"
-    volumes:
-      - ./server:/app
-    env_file:
-      - .env
-    dns:
-      - 8.8.8.8
-      - 8.8.4.4
-    networks:
-      - veebot_net
 
-  client:
-    build: ./client
-    ports:
-      - "5173:5173"
-    volumes:
-      - ./client:/app
-      - /app/node_modules
-    networks:
-      - veebot_net
+  # Consumidores de las colas pgmq (memory/09-Operacion/Colas_pgmq.md)
+  worker:
+    <<: *server
+    command: ["python", "-m", "workers"]
+    depends_on:
+      - server
 
 networks:
-  veebot_net:
-    driver: bridge
+  # Red que crea el CLI de Supabase (`supabase start`). Tiene que existir antes de `docker compose up`.
+  # `server` y `worker` se resuelven entre sí por nombre de servicio dentro de esta misma red.
+  supabase:
+    external: true
+    name: ${SUPABASE_NETWORK:-supabase_network_veebot_saas}

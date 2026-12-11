@@ -1,5 +1,29 @@
 import { API_URL, getHeaders } from './config';
 
+/** Igual que en features.js: preserva `status` y `detail` para que la UI distinga cuota de error real. */
+async function parseOrThrow(res, fallbackMessage) {
+    const text = await res.text();
+    let data = {};
+    try {
+        if (text) data = JSON.parse(text);
+    } catch {
+        if (!res.ok) {
+            const err = new Error(fallbackMessage);
+            err.status = res.status;
+            throw err;
+        }
+        throw new Error('Respuesta inválida del servidor');
+    }
+
+    if (!res.ok) {
+        const err = new Error(data.detail || fallbackMessage);
+        err.status = res.status;
+        err.detail = data.detail;
+        throw err;
+    }
+    return data;
+}
+
 export const candidatesAPI = {
     getAll: async () => {
         const res = await fetch(`${API_URL}/candidates`, {
@@ -19,12 +43,10 @@ export const candidatesAPI = {
             method: 'GET',
             headers: getHeaders()
         });
-        const text = await res.text();
-        const data = text ? JSON.parse(text) : {};
-        if (!res.ok) throw new Error('Error al obtener candidato');
-        return data;
+        return parseOrThrow(res, 'Error al obtener candidato');
     },
 
+    // El backend recupera el CV (RAG), consume cuota y persiste los dos turnos
     chatWithCandidate: async (candidateId, message) => {
         const formData = new FormData();
         formData.append('query', message);
@@ -35,24 +57,8 @@ export const candidatesAPI = {
             body: formData,
         });
 
-        // Procesar la respuesta
-        const text = await res.text();
-        const data = text ? JSON.parse(text) : {};
-
-        if (!res.ok) {
-            throw new Error(data.detail || 'Error al conectar con el Gemelo Digital');
-        }
-
-        return data;
-    },
-
-    getHistory: async (candidateId) => {
-        const res = await fetch(`${API_URL}/chat/${candidateId}`, {
-            method: 'GET',
-            headers: getHeaders()
-        });
-        if (!res.ok) return []; // Si falla, devolvemos array vacío para no romper la UI
-        return await res.json();
+        // { response, candidate, user_turn_count }
+        return parseOrThrow(res, 'Error al conectar con el Gemelo Digital');
     },
 
     delete: async (id) => {
@@ -69,15 +75,11 @@ export const candidatesAPI = {
             method: 'DELETE',
             headers: getHeaders()
         });
-
-        const text = await res.text();
-        const data = text ? JSON.parse(text) : {};
-
-        if (!res.ok) throw new Error(data.detail || 'Error al vaciar tabla');
-        return data;
+        return parseOrThrow(res, 'Error al vaciar tabla');
     },
 
-    // Acepta FormData directamente (ya construido en ImportData)
+    // Acepta FormData directamente (ya construido en ImportData).
+    // El análisis lo encola el backend: la respuesta ya no trae el texto del CV.
     upload: async (formData) => {
         const res = await fetch(`${API_URL}/upload`, {
             method: 'POST',
@@ -85,70 +87,26 @@ export const candidatesAPI = {
             body: formData,
         });
 
-        const text = await res.text();
-        const data = text ? JSON.parse(text) : {};
-
-        if (!res.ok) {
-            throw new Error(data.detail || 'Error al subir archivos');
-        }
-
-        return data; // { status, message, candidates: [{id, name, text}], errors }
+        // { status, message, candidates: [{id, name, status, duplicate}], errors }
+        return parseOrThrow(res, 'Error al subir archivos');
     },
 
-    // Persiste el resultado del análisis IA del frontend
-    saveAnalysis: async (candidateId, analysis) => {
-        const res = await fetch(`${API_URL}/candidates/${candidateId}/analysis`, {
-            method: 'PATCH',
-            headers: { ...getHeaders(), 'Content-Type': 'application/json' },
-            body: JSON.stringify(analysis),
-        });
-
-        const text = await res.text();
-        const data = text ? JSON.parse(text) : {};
-
-        if (!res.ok) {
-            throw new Error(data.detail || 'Error al guardar análisis');
-        }
-
-        return data; // { id, status, score }
-    },
-
-    // Borra la memoria del Digital Twin para un candidato específico
+    // Borra la memoria del Digital Twin; el contador de cuota no se reinicia
     deleteTwinMemory: async (candidateId) => {
         const res = await fetch(`${API_URL}/twins/${candidateId}/memory`, {
             method: 'DELETE',
             headers: getHeaders()
         });
-        const text = await res.text();
-        const data = text ? JSON.parse(text) : {};
-        if (!res.ok) throw new Error(data.detail || 'Error al borrar la memoria del Digital Twin');
-        return data;
+        return parseOrThrow(res, 'Error al borrar la memoria del Digital Twin');
     },
 
-    // Carga la memoria del Digital Twin para un candidato específico
+    // Carga la memoria del Digital Twin; `user_turn_count` sale de usage_counters
     getTwinMemory: async (candidateId) => {
         const res = await fetch(`${API_URL}/twins/${candidateId}/memory`, {
             method: 'GET',
             headers: getHeaders()
         });
         if (!res.ok) return { history: [], user_turn_count: 0 };
-        return await res.json(); // { history: [{id, role, content}], user_turn_count: N }
-    },
-
-    // Persists a user+assistant turn to twins_chat after the browser Groq call
-    saveTwinMemory: async (candidateId, userMessage, assistantMessage) => {
-        const res = await fetch(`${API_URL}/twins/${candidateId}/memory/save`, {
-            method: 'POST',
-            headers: { ...getHeaders(), 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_message: userMessage, assistant_message: assistantMessage })
-        });
-        const text = await res.text();
-        const data = text ? JSON.parse(text) : {};
-        if (!res.ok) {
-            const err = new Error(data.detail || 'Error saving twin memory');
-            err.status = res.status;
-            throw err;
-        }
-        return data; // { status: 'saved', user_turn_count: N }
+        return await res.json(); // { history: [{id, role, content}], user_turn_count }
     },
 };

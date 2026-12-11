@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useHashScroll } from './hooks/useHashScroll';
 import { Toaster, ToastBar, toast } from 'react-hot-toast';
@@ -13,32 +13,43 @@ import { getTenantOrigin } from './utils/domain';
 // --- IMPORTS DE UTILS & COMMON ---
 import ScrollToTop from './components/common/ScrollToTop';
 import PremiumLock from './components/common/PremiumLock';
+import VeeSpinner from './components/common/VeeSpinner';
 
-// --- IMPORTS DE LAYOUTS ---
-import ProtectedLayout from './layouts/ProtectedLayout';
+// --- LANDING (carga inicial: es la ruta pública principal) ---
 import LandingLayout from './layouts/LandingLayout';
-import SimpleLayout from './layouts/SimpleLayout';
-
-// --- IMPORTS PÁGINAS (Features & Core) ---
-import Dashboard from './pages/Dashboard';
-import Analytics from './pages/Analytics';
-import Settings from './pages/Settings';
-import DigitalTwin from './pages/DigitalTwin';
-import ImportData from './pages/ImportData';
-import EmailTemplates from './pages/EmailTemplates';
-import Comparator from './pages/Comparator';
-import DataExport from './pages/DataExport';
-import Upgrade from './pages/Upgrade';
-
-// --- IMPORTS PÁGINAS (Public & Auth) ---
 import LandingPage from './pages/LandingPage';
-import Login from './pages/Login';
-import AuthHandoff from './pages/AuthHandoff';
-import Onboarding from './pages/Onboarding';
-import Contact from './pages/Contact';
-import Faq from './pages/Faq';
-import Terms from './pages/Terms';
-import Privacy from './pages/Privacy';
+
+// --- RESTO DE RUTAS: un chunk por página, para que la landing no cargue el dashboard ---
+const ProtectedLayout = lazy(() => import('./layouts/ProtectedLayout'));
+const SimpleLayout = lazy(() => import('./layouts/SimpleLayout'));
+
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Analytics = lazy(() => import('./pages/Analytics'));
+const Settings = lazy(() => import('./pages/Settings'));
+const DigitalTwin = lazy(() => import('./pages/DigitalTwin'));
+const ImportData = lazy(() => import('./pages/ImportData'));
+const EmailTemplates = lazy(() => import('./pages/EmailTemplates'));
+const Comparator = lazy(() => import('./pages/Comparator'));
+const DataExport = lazy(() => import('./pages/DataExport'));
+const Upgrade = lazy(() => import('./pages/Upgrade'));
+
+const Login = lazy(() => import('./pages/Login'));
+const AuthHandoff = lazy(() => import('./pages/AuthHandoff'));
+const Onboarding = lazy(() => import('./pages/Onboarding'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Faq = lazy(() => import('./pages/Faq'));
+const Terms = lazy(() => import('./pages/Terms'));
+const Privacy = lazy(() => import('./pages/Privacy'));
+
+// Banco de pruebas del motor 3D de la landing: solo existe en desarrollo (no entra al build).
+const EngineLab = import.meta.env.DEV ? lazy(() => import('./landing/dev/EngineLab')) : null;
+
+// Mientras llega el chunk de una ruta: el mismo spinner de pantalla completa que usa la app.
+const RouteFallback = () => (
+  <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+    <VeeSpinner size={40} />
+  </div>
+);
 
 function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -69,6 +80,7 @@ function App() {
 
       <MotionConfig reducedMotion="user">
         <LazyMotion features={domAnimation}>
+          <Suspense fallback={<RouteFallback />}>
           <Routes>
 
           {/* =================================================================
@@ -185,9 +197,12 @@ function App() {
           <Route path="/dashboard/terms" element={<ProtectedLayout isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen}><Terms isPublic={false} /></ProtectedLayout>} />
           <Route path="/dashboard/privacy" element={<ProtectedLayout isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen}><Privacy isPublic={false} /></ProtectedLayout>} />
 
+          {EngineLab && <Route path="/__engine" element={<EngineLab />} />}
+
           {/* Fallback 404 */}
           <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </Suspense>
         </LazyMotion>
       </MotionConfig>
     </>

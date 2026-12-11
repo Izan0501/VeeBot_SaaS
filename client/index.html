@@ -1,11 +1,27 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="es" class="scroll-smooth">
 
 <head>
   <meta charset="UTF-8" />
+  <!--
+    Tema antes del primer cuadro: la misma regla que ThemeContext (lo guardado, o el del sistema si no hay nada). Sin esto,
+    la página pinta en claro y salta a oscuro cuando React monta (parpadeo). Tiene que ir antes de cualquier hoja o script.
+  -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        var dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.classList.add('dark');
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      } catch (e) {}
+    })();
+  </script>
+  <meta name="color-scheme" content="light dark" />
   <link rel="icon" type="image/png" href="/Favicon.png" />
   <script src="https://assets.lemonsqueezy.com/lemon.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="VeeBot: reclutamiento técnico con IA. Gemini puntúa los CVs, Groq conversa y la decisión es tuya." />
   <title>VeeBot</title>
 </head>
 

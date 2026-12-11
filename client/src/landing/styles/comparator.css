@@ -1,0 +1,75 @@
+/* 4. Comparador (prototipo: veebot.css → "4. Comparador"). Encabezado, iPhone fijo con la pantalla Comparador entre las
+   dos tarjetas de candidatos, y la barra de análisis. Las variables `--o`, `--x`, `--sv` y `--wo` las escribe el
+   controlador (`controllers/cmp`) en cada elemento que las usa; todo lo demás es CSS. Valores literales del prototipo. */
+
+/* Contenedor fijo: lo crea StageSlot (`.st-sticky`); acá solo la grilla de tres columnas. */
+.vb .cmp-st { overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 460px) minmax(0, 1fr); align-items: center; gap: 8px; max-width: 1360px; margin: 0 auto; padding: 72px 24px 96px; }
+.vb .cmp { background:var(--bg); position:relative }
+.vb .cmp-head { text-align:center; padding-top:160px; margin-bottom:0 }
+.vb .cmp-head .stag { margin-bottom:28px }
+.vb .cmp-h { font-stretch:62%; font-size:clamp(72px,12vw,160px); line-height:.88; font-weight:800; letter-spacing:-.012em; margin-bottom:20px; text-transform:none }
+.vb .cmp-h span { display:block }
+.vb .cmp-h span:last-child { color:var(--ink3); opacity:.5 }
+.vb .cmp-head .lede { max-width:576px; margin:0 auto }
+.vb .cmp-ph { position:relative; height:100%; min-height:0 }
+.vb .cmp-side { position:relative; min-width:0 }
+.vb .cc { position:relative; border-radius:24px; padding:28px; background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow); opacity:var(--o,0); transform:translateX(var(--x,0)) }
+.vb .cc[data-w=true] { border:2px solid var(--accent); box-shadow:var(--shadow-lg) }
+.vb .cc-rec { position:absolute; top:-12px; left:50%; transform:translateX(-50%); padding:4px 12px; background:var(--accent); color:var(--accent-on); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; border-radius:999px; display:none }
+.vb .cc[data-w=true] .cc-rec { display:block }
+.vb .cc-top { display:flex; align-items:flex-start; gap:16px }
+.vb .cc-ring { position:relative; width:88px; height:88px; flex:none; display:grid; place-items:center; text-align:center }
+.vb .cc-ring svg { position:absolute; inset:0; transform:rotate(-90deg) }
+.vb .cc-ring circle { fill:none; stroke-width:6 }
+.vb .cc-ring .t { stroke:var(--surface3) }
+.vb .cc-ring .v { stroke:var(--c); stroke-linecap:round; stroke-dasharray:251.3; stroke-dashoffset:calc(251.3 - 251.3*var(--sv,0)) }
+.vb .cc-ring b { font-size:24px; font-weight:800; line-height:1; display:block }
+.vb .cc-ring small { font-size:9px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink3) }
+.vb .cc-side { display:inline-flex; align-items:center; gap:6px; padding:2px 10px; border-radius:999px; font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-bottom:8px; background:var(--cs); color:var(--c) }
+.vb .cc-side .i { font-size:9px }
+.vb .cc h3 { font-size:20px; font-weight:700; letter-spacing:-.016em; line-height:1.15 }
+.vb .cc-r { color:var(--ink2); font-size:14px; margin-top:2px }
+.vb .cc-sk { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px }
+.vb .cc-sk span { padding:4px 12px; border-radius:8px; font-size:11px; font-weight:600; border:1px solid var(--cl); color:var(--c); background:var(--cs) }
+.vb .cc ul { margin-top:18px; display:flex; flex-direction:column; gap:10px }
+.vb .cc li { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--ink2) }
+.vb .cc li .i { font-size:14px; color:var(--c) }
+.vb .cc[data-side=a] { --c:var(--accent); --cs:var(--accent-soft); --cl:var(--accent-line) }
+.vb .cc[data-side=b] { --c:var(--warm); --cs:var(--warm-soft); --cl:var(--warm-line) }
+.vb .cmp-bar { position:absolute; left:24px; right:24px; bottom:24px; max-width:1216px; margin:0 auto; border-radius:16px; border:1px solid var(--line); background:var(--surface); padding:14px 20px; display:flex; align-items:center; gap:16px; box-shadow:var(--shadow); z-index:4; opacity:var(--o,0) }
+.vb .cmp-live { display:flex; align-items:center; gap:8px; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink3); white-space:nowrap }
+.vb .cmp-live i { width:8px; height:8px; border-radius:50%; background:var(--accent); animation:blink 1.2s infinite }
+@keyframes blink{50%{opacity:.3}}
+.vb .cmp-steps { flex:1; display:flex; flex-wrap:wrap; gap:8px }
+.vb .cmp-steps span { display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:500; color:var(--ink3); border:1px solid transparent; opacity:.55; transition:all .25s; white-space:nowrap }
+.vb .cmp-steps span .i { font-size:11px }
+.vb .cmp-steps span[data-st=done] { opacity:1; color:var(--accent) }
+.vb .cmp-steps span[data-st=on] { opacity:1; background:var(--accent-soft); color:var(--accent); border-color:var(--accent-line) }
+.vb .cmp-win { display:flex; align-items:center; gap:8px; padding:8px 16px; border-radius:12px; font-weight:700; font-size:14px; background:var(--warm-soft); color:var(--warm); border:1px solid var(--warm-line); white-space:nowrap; opacity:var(--wo,0) }
+.vb .cmp-cta { text-align:center; padding:48px 0 128px }
+.vb .cmp-cta p { color:var(--ink3); font-size:14px; margin-bottom:16px }
+.vb .btn-s { display:inline-flex; align-items:center; gap:8px; padding:14px 32px; border-radius:999px; font-size:14px; font-weight:700; background:var(--accent); color:var(--accent-on)!important; transition:transform .2s,background .2s }
+.vb .btn-s:hover { transform:scale(1.04); background:var(--accent-h) }
+.vb .btn-s:active { transform:scale(.97) }
+.vb .btn-s .i { font-size:15px }
+.vb .cmp-mob { display: none; }
+
+/* Sin WebGL: el tramo se reduce a una pantalla y las tarjetas se ven completas (prototipo: [data-no3d]). */
+[data-no3d] .vb .cmp [data-pin=cmp] { height: calc(var(--vh) * 1px) !important; }
+[data-no3d] .vb .cmp .cmp-side .cc { --o: 1; --sv: .9; }
+[data-no3d] .vb .cmp .cmp-bar { --o: 1; --wo: 1; }
+
+@media (max-width: 1100px) {
+  .vb .cmp-st { grid-template-columns: minmax(0, 1fr); padding: 72px 16px 88px; }
+  .vb .cmp-side { display: none; }
+  .vb .cmp-mob { display: flex; flex-direction: column; gap: 24px; padding-top: 32px; }
+  .vb .cmp-mob .cc { --o: 1; --x: 0; }
+}
+@media (max-width: 640px) {
+  .vb .cmp-bar { left: 12px; right: 84px; bottom: 12px; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; }
+  .vb .cmp-steps { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vb .cmp-live i { animation: none; }
+  .vb .cmp-steps span { transition: none; }
+}

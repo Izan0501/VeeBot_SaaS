@@ -1,10 +1,743 @@
 {
-  "navbar": {
-    "login": "Login",
-    "getStarted": "Get Started",
-    "getStartedFree": "Get Started Free",
-    "digitalTwin": "DigitalTwin",
-    "pricing": "Pricing",
-    "faqs": "FAQ´s"
+  "landing": {
+    "nav": {
+      "label": "Main",
+      "home": "VeeBot, home",
+      "language": "Change language",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "login": "Log in",
+      "cta": "Get Started",
+      "ctaFree": "Get Started Free",
+      "links": {
+        "home": "Home",
+        "data": "Data",
+        "metrics": "Metrics",
+        "comparator": "Comparator",
+        "twin": "Digital Twin",
+        "pricing": "Pricing",
+        "faq": "FAQs"
+      }
+    },
+    "hero": {
+      "title": "Hire talent,<br/><acc>forget the PDFs.</acc>",
+      "lede": "Turn mountains of unstructured résumés into <strong>comparable, AI-ready data</strong>. The only ATS powered by Llama 3.3 that truly understands context.",
+      "cta": "Try It Free Now",
+      "trustSetup": "2-minute setup",
+      "trustAi": "Powered by AI (Llama 3.3)",
+      "phoneLabel": "iPhone showing VeeBot's Data Ingestion Center"
+    },
+    "phone": {
+      "import": {
+        "title": "Data <acc>Ingestion Center</acc>",
+        "lede": "Drop your CV batches here. Our AI engine will process, analyze and rank every profile automatically.",
+        "dropTitle": "Drag and drop your PDFs",
+        "dropText": "or <lnk>browse your files</lnk> locally",
+        "tagPdf": "PDF Supported",
+        "tagOcr": "Auto OCR",
+        "tagSecure": "Secure",
+        "queue": "Processing Queue",
+        "files_one": "{{count}} File",
+        "files_other": "{{count}} Files",
+        "empty": "Empty list.<br/>Add files to get started.",
+        "start": "Start Analysis",
+        "processing": "Processing with AI…"
+      },
+      "stats": {
+        "activeBase": "Active Base",
+        "total": "Total Candidates",
+        "matchOver": "Match > 80%",
+        "top": "Top Talents",
+        "avgScore": "Average Score",
+        "quality": "Overall Quality",
+        "scoreUnder": "Score < 50%",
+        "lowFit": "Low Fit"
+      },
+      "cands": {
+        "search": "Search by name, role or skills…",
+        "sort": "Sort A-Z",
+        "high": "High Potential",
+        "match": "AI Match",
+        "interview": "Interview",
+        "footer": "Showing {{count}} candidates • Sorted by AI relevance"
+      },
+      "toast": "{{count}} CVs processed successfully."
+    },
+    "data": {
+      "eyebrow": "Data Intelligence",
+      "title": "From PDF chaos <em>to Excel order.</em>",
+      "lede": "Recruiters love Excel but hate data entry. VeeBot automatically extracts name, email, skills and score, letting you <strong>export everything to CSV in one click</strong>.",
+      "points": [
+        "Automatic extraction of contact details.",
+        "Side-by-side comparison table.",
+        "Sorting by relevance score.",
+        "Works with ATSs (Greenhouse, Lever)."
+      ],
+      "link": "See an export example",
+      "figure": "The dashboard's candidate table turns into an Excel sheet and then into a CSV file",
+      "tableHeads": [
+        "Candidate",
+        "AI Match",
+        "Status",
+        "Date"
+      ],
+      "sheetHeads": [
+        "ID",
+        "Name",
+        "Detected Role",
+        "Score",
+        "Status",
+        "Date",
+        "Skills"
+      ],
+      "file": "veebot_export_2026-11-02.csv",
+      "chipLabel": "Export",
+      "status": {
+        "hi": "High Potential",
+        "mid": "Medium Potential",
+        "lo": "Low Potential"
+      }
+    },
+    "mac": {
+      "title": "Measure what matters. <acc>Scale your team.</acc>",
+      "lede": "Candidates, analytics, digital twins and comparisons in a single panel.",
+      "figure": "MacBook showing VeeBot's dashboard screens",
+      "steps": [
+        "Candidates",
+        "Analytics",
+        "Digital Twin AI",
+        "Compare CVs"
+      ],
+      "side": {
+        "groups": {
+          "dashboard": "Dashboard",
+          "tools": "Tools",
+          "support": "Support"
+        },
+        "items": {
+          "import": "Import CVs",
+          "candidates": "Candidates",
+          "export": "Export Data",
+          "analytics": "Analytics",
+          "twin": "Digital Twin AI",
+          "compare": "Compare CVs",
+          "emails": "Email Templates",
+          "settings": "Settings",
+          "help": "Help Center",
+          "support": "Contact Support"
+        }
+      },
+      "table": [
+        "Candidate",
+        "AI Match",
+        "Status",
+        "Date",
+        "Actions"
+      ],
+      "an": {
+        "title": "AI <acc>Control Panel</acc>",
+        "lede": "Real-time metrics on your hiring process.",
+        "ranges": [
+          "7D",
+          "30D",
+          "All time"
+        ],
+        "kpis": [
+          "Candidates (View)",
+          "Average Quality",
+          "Top Talent",
+          "AI Efficiency"
+        ],
+        "kpiTrends": [
+          "Last 30d",
+          "High",
+          "Match > 70",
+          "Time saved"
+        ],
+        "summary": "Analyzing {{total}} profiles. Average quality is {{avg}}%. {{top}} high-impact candidates are ready to interview. The leading role is Full Stack Dev.",
+        "report": "See Full Report",
+        "trend": "Quality Trend",
+        "trendSub": "Score of each analyzed profile.",
+        "roles": "Detected Roles",
+        "rolesSub": "{{count}} profiles in the database.",
+        "quality": "Candidate Quality",
+        "qualitySub": "{{count}} candidates above your threshold of 70.",
+        "bands": [
+          "Low (<50)",
+          "Medium (50-69)",
+          "High (70+)"
+        ],
+        "skills": "Top Skills",
+        "skillsSub": "Most in-demand technologies in your database."
+      },
+      "twin": {
+        "ready": "{{count}} neural simulations ready.",
+        "filter": "Filter by talent…",
+        "access": "Unlimited Access • Pro",
+        "q1": "Which technologies did you work with in your last role?",
+        "a1": "Mainly React and TypeScript, with Three.js for visualization and GraphQL in the data layer.",
+        "q2": "What concrete result would you highlight?",
+        "a2": "I built a product that 3M people use today, and I keep contributing to open source projects.",
+        "input": "Ask the twin something…"
+      },
+      "cmp": {
+        "title": "Comparator <acc>Versus AI</acc>",
+        "lede": "Undecided? Let AI weigh strengths and weaknesses head to head and give you an objective verdict.",
+        "a": "Candidate A",
+        "b": "Candidate B",
+        "pick": "Select…",
+        "start": "Start Comparison",
+        "busy": "Analyzing…",
+        "best": "BEST OPTION",
+        "winner": {
+          "name": "María González",
+          "points": [
+            "5 years at scale-ups",
+            "Portfolio with 3M users",
+            "Open source contributor"
+          ]
+        },
+        "other": {
+          "name": "Carlos Reyes",
+          "points": [
+            "Infrastructure for 500k DAU",
+            "Team lead of 8",
+            "Cut costs by 40%"
+          ]
+        },
+        "verdictTitle": "AI Verdict",
+        "verdict": "\"María González is the better fit: she combines scale-up experience with a portfolio of 3M users. Carlos Reyes brings more on infrastructure and team leadership.\"",
+        "suggested": "Suggested Winner: María González"
+      }
+    },
+    "score": {
+      "title": "A score that <acc>can be explained.</acc>",
+      "lede": "<strong>Gemini</strong> audits every technical résumé against the same rubric. Only what is backed by dates, metrics and context counts: it never assumes skills.",
+      "levels": [
+        {
+          "name": "Trainee",
+          "text": "Personal projects, courses or certificates. No production experience."
+        },
+        {
+          "name": "Junior",
+          "text": "One or two years, generically described tasks and no impact metrics."
+        },
+        {
+          "name": "Semi-senior",
+          "text": "Two to four years. Solves problems and names tools in context."
+        },
+        {
+          "name": "Senior",
+          "text": "Four years or more: technical leadership, architecture and business metrics."
+        },
+        {
+          "name": "Staff",
+          "text": "Organization-wide impact, large scale and cross-team standards."
+        }
+      ],
+      "decide": {
+        "title": "You decide where the line is.",
+        "label": "Minimum score for high potential",
+        "auto": "Automatically reject anyone who lands in low potential (off by default)",
+        "note": "Sample candidates. Medium band: the 20 points below your threshold.",
+        "status": {
+          "hi": "High potential",
+          "mid": "Medium potential",
+          "lo": "Low potential",
+          "out": "Rejected"
+        }
+      },
+      "penalties": {
+        "title": "What takes points off.",
+        "items": [
+          {
+            "value": "−15",
+            "text": "Listing twenty or more technologies without saying where they were used."
+          },
+          {
+            "value": "−20",
+            "text": "Experience without clear dates."
+          },
+          {
+            "value": "max. 10",
+            "text": "Non-technical profiles: the rubric is built for technical searches."
+          }
+        ],
+        "outro": "For every résumé you get the detected role, the score, the backed skills and a three-line summary of strengths and gaps. The AI ranks; <strong>the decision is yours.</strong>"
+      }
+    },
+    "cmp": {
+      "eyebrow": "VeeBot Versus AI",
+      "title": [
+        "Compare.",
+        "Decide."
+      ],
+      "lede": "Two candidates head to head: each one's strengths, a suggested winner and why. The final call is yours.",
+      "figure": "iPhone showing VeeBot's Versus AI comparator screen",
+      "recommended": "Recommended",
+      "score": "Score",
+      "candidate": "Candidate {{side}}",
+      "live": "AI Analyzing",
+      "steps": [
+        "Reading both résumés…",
+        "Comparing career paths…",
+        "Weighing the evidence…",
+        "Verdict ready"
+      ],
+      "wins": "{{name}} wins",
+      "plan": "Available on the Agency plan",
+      "cta": "Try Versus AI"
+    },
+    "twin": {
+      "eyebrow": "Digital Twin",
+      "title": "Ask <acc>the résumé</acc>",
+      "lede": "Talk to a simulation of the candidate that answers in the first person, <strong>only with what their résumé says</strong>. If something isn't there, it says so.",
+      "cv": {
+        "label": "Sample résumé",
+        "pages": "2 pages"
+      },
+      "note": "A simulation with a sample résumé and an abstract avatar: it doesn't represent anyone. The highlighting illustrates which part of the résumé each answer comes from.",
+      "pick": "Sample candidate",
+      "chat": {
+        "label": "Simulated interview with the Digital Twin",
+        "sub": "Simulated interview · résumé only",
+        "chip": "AI TWIN",
+        "you": "You",
+        "sim": "{{first}} · simulation",
+        "ask": "Try it yourself",
+        "none": "Not backed by the résumé · not claimed",
+        "ghost": "{{label}} · not in résumé"
+      },
+      "cands": [
+        {
+          "name": "María González",
+          "first": "María",
+          "role": "Senior Frontend Engineer",
+          "file": "cv_maria_gonzalez.pdf",
+          "tags": [
+            {
+              "t": "React",
+              "k": [
+                "react"
+              ]
+            },
+            {
+              "t": "TypeScript",
+              "k": [
+                "typescript"
+              ]
+            },
+            {
+              "t": "Three.js",
+              "k": [
+                "three.js"
+              ]
+            },
+            {
+              "t": "GraphQL",
+              "k": [
+                "graphql"
+              ]
+            },
+            {
+              "t": "Nimbus",
+              "k": [
+                "nimbus",
+                "frontend lead"
+              ]
+            },
+            {
+              "t": "3D viewer",
+              "k": [
+                "product viewer"
+              ]
+            },
+            {
+              "t": "Open source",
+              "k": [
+                "open source"
+              ]
+            },
+            {
+              "t": "English C1",
+              "k": [
+                "c1"
+              ]
+            }
+          ],
+          "pass": [
+            [
+              "Frontend Lead · Nimbus",
+              "2021–2024",
+              "React, TypeScript, Three.js and GraphQL on the visualization team."
+            ],
+            [
+              "3D product viewer",
+              "",
+              "More than 3 million active users. Contributor to open source projects."
+            ],
+            [
+              "Education and languages",
+              "",
+              "Systems Engineering · English C1"
+            ]
+          ],
+          "qa": [
+            {
+              "q": "Which technologies did you work with in your last role?",
+              "a": "Mainly React and TypeScript, with Three.js for visualization and GraphQL in the data layer. It was at Nimbus, between 2021 and 2024.",
+              "src": 0,
+              "hl": [
+                "React",
+                "TypeScript",
+                "Three.js",
+                "GraphQL",
+                "Nimbus",
+                "2021",
+                "2024"
+              ]
+            },
+            {
+              "q": "What concrete result would you highlight?",
+              "a": "I built a product viewer that more than 3 million people use today, and I keep contributing to open source projects.",
+              "src": 1,
+              "hl": [
+                "product viewer",
+                "3 million",
+                "open source"
+              ]
+            },
+            {
+              "q": "Did you lead a team?",
+              "a": "My résumé doesn't show experience leading teams, so I can't claim it.",
+              "src": -1,
+              "hl": [],
+              "gh": "Team leadership"
+            }
+          ],
+          "extra": [
+            {
+              "q": "How long were you at Nimbus?",
+              "a": "From 2021 to 2024, as Frontend Lead of the visualization team.",
+              "src": 0,
+              "hl": [
+                "2021",
+                "2024",
+                "Frontend Lead"
+              ]
+            },
+            {
+              "q": "Where did you study?",
+              "a": "I studied Systems Engineering and my English level is C1.",
+              "src": 2,
+              "hl": [
+                "Systems Engineering",
+                "C1"
+              ]
+            },
+            {
+              "q": "Do you speak French?",
+              "a": "French isn't in my résumé, so I can't claim it.",
+              "src": -1,
+              "hl": [],
+              "gh": "French"
+            }
+          ],
+          "sr": "Simulated interview with a sample candidate. Answers rely only on what her résumé says; when something isn't there, the twin says so and doesn't claim it. Example: asked about the technologies in her last role, she answers that she worked with React, TypeScript, Three.js and GraphQL at Nimbus between 2021 and 2024; asked whether she led a team, she answers that her résumé doesn't show that experience, so she can't claim it."
+        },
+        {
+          "name": "Carlos Reyes",
+          "first": "Carlos",
+          "role": "Full Stack Developer",
+          "file": "cv_carlos_reyes.pdf",
+          "tags": [
+            {
+              "t": "Node.js",
+              "k": [
+                "node.js"
+              ]
+            },
+            {
+              "t": "React",
+              "k": [
+                "react"
+              ]
+            },
+            {
+              "t": "AWS",
+              "k": [
+                "aws"
+              ]
+            },
+            {
+              "t": "Docker",
+              "k": [
+                "docker"
+              ]
+            },
+            {
+              "t": "500k users",
+              "k": [
+                "500 thousand daily users"
+              ]
+            },
+            {
+              "t": "Costs −40 %",
+              "k": [
+                "40 %"
+              ]
+            },
+            {
+              "t": "Team of 8",
+              "k": [
+                "team of 8"
+              ]
+            },
+            {
+              "t": "English B2",
+              "k": [
+                "b2"
+              ]
+            }
+          ],
+          "pass": [
+            [
+              "Full Stack Developer · Orbita",
+              "2020–2024",
+              "Node.js, React, AWS and Docker on a payments platform."
+            ],
+            [
+              "Infrastructure for 500 thousand daily users",
+              "",
+              "Led a team of 8 people. Cloud costs cut by 40 %."
+            ],
+            [
+              "Education and languages",
+              "",
+              "Computer Engineering · English B2"
+            ]
+          ],
+          "qa": [
+            {
+              "q": "Which technologies did you work with in your last role?",
+              "a": "Mostly Node.js and React, deployed on AWS with Docker. It was at Orbita, between 2020 and 2024.",
+              "src": 0,
+              "hl": [
+                "Node.js",
+                "React",
+                "AWS",
+                "Docker",
+                "Orbita",
+                "2020",
+                "2024"
+              ]
+            },
+            {
+              "q": "What concrete result would you highlight?",
+              "a": "I designed the infrastructure that now serves 500 thousand daily users and cut cloud costs by 40 %.",
+              "src": 1,
+              "hl": [
+                "500 thousand daily users",
+                "40 %"
+              ]
+            },
+            {
+              "q": "Did you work with Kubernetes?",
+              "a": "Kubernetes isn't in my résumé, so I can't claim it.",
+              "src": -1,
+              "hl": [],
+              "gh": "Kubernetes"
+            }
+          ],
+          "extra": [
+            {
+              "q": "How big was your team?",
+              "a": "I led a team of 8 people.",
+              "src": 1,
+              "hl": [
+                "team of 8 people"
+              ]
+            },
+            {
+              "q": "What kind of platform was it?",
+              "a": "It was a payments platform, at Orbita.",
+              "src": 0,
+              "hl": [
+                "payments platform",
+                "Orbita"
+              ]
+            },
+            {
+              "q": "Do you speak English?",
+              "a": "Yes, my English level is B2.",
+              "src": 2,
+              "hl": [
+                "B2"
+              ]
+            }
+          ],
+          "sr": "Simulated interview with a sample candidate. Answers rely only on what his résumé says; when something isn't there, the twin says so and doesn't claim it. Example: asked about the technologies in his last role, he answers that he worked with Node.js, React, AWS and Docker at Orbita between 2020 and 2024; asked about Kubernetes, he answers that it isn't in his résumé, so he can't claim it."
+        }
+      ],
+      "features": [
+        {
+          "title": "Answers from the résumé",
+          "text": "The résumé is split into fragments and, for each question, the closest ones by meaning are retrieved. The twin answers with them."
+        },
+        {
+          "title": "Groq answers",
+          "text": "The twin, the comparator and the dashboard assistant run on Groq, with Gemini as a backup."
+        },
+        {
+          "title": "Queue with retries",
+          "text": "Résumés are scored in the background. If one provider is saturated the other answers; if both are, the queue waits and retries."
+        },
+        {
+          "title": "Every team in its own space",
+          "text": "Each organization only accesses its own candidates and files. AI is called from the server, never from the browser."
+        }
+      ]
+    },
+    "mission": {
+      "eyebrow": "Our mission",
+      "title": "May no good profile get lost in a pile of PDFs.",
+      "lede": "Recruiting for technical teams usually means reading dozens of different résumés, copying data into a spreadsheet and deciding with a tired memory. VeeBot does the mechanical part so your time goes to people.",
+      "pillars": [
+        {
+          "title": "Evidence over keywords",
+          "text": "The rubric rewards achievements with dates and metrics, and takes points off technology lists with no context."
+        },
+        {
+          "title": "The decision is people's",
+          "text": "AI sorts, summarizes and suggests. Automatic rejection is off by default."
+        },
+        {
+          "title": "Answers from the résumé",
+          "text": "The Digital Twin is instructed to answer with what the résumé says. It prepares the interview; it doesn't replace it."
+        },
+        {
+          "title": "Every team in its own space",
+          "text": "Candidates and files are separated by organization. AI is only called from the server."
+        }
+      ]
+    },
+    "pricing": {
+      "eyebrow": "Simple Plans",
+      "title": "Transparent Pricing",
+      "lede": "No hidden fees. Start free and move to Agency when you need it.",
+      "starter": {
+        "name": "Starter",
+        "tagline": "Perfect to try the technology.",
+        "price": "$0",
+        "per": "/mo",
+        "cta": "Create Free Account",
+        "on": [
+          "Score and summary for every résumé",
+          "3 AI assistant queries",
+          "3 messages with the Digital Twin",
+          "Candidates kept for 25 days"
+        ],
+        "off": [
+          "No comparator",
+          "No emails"
+        ]
+      },
+      "agency": {
+        "tag": "Recommended",
+        "name": "Agency",
+        "tagline": "Every feature, no plan limits.",
+        "price": "$29",
+        "per": "/mo",
+        "cta": "Get Full Access",
+        "on": [
+          "Digital Twin and assistant with no plan limit",
+          "Versus 1 vs 1 comparator",
+          "Interview and rejection emails from templates",
+          "Candidates kept with no expiry by default",
+          "Everything in Starter"
+        ]
+      }
+    },
+    "faq": {
+      "eyebrow": "Answers",
+      "title": "Frequently Asked <acc>Questions</acc>",
+      "lede": "Everything you need to know about your new recruiting assistant.",
+      "items": [
+        {
+          "q": "Which artificial intelligence does VeeBot use?",
+          "a": "Gemini, from Google, analyzes and scores résumés. Groq answers the Digital Twin, the comparator and the assistant. If one provider is saturated, the request goes to the other."
+        },
+        {
+          "q": "How is the score calculated?",
+          "a": "With a 0 to 100 rubric by experience level, based on evidence: dates, metrics and context. It takes points off unexplained technology lists and missing dates. It is built for technical profiles."
+        },
+        {
+          "q": "Which files can I upload?",
+          "a": "PDFs up to 10 MB with selectable text, one at a time or in batches. A résumé scanned as an image can't be read yet."
+        },
+        {
+          "q": "Does the AI decide who to hire?",
+          "a": "No. It sorts, summarizes and suggests. Automatic rejection is off by default and only turns on if you choose it."
+        },
+        {
+          "q": "What is the “Digital Twin”?",
+          "a": "A simulation that answers in the first person using only what the résumé says. It helps prepare the interview; it doesn't replace the candidate."
+        },
+        {
+          "q": "Who can see my data?",
+          "a": "Each organization only accesses its own candidates and files. Résumé text is processed by Google (Gemini) and Groq, called from our server."
+        },
+        {
+          "q": "Can I write to candidates from VeeBot?",
+          "a": "Yes, on the Agency plan: you send interview or rejection emails from templates."
+        }
+      ]
+    },
+    "footer": {
+      "cta": {
+        "eyebrow": "Your first search",
+        "title": [
+          "Fewer spreadsheets.",
+          "Better interviews."
+        ],
+        "text": "Upload your first résumés and see every score with its reasoning in view. The Starter plan is free.",
+        "start": "Start free",
+        "how": "See how it scores",
+        "logoAlt": "VeeBot, the robot that reviews résumés"
+      },
+      "about": "Technical recruiting with AI: Gemini scores, Groq converses and the decision is yours.",
+      "home": "VeeBot, home",
+      "product": {
+        "title": "Product",
+        "links": {
+          "home": "Home",
+          "twin": "Digital Twin",
+          "score": "How it scores",
+          "comparator": "Comparator",
+          "pricing": "Pricing"
+        }
+      },
+      "resources": {
+        "title": "Resources",
+        "links": {
+          "faq": "Frequently asked questions",
+          "mission": "Our mission",
+          "contact": "Contact"
+        }
+      },
+      "legal": {
+        "title": "Legal",
+        "links": {
+          "privacy": "Privacy",
+          "terms": "Terms of service"
+        }
+      },
+      "rights": "© {{year}} VeeBot. All rights reserved."
+    },
+    "float": {
+      "top": "Back to top",
+      "toLight": "Switch to light mode",
+      "toDark": "Switch to dark mode"
+    }
   }
 }

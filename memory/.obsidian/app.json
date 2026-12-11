@@ -1,0 +1,14 @@
+{
+  "alwaysUpdateLinks": true,
+  "newFileLocation": "folder",
+  "newFileFolderPath": "00-Inicio",
+  "attachmentFolderPath": "98-Adjuntos",
+  "useMarkdownLinks": false,
+  "newLinkFormat": "shortest",
+  "showUnsupportedFiles": false,
+  "readableLineLength": true,
+  "showLineNumber": true,
+  "userIgnoreFilters": [
+    "99-Plantillas/"
+  ]
+}

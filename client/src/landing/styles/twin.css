@@ -1,0 +1,93 @@
+/* Digital Twin (prototipo: escenas.css → "Digital Twin"): entrevista simulada con la cabeza de partículas del fondo.
+   Las clases llevan el prefijo `gm-` porque `tw-*` ya lo usa el dashboard del gemelo. El marco (alto del tramo fijo,
+   hueco de carga) está en `twin-frame.css`, que va en el CSS inicial. Valores literales del prototipo, bajo `.vb`. */
+
+/* El acento del candidato es un color registrado: al cambiar de candidato (o de tema) se funde en vez de saltar, y con él todo
+   lo que deriva de la variable (el cartel, el título, el chat). Sin soporte de @property, cambia de golpe como antes. */
+@property --tw-ac { syntax: '<color>'; inherits: true; initial-value: #0B7A75; }
+.vb .gm-st {--tw-ac:var(--accent);transition:--tw-ac .55s cubic-bezier(.16,1,.3,1);position:sticky;top:0;height:calc(var(--vh)*1px);display:grid;grid-template-columns:minmax(0,27%) minmax(0,1fr) minmax(0,32%);gap:2%;align-items:center;max-width:1560px;margin:0 auto;padding:88px 3.5% 48px}
+.vb .gm-st[data-cand="1"] {--tw-ac:var(--warm)}
+.vb .gm-l {display:flex;flex-direction:column;gap:24px;min-width:0}
+.vb .gm-h .stag {margin-bottom:22px}
+.vb .gm-h h2 {font-size:clamp(42px,4.5vw,66px);font-weight:800;letter-spacing:-.036em;line-height:.98;margin-bottom:16px}
+.vb .gm-h h2 span {color:var(--tw-ac)}
+.vb .gm-h .lede {font-size:16px;line-height:1.55;max-width:380px}
+.vb .gm-h .lede strong {color:var(--ink)}
+.vb .gm-cv {border-radius:20px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lg);padding:14px;display:flex;flex-direction:column;gap:6px}
+.vb .gm-cv-top {display:flex;align-items:center;gap:10px;padding:2px 4px 8px;font-size:13px;color:var(--ink3);border-bottom:1px solid var(--line2)}
+.vb .gm-cv-top b {color:var(--ink);font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vb .gm-cv-top small {margin-left:auto;font-size:11px;white-space:nowrap}
+.vb .gm-cv-ic {flex:none;font-size:10px;font-weight:800;padding:4px 6px;border-radius:6px;background:var(--red-soft);color:var(--red)}
+.vb .gm-pass {position:relative;margin:0;padding:10px 12px 10px 42px;border-radius:12px;border:1px solid transparent;font-size:12.5px;line-height:1.45;color:var(--ink2);transition:background-color .3s,border-color .3s,box-shadow .3s}
+.vb .gm-pass b {display:block;color:var(--ink);font-size:13.5px;line-height:1.3}
+.vb .gm-pass small {display:block;font-size:11px;font-weight:700;color:var(--ink3);margin:1px 0 3px}
+.vb .gm-n {position:absolute;left:12px;top:11px;width:20px;height:20px;border-radius:7px;background:var(--surface2);color:var(--ink3);font-style:normal;font-size:11px;font-weight:800;display:grid;place-items:center;transition:background-color .3s,color .3s}
+.vb .gm-pass[data-on=true] {background:color-mix(in srgb,var(--tw-ac) 13%,transparent);border-color:var(--tw-ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--tw-ac) 13%,transparent)}
+.vb .gm-pass[data-on=true] .gm-n {background:var(--tw-ac);color:var(--accent-on)}
+.vb .gm-c {position:relative;align-self:stretch;min-height:0}
+.vb .gm-note {position:absolute;left:0;right:0;bottom:66px;margin:0;text-align:center;font-size:11px;line-height:1.4;color:var(--ink3)}
+.vb .gm-cands {position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:999px;background:color-mix(in srgb,var(--surface) 90%,transparent);border:1px solid var(--line);box-shadow:var(--shadow);white-space:nowrap}
+.vb .gm-cand {min-height:44px;padding:0 20px;border-radius:999px;font-size:14px;font-weight:700;color:var(--ink2);transition:background-color .25s,color .25s}
+.vb .gm-cand:hover {color:var(--ink)}
+.vb .gm-cand[aria-pressed=true] {background:var(--inv);color:var(--inv-on)}
+.vb .gm-r {min-width:0}
+.vb .gm-chat {display:flex;flex-direction:column;height:min(680px,calc(var(--vh)*.82px));border-radius:24px;background:color-mix(in srgb,var(--surface) 90%,transparent);border:1px solid var(--line);box-shadow:var(--shadow-lg);overflow:hidden;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+:root[data-tier=low] .vb .gm-chat{backdrop-filter:none}
+.vb .gm-chat-h {display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.vb .gm-av {flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--tw-ac);color:var(--accent-on);font-weight:800;font-size:17px;position:relative}
+.vb .gm-av::after {content:"";position:absolute;right:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;background:#2BB673;border:2px solid var(--surface)}
+.vb .gm-chat-h b {display:block;font-size:16px;letter-spacing:-.01em}
+.vb .gm-chat-h small {display:block;font-size:12px;color:var(--ink3);margin-top:1px}
+.vb .gm-chip {margin-left:auto;flex:none;font-size:10px;font-weight:800;letter-spacing:.07em;padding:4px 9px;border-radius:6px;background:var(--tw-ac);color:var(--accent-on)}
+/* La conversación se ancla ABAJO sin mover nada en el layout: los mensajes se apilan desde arriba en `.gm-roll` y el script lo baja
+   con `transform` (alto del chat − alto del contenido). Con `justify-content:flex-end` cada mensaje nuevo, y cada línea que gana
+   una respuesta al escribirse, empujaba a los anteriores: eran layout shifts (CLS). Un transform no lo es, y además se desliza. */
+.vb .gm-msgs {flex:1;min-height:0;position:relative;overflow:hidden}
+.vb .gm-roll {position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;gap:18px;padding:18px 20px;transform:translateY(var(--gm-y,100%));transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.vb .gm-roll[data-roll=init] {transition:none}
+.vb .gm-extra {display:contents}
+.vb .gm-m {display:none}
+.vb .gm-m[data-on=true] {display:block;animation:gm-in .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes gm-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.vb .gm-m small {display:block;margin-bottom:6px;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.vb .gm-m.q p {margin:0;font-size:15px;font-weight:700;line-height:1.4;letter-spacing:-.012em;color:var(--ink)}
+.vb .gm-m.a {padding-left:14px;border-left:3px solid var(--tw-ac)}
+.vb .gm-m.a small {color:var(--tw-ac)}
+.vb .gm-t {margin:0;min-height:1.6em;font-size:14.5px;line-height:1.62;color:var(--ink2)}
+.vb .gm-t mark {background:color-mix(in srgb,var(--tw-ac) 17%,transparent);color:var(--ink);padding:0 3px;border-radius:4px;box-shadow:inset 0 -2px 0 var(--tw-ac);animation:gm-mark .5s ease both}
+@keyframes gm-mark{from{background-color:color-mix(in srgb,var(--tw-ac) 55%,transparent)}}
+.vb .gm-cite {display:inline-grid;place-items:center;width:17px;height:17px;margin-left:5px;border-radius:6px;background:var(--tw-ac);color:var(--accent-on);font-size:10px;font-weight:800;vertical-align:2px}
+.vb .gm-m.a[data-typing=true] .gm-t::after {content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:var(--tw-ac);animation:gm-caret 1s steps(2) infinite}
+@keyframes gm-caret{50%{opacity:0}}
+.vb .gm-src {display:none;align-items:center;gap:8px;margin-top:9px;font-size:11.5px;font-weight:700;color:var(--tw-ac)}
+.vb .gm-src[data-on=true] {display:flex}
+.vb .gm-src b {flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:6px;background:var(--tw-ac);color:var(--accent-on);font-size:11px}
+.vb .gm-m.a[data-think=true] {display:block;animation:gm-in .35s cubic-bezier(.22,1,.36,1) both}
+.vb .gm-m.a[data-think=true] .gm-t::before {content:"";display:inline-block;width:33px;height:8px;vertical-align:-1px;background:radial-gradient(circle,var(--tw-ac) 2.6px,transparent 3.2px) 0 50%/11px 8px repeat-x;animation:gm-dots 1.2s steps(1,end) infinite}
+.vb .gm-m.a[data-think=true] .gm-src {display:none}
+@keyframes gm-dots{0%{clip-path:inset(0 100% 0 0)}25%{clip-path:inset(0 66% 0 0)}50%{clip-path:inset(0 33% 0 0)}75%{clip-path:inset(0 0 0 0)}}
+.vb .gm-m.a[data-none=true] {padding:12px 14px;border-left-color:var(--amber);border-radius:0 14px 14px 0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--amber) 11%,transparent) 0 8px,transparent 8px 16px)}
+.vb .gm-m.a[data-none=true] small, .vb .gm-m.a[data-none=true] .gm-src {color:var(--amber)}
+.vb .gm-m.a[data-none=true] .gm-t {color:var(--ink)}
+.vb .gm-ask {display:none;flex-wrap:wrap;gap:8px;align-items:center;padding:0 20px 12px}
+.vb .gm-chat[data-ask=true] .gm-ask {display:flex;animation:gm-in .45s cubic-bezier(.22,1,.36,1) both}
+.vb .gm-ask>span {width:100%;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tw-ac)}
+.vb .gm-askb {min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12.5px;font-weight:600;text-align:left;transition:border-color .2s,color .2s,transform .2s}
+.vb .gm-askb:hover:not(:disabled) {border-color:var(--tw-ac);color:var(--tw-ac);transform:translateY(-1px)}
+.vb .gm-askb:disabled {opacity:.38;cursor:default}
+.vb .gm-f {display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:40px;padding-top:56px;padding-bottom:128px}
+.vb .gm-f>div {padding-top:22px;border-top:1px solid var(--line)}
+.vb .gm-f .i {font-size:22px;color:var(--accent);margin-bottom:14px}
+.vb .gm-f h3 {font-size:19px;font-weight:800;letter-spacing:-.018em;margin-bottom:8px}
+.vb .gm-f p {font-size:14.5px;line-height:1.6;color:var(--ink2)}
+@media (max-width:1000px){
+  .vb .gm-st {grid-template-columns:1fr;grid-template-rows:auto minmax(0,.8fr) minmax(0,1.5fr);gap:6px;padding:76px 18px 14px;align-items:stretch}
+  .vb .gm-h h2 {font-size:34px;margin-bottom:6px}
+  .vb .gm-h .stag, .vb .gm-h .lede, .vb .gm-cv, .vb .gm-note {display:none}
+  .vb .gm-l {gap:0}
+  .vb .gm-chat {height:100%}
+  .vb .gm-cands {bottom:-6px}
+  .vb .gm-cand {padding:0 14px;min-height:40px;font-size:13px}
+  .vb .gm-roll {gap:12px;padding:14px}
+}
+@media (prefers-reduced-motion: reduce) { .vb .gm-roll {transition:none} .vb .gm-m[data-on=true], .vb .gm-chat[data-ask=true] .gm-ask {animation:none} .vb .gm-m.a[data-typing=true] .gm-t::after, .vb .gm-t mark, .vb .gm-m.a[data-think=true] .gm-t::before {animation:none} }

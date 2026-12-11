@@ -1,0 +1,41 @@
+/* Capas del motor 3D (prototipo: veebot.css → "Etapas 3D"). El canvas es único y fijo; cada etapa
+   reserva su caja en el flujo y proyecta encima sus pantallas DOM. */
+
+/* Canvas fijo: por encima del fondo de las secciones y por debajo de la capa DOM proyectada.
+   Debe montarse dentro del mismo contexto de apilado que las secciones (el <main> con isolation). */
+/* Alto 100lvh (viewport grande): al aparecer u ocultarse la barra del navegador móvil el canvas no cambia de
+   tamaño, así que no se re-aloja el búfer. Las vistas se ubican desde arriba, igual que el viewport. */
+.vb-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 1; pointer-events: none; }
+.vb-canvas canvas { display: block; width: 100%; height: 100%; }
+
+/* Contenedor sticky de una etapa *pinned*. `position: sticky` siempre crea su propio contexto de apilado: sin
+   este z-index, el canvas fijo (z 1) taparía todo lo que hay adentro, pantallas incluidas. Por eso el sticky
+   va por encima del canvas y NO puede tener fondo propio (el modelo se ve a través de él; el fondo va en la
+   sección). Debe ser el primer hijo de su contenedor pinned. */
+.st-sticky { position: sticky; top: 0; height: calc(var(--vh) * 1px); z-index: 2; background: none; }
+
+.st { position: relative; width: 100%; height: 100%; }
+.st-dom { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.pl {
+  position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; visibility: hidden;
+  contain: strict;
+}
+.pl-screen { overflow: hidden; background: #000; }
+/* Tamaños CSS de cada pantalla (los mismos que fija ScreenProjector): sin ellos, en modo no3d el plano colapsa. */
+.pl-phone { width: 390px; height: 844px; border-radius: 58px; }
+.pl-mac { width: 1440px; height: 944px; border-radius: 18px 18px 8px 8px; }
+.pl-glare {
+  /* Prototipo: mix-blend-mode: screen. Con un degradé blanco, screen y la mezcla normal dan el mismo color
+     (a + α(1 − a)), y la mezcla normal no obliga a componer la pantalla en una capa aparte. */
+  position: absolute; inset: 0; pointer-events: none; z-index: 90;
+  background: linear-gradient(115deg, rgba(255, 255, 255, var(--gl, .07)) 0%, rgba(255, 255, 255, 0) 38%);
+}
+.island { position: absolute; top: 13px; left: 50%; width: 124px; height: 36px; margin-left: -62px; background: #000; border-radius: 20px; z-index: 95; }
+.notch { position: absolute; top: 0; left: 50%; width: 200px; height: 34px; margin-left: -100px; background: #000; border-radius: 0 0 12px 12px; z-index: 95; }
+.mac-off { position: absolute; inset: 0; background: #000; z-index: 92; opacity: var(--off, 1); }
+
+/* Sin WebGL: las pantallas reales siguen visibles, sin el cuerpo 3D (prototipo: data-no3d). */
+[data-no3d] .st-dom { display: flex; align-items: center; justify-content: center; overflow: visible; }
+[data-no3d] .pl-screen { position: relative; left: auto; top: auto; margin: 0 !important; flex: none; visibility: visible; zoom: .68; outline: 14px solid #15191b; }
+[data-no3d] .pl-mac { zoom: .6; --off: 0; }

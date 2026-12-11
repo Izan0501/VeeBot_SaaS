@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { m } from 'framer-motion';
 import { Suspense } from 'react';
+import VeeSpinner from '../common/VeeSpinner';
 import { Activity, TrendingUp, Calendar } from 'lucide-react';
 
 const RechartsTrendChart = React.lazy(() => import('recharts').then(mod => {
@@ -128,7 +129,7 @@ const TrendChart = ({ trendData, hasData }) => {
             {/* GRÁFICO */}
             <div className="h-[380px] w-full relative z-10">
                 {hasData ? (
-                    <Suspense fallback={<div className="h-full flex items-center justify-center text-slate-400">Cargando gráfico…</div>}>
+                    <Suspense fallback={<div className="h-full flex items-center justify-center"><VeeSpinner size={28} label="Cargando gráfico…" /></div>}>
                         <RechartsTrendChart trendData={trendData} averageScore={averageScore} CustomTooltip={CustomTooltip} CustomActiveDot={CustomActiveDot} />
                     </Suspense>
                 ) : (

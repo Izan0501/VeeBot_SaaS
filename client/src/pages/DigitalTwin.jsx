@@ -5,7 +5,6 @@ import { Trash2, Send, Sparkles } from 'lucide-react';
 
 // --- IMPORTS API Y CONTEXTO ---
 import { candidatesAPI } from '../api/candidates';
-import { digitalTwinChatWithGemini } from '../api/geminiClient';
 import { useAuth } from '../context/AuthContext';
 
 // --- IMPORTS COMPONENTES ---
@@ -240,37 +239,13 @@ const DigitalTwin = () => {
         try {
             const candidateID = selectedCandidate._id || selectedCandidate.id;
 
-            // 1. Check paywall first by attempting to save (backend is authoritative)
-            //    We do a pre-flight save request with empty assistant to verify limit
-            //    Actually: we need to get the AI response first, then save both.
-            //    So: call Groq, then save. If save 403s, revert UI.
+            // Una sola llamada: el backend recupera los fragmentos del CV, verifica la cuota,
+            // habla con Gemini y guarda los dos turnos (ADR-05, Flujo_Digital_Twin).
+            // Ya no hace falta traer el CV completo ni armar el historial acá.
+            const { response, user_turn_count } = await candidatesAPI.chatWithCandidate(candidateID, text);
 
-            // Get full CV text for context
-            const fullCandidate = await candidatesAPI.getById(candidateID);
-            const cvText = fullCandidate.text || fullCandidate.summary || 'Sin información disponible';
-
-            // Build history for Groq (messages snapshot before this new one)
-            const historyForGroq = messages.map(m => ({
-                role: m.role === 'assistant' ? 'assistant' : 'user',
-                content: m.content
-            }));
-
-            // 2. Call Groq browser-side for speed
-            const responseText = await digitalTwinChatWithGemini(
-                selectedCandidate.name,
-                cvText,
-                text,
-                historyForGroq
-            );
-
-            // 3. Persist BOTH messages to MongoDB via backend (authoritative paywall check)
-            const saveResult = await candidatesAPI.saveTwinMemory(candidateID, text, responseText);
-
-            // 4. Update userTurnCount from backend's authoritative count
-            setUserTurnCount(saveResult.user_turn_count ?? (prev => prev + 1));
-
-            // 5. Show the AI response in UI
-            setMessages(prev => [...prev, { role: 'assistant', content: responseText }]);
+            setUserTurnCount(typeof user_turn_count === 'number' ? user_turn_count : (prev) => prev + 1);
+            setMessages(prev => [...prev, { role: 'assistant', content: response }]);
 
         } catch (error) {
             console.error('handleSendMessage error:', error);
@@ -285,7 +260,7 @@ const DigitalTwin = () => {
         } finally {
             setLoading(false);
         }
-    }, [selectedCandidate, isLimitReached, messages, showPremiumToast]);
+    }, [selectedCandidate, isLimitReached, showPremiumToast]);
 
     return (
         <div className="size-full bg-slate-50 dark:bg-slate-950 overflow-hidden font-sans relative flex transition-colors duration-500">

@@ -1,10 +1,377 @@
 {
-  "navbar": {
-    "login": "Entrar",
-    "getStarted": "Comenzar",
-    "getStartedFree": "Comenzar Gratis",
-    "digitalTwin": "Gemelo Digital",
-    "pricing": "Precios",
-    "faqs": "Preguntas"
+  "landing": {
+    "nav": {
+      "label": "Principal",
+      "home": "VeeBot, inicio",
+      "language": "Cambiar idioma",
+      "openMenu": "Abrir menú",
+      "closeMenu": "Cerrar menú",
+      "login": "Login",
+      "cta": "Get Started",
+      "ctaFree": "Get Started Free",
+      "links": {
+        "home": "Inicio",
+        "data": "Data",
+        "metrics": "Métricas",
+        "comparator": "Comparador",
+        "twin": "Digital Twin",
+        "pricing": "Pricing",
+        "faq": "FAQ´s"
+      }
+    },
+    "hero": {
+      "title": "Contrata talento,<br/><acc>olvida los PDFs.</acc>",
+      "lede": "Transforma montañas de currículums no estructurados en <strong>datos comparables y listos para IA</strong>. El único ATS impulsado por Llama 3.3 que realmente entiende el contexto.",
+      "cta": "Prueba Gratis Ahora",
+      "trustSetup": "Setup en 2 minutos",
+      "trustAi": "Powered by AI (Llama 3.3)",
+      "phoneLabel": "iPhone con la pantalla Centro de Ingesta de Datos de VeeBot"
+    },
+    "phone": {
+      "import": {
+        "title": "Centro de <acc>Ingesta de Datos</acc>",
+        "lede": "Arrastra tus lotes de CVs aquí. Nuestro motor IA procesará, analizará y clasificará cada perfil automáticamente.",
+        "dropTitle": "Arrastra y suelta tus PDFs",
+        "dropText": "o <lnk>explora tus archivos</lnk> localmente",
+        "tagPdf": "PDF Soportado",
+        "tagOcr": "OCR Auto",
+        "tagSecure": "Secure",
+        "queue": "Cola de Procesamiento",
+        "files_one": "{{count}} Archivo",
+        "files_other": "{{count}} Archivos",
+        "empty": "Lista vacía.<br/>Agrega archivos para comenzar.",
+        "start": "Iniciar Análisis",
+        "processing": "Procesando con IA…"
+      },
+      "stats": {
+        "activeBase": "Base Activa",
+        "total": "Total Candidatos",
+        "matchOver": "Match > 80%",
+        "top": "Top Talents",
+        "avgScore": "Score Promedio",
+        "quality": "Calidad Global",
+        "scoreUnder": "Score < 50%",
+        "lowFit": "Bajo Ajuste"
+      },
+      "cands": {
+        "search": "Buscar por nombre, rol o habilidades…",
+        "sort": "Filtrar A-Z",
+        "high": "Alto Potencial",
+        "match": "Match IA",
+        "interview": "Entrevista",
+        "footer": "Mostrando {{count}} candidatos • Ordenados por relevancia IA"
+      },
+      "toast": "{{count}} CVs procesados correctamente."
+    },
+    "data": {
+      "eyebrow": "Data Intelligence",
+      "title": "Del caos del PDF <em>al orden del Excel.</em>",
+      "lede": "Los reclutadores aman Excel, pero odian cargar datos. VeeBot extrae automáticamente nombre, email, skills y puntaje, permitiéndote <strong>exportar todo a CSV con un clic</strong>.",
+      "points": [
+        "Extracción automática de datos de contacto.",
+        "Tabla comparativa lado a lado.",
+        "Ordenamiento por Score de relevancia.",
+        "Compatible con ATS (Greenhouse, Lever)."
+      ],
+      "link": "Ver ejemplo de exportación",
+      "figure": "La tabla de candidatos del dashboard se convierte en una hoja de Excel y luego en un archivo CSV",
+      "tableHeads": [
+        "Candidato",
+        "Match IA",
+        "Estado",
+        "Fecha"
+      ],
+      "sheetHeads": [
+        "ID",
+        "Nombre",
+        "Rol Detectado",
+        "Score",
+        "Estado",
+        "Fecha",
+        "Skills"
+      ],
+      "file": "veebot_export_2026-11-02.csv",
+      "chipLabel": "Exportar",
+      "status": {
+        "hi": "Alto Potencial",
+        "mid": "Medio Potencial",
+        "lo": "Bajo Potencial"
+      }
+    },
+    "mac": {
+      "title": "Mide lo que importa. <acc>Escala tu equipo.</acc>",
+      "lede": "Candidatos, analíticas, gemelos digitales y comparaciones en un mismo panel.",
+      "figure": "MacBook con las pantallas del dashboard de VeeBot",
+      "steps": [
+        "Candidatos",
+        "Analíticas",
+        "Digital Twin AI",
+        "Comparar CVs"
+      ],
+      "side": {
+        "groups": {
+          "dashboard": "Dashboard",
+          "tools": "Herramientas",
+          "support": "Soporte"
+        },
+        "items": {
+          "import": "Importar CVs",
+          "candidates": "Candidatos",
+          "export": "Exportar Datos",
+          "analytics": "Analíticas",
+          "twin": "Digital Twin AI",
+          "compare": "Comparar CVs",
+          "emails": "Plantillas Email",
+          "settings": "Configuración",
+          "help": "Centro de Ayuda",
+          "support": "Contactar Soporte"
+        }
+      },
+      "table": [
+        "Candidato",
+        "Match IA",
+        "Estado",
+        "Fecha",
+        "Acciones"
+      ],
+      "an": {
+        "title": "Panel de Control <acc>IA</acc>",
+        "lede": "Métricas en tiempo real sobre tu proceso de selección.",
+        "ranges": [
+          "7D",
+          "30D",
+          "Histórico"
+        ],
+        "kpis": [
+          "Candidatos (Vista)",
+          "Calidad Promedio",
+          "Talentos Top",
+          "Eficiencia IA"
+        ],
+        "kpiTrends": [
+          "Últimos 30d",
+          "Alta",
+          "Match > 70",
+          "Ahorro tiempo"
+        ],
+        "summary": "Analizando {{total}} perfiles. La calidad promedio es del {{avg}}%. Se han detectado {{top}} candidatos de alto impacto listos para entrevista. El rol predominante es Full Stack Dev.",
+        "report": "Ver Reporte Completo",
+        "trend": "Tendencia de Calidad",
+        "trendSub": "Score de cada perfil analizado.",
+        "roles": "Roles Detectados",
+        "rolesSub": "{{count}} perfiles en la base.",
+        "quality": "Calidad de Candidatos",
+        "qualitySub": "{{count}} candidatos sobre tu umbral de 70.",
+        "bands": [
+          "Bajo (<50)",
+          "Medio (50-69)",
+          "Alto (70+)"
+        ],
+        "skills": "Habilidades Top",
+        "skillsSub": "Tecnologías más demandadas en tu base."
+      },
+      "twin": {
+        "ready": "{{count}} simulaciones neuronales listas.",
+        "filter": "Filtrar por talento…",
+        "access": "Acceso Ilimitado • Pro",
+        "q1": "¿Con qué tecnologías trabajaste en tu último puesto?",
+        "a1": "Principalmente React y TypeScript, con Three.js para visualización y GraphQL en la capa de datos.",
+        "q2": "¿Qué resultado concreto destacarías?",
+        "a2": "Construí un producto que hoy usan 3M de personas, y sigo contribuyendo a proyectos open source.",
+        "input": "Pregúntale algo al gemelo…"
+      },
+      "cmp": {
+        "title": "Comparador <acc>Versus AI</acc>",
+        "lede": "¿Indeciso? Deja que la Inteligencia Artificial analice fortalezas y debilidades frente a frente para darte un veredicto objetivo.",
+        "a": "Candidato A",
+        "b": "Candidato B",
+        "pick": "Seleccionar…",
+        "start": "Iniciar Comparación",
+        "busy": "Analizando…",
+        "best": "MEJOR OPCIÓN",
+        "winner": {
+          "name": "María González",
+          "points": [
+            "5 años en startups de escala",
+            "Portfolio con 3M usuarios",
+            "Open source contributor"
+          ]
+        },
+        "other": {
+          "name": "Carlos Reyes",
+          "points": [
+            "Infraestructura para 500k DAU",
+            "Team lead 8 personas",
+            "Reduce costos 40%"
+          ]
+        },
+        "verdictTitle": "Veredicto de la IA",
+        "verdict": "\"María González se ajusta mejor al puesto: combina experiencia en startups de escala con un portfolio de 3M usuarios. Carlos Reyes aporta más en infraestructura y liderazgo de equipo.\"",
+        "suggested": "Ganador Sugerido: María González"
+      }
+    },
+    "cmp": {
+      "eyebrow": "VeeBot Versus AI",
+      "title": [
+        "Compara.",
+        "Decide."
+      ],
+      "lede": "Dos candidatos frente a frente: las ventajas de cada uno, un ganador sugerido y el porqué. La decisión final es tuya.",
+      "figure": "iPhone con la pantalla Comparador Versus AI de VeeBot",
+      "recommended": "Recomendado",
+      "score": "Score",
+      "candidate": "Candidato {{side}}",
+      "live": "IA Analizando",
+      "steps": [
+        "Leyendo ambos CVs…",
+        "Comparando trayectorias…",
+        "Ponderando evidencia…",
+        "Veredicto listo"
+      ],
+      "wins": "{{name}} gana",
+      "plan": "Disponible en el plan Agency",
+      "cta": "Probar Versus AI"
+    },
+    "mission": {
+      "eyebrow": "Nuestra misión",
+      "title": "Que ningún buen perfil se pierda en una pila de PDFs.",
+      "lede": "Reclutar para equipos técnicos suele significar leer decenas de CVs distintos, copiar datos a una planilla y decidir con la memoria cansada. VeeBot hace la parte mecánica para que tu tiempo vaya a las personas.",
+      "pillars": [
+        {
+          "title": "Evidencia antes que palabras clave",
+          "text": "La rúbrica premia logros con fechas y métricas, y resta puntos a las listas de tecnologías sin contexto."
+        },
+        {
+          "title": "La decisión es de las personas",
+          "text": "La IA ordena, resume y sugiere. El descarte automático viene apagado."
+        },
+        {
+          "title": "Respuestas desde el CV",
+          "text": "El Digital Twin está instruido para responder con lo que figura en el CV. Prepara la entrevista; no la reemplaza."
+        },
+        {
+          "title": "Cada equipo en su espacio",
+          "text": "Candidatos y archivos separados por organización. La IA se llama solo desde el servidor."
+        }
+      ]
+    },
+    "pricing": {
+      "eyebrow": "Planes Simples",
+      "title": "Inversión Transparente",
+      "lede": "Sin tarifas ocultas. Comienza gratis y pasa a Agency cuando lo necesites.",
+      "starter": {
+        "name": "Starter",
+        "tagline": "Perfecto para probar la tecnología.",
+        "price": "$0",
+        "per": "/mes",
+        "cta": "Crear Cuenta Gratis",
+        "on": [
+          "Puntaje y resumen de cada CV",
+          "3 consultas al asistente de IA",
+          "3 mensajes con el Digital Twin",
+          "Candidatos guardados por 25 días"
+        ],
+        "off": [
+          "Sin comparador",
+          "Sin envío de correos"
+        ]
+      },
+      "agency": {
+        "tag": "Recomendado",
+        "name": "Agency",
+        "tagline": "Todas las funciones, sin límites de plan.",
+        "price": "$29",
+        "per": "/mes",
+        "cta": "Obtener Acceso Total",
+        "on": [
+          "Digital Twin y asistente sin límite de plan",
+          "Comparador Versus 1 vs 1",
+          "Correos de entrevista y rechazo desde plantillas",
+          "Candidatos guardados sin vencimiento por defecto",
+          "Todo lo del plan Starter"
+        ]
+      }
+    },
+    "faq": {
+      "eyebrow": "Resolver Dudas",
+      "title": "Preguntas <acc>Frecuentes</acc>",
+      "lede": "Todo lo que necesitas saber sobre tu nuevo asistente de reclutamiento.",
+      "items": [
+        {
+          "q": "¿Qué inteligencia artificial usa VeeBot?",
+          "a": "Gemini, de Google, analiza y puntúa los CVs. Groq responde el Digital Twin, el comparador y el asistente. Si un proveedor está saturado, la solicitud pasa al otro."
+        },
+        {
+          "q": "¿Cómo se calcula el puntaje?",
+          "a": "Con una rúbrica de 0 a 100 por niveles de experiencia, basada en evidencia: fechas, métricas y contexto. Resta puntos por listas de tecnologías sin explicar y por fechas faltantes. Está pensada para perfiles técnicos."
+        },
+        {
+          "q": "¿Qué archivos puedo subir?",
+          "a": "PDF de hasta 10 MB con texto seleccionable, de a uno o en lote. Un CV escaneado como imagen todavía no se puede leer."
+        },
+        {
+          "q": "¿La IA decide a quién contratar?",
+          "a": "No. Ordena, resume y sugiere. El descarte automático viene apagado y solo se activa si tú lo eliges."
+        },
+        {
+          "q": "¿En qué consiste el «Gemelo Digital»?",
+          "a": "Es una simulación que responde en primera persona usando solo lo que dice el CV. Sirve para preparar la entrevista; no reemplaza al candidato."
+        },
+        {
+          "q": "¿Quién puede ver mis datos?",
+          "a": "Cada organización accede solo a sus candidatos y archivos. El texto de los CVs lo procesan Google (Gemini) y Groq, llamados desde nuestro servidor."
+        },
+        {
+          "q": "¿Puedo escribir a los candidatos desde VeeBot?",
+          "a": "Sí, en el plan Agency: envías correos de entrevista o de rechazo a partir de plantillas."
+        }
+      ]
+    },
+    "footer": {
+      "cta": {
+        "eyebrow": "Tu primera búsqueda",
+        "title": [
+          "Menos planillas.",
+          "Mejores entrevistas."
+        ],
+        "text": "Sube tus primeros CVs y mira cada puntaje con su criterio a la vista. El plan Starter no tiene costo.",
+        "start": "Empezar gratis",
+        "how": "Ver cómo puntúa",
+        "logoAlt": "VeeBot, el robot que revisa los CV"
+      },
+      "about": "Reclutamiento técnico con IA: Gemini puntúa, Groq conversa y la decisión es tuya.",
+      "home": "VeeBot, inicio",
+      "product": {
+        "title": "Producto",
+        "links": {
+          "home": "Inicio",
+          "twin": "Digital Twin",
+          "score": "Cómo puntúa",
+          "comparator": "Comparador",
+          "pricing": "Precios"
+        }
+      },
+      "resources": {
+        "title": "Recursos",
+        "links": {
+          "faq": "Preguntas frecuentes",
+          "mission": "Nuestra misión",
+          "contact": "Contacto"
+        }
+      },
+      "legal": {
+        "title": "Legal",
+        "links": {
+          "privacy": "Privacidad",
+          "terms": "Términos del servicio"
+        }
+      },
+      "rights": "© {{year}} VeeBot. Todos los derechos reservados."
+    },
+    "float": {
+      "top": "Volver arriba",
+      "toLight": "Cambiar a modo claro",
+      "toDark": "Cambiar a modo oscuro"
+    }
   }
 }

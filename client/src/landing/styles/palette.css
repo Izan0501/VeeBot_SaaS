@@ -1,0 +1,115 @@
+/* Paleta del modo claro. El modo oscuro tiene un azul petróleo rico (no es negro); el claro era un blanco grisáceo parejo de
+   la portada a las preguntas frecuentes, y lo único con color eran las partículas. Ahora cada sección es una "sala" de color
+   derivada de la marca (aqua, durazno, verde Excel, celeste y crema), con las tarjetas blancas encima para que resalten.
+   Todo es estático: gradientes pintados una vez, sin máscaras, filtros ni capas compuestas.
+
+   Cómo se arma:
+   - Cada sección pinta su fondo en un `::before` con z-index −2: queda DEBAJO del canvas de partículas (−1), que se ve
+     completo sobre el color. Antes las secciones eran translúcidas encima del canvas.
+   - Sin cortes entre secciones: arriba y abajo cada gradiente arranca y termina en la mezcla 50/50 de su color y el del
+     vecino (`--m-*`), así que los bordes coinciden exactamente.
+   - El color del Digital Twin sigue al candidato (`--c-twin`, un color registrado que transiciona): Carlos tiene los
+     puntos naranjas, así que su sala es celeste; María los tiene teal, así que la suya es durazno. Cada cabeza se lee
+     sobre su complementario.
+   - Los textos chicos se oscurecen un paso en claro (`--ink3`, `--accent`, `--warm`, `--xl`) para llegar a 4.5:1 sobre el
+     tono más oscuro. */
+
+@property --c-twin { syntax: '<color>'; inherits: true; initial-value: #CDE8F3; }
+:root { transition: --c-twin .6s cubic-bezier(.16, 1, .3, 1); }
+/* Lo escribe TwinScene: 1 Carlos (celeste), 0 María (durazno). */
+:root[data-twin-cand="0"] { --c-twin: #FFDFC7; }
+
+:root:not(.dark) .vb {
+  /* texto chico con contraste suficiente sobre los tonos */
+  --ink3: #486269; --accent: #066862; --accent-h: #055651; --warm: #9E4106; --xl: #0C6B36;
+  /* el color de cada sala */
+  --c-hero: #CFEFE7; --c-ana: #C3E8E3; --c-cmp: #DEF1EB; --c-data: #D0ECDA; --c-mis: #FFE1CA; --c-pr: #CFE9F2; --c-fq: #FFEFC6;
+  /* el fondo de las preguntas termina en un azul claro, que es de donde parte el atardecer hacia el pie */
+  --c-fqe: #C6E4EA;
+  /* mezclas de borde entre salas vecinas, en oklch: promediar durazno y celeste en sRGB da un gris; en oklch el tono rodea
+     por un verde pálido y el borde queda fresco */
+  --m-ht: color-mix(in oklch, var(--c-hero) 50%, var(--c-twin));
+  --m-ta: color-mix(in oklch, var(--c-twin) 50%, var(--c-ana));
+  --m-ac: color-mix(in oklch, var(--c-ana) 50%, var(--c-cmp));
+  --m-cd: color-mix(in oklch, var(--c-cmp) 50%, var(--c-data));
+  --m-dm: color-mix(in oklch, var(--c-data) 50%, var(--c-mis));
+  --m-mp: color-mix(in oklch, var(--c-mis) 50%, var(--c-pr));
+  --m-pf: color-mix(in oklch, var(--c-pr) 50%, var(--c-fq));
+}
+
+/* El fondo lo pone el `::before`: la sección en sí es transparente (también sin campo, donde era opaca) y sin bordes (el de 1 px
+   queda fuera del `::before` y dejaba una línea clara entre salas). El `[class]` sube la
+   especificidad por encima de las reglas del campo (field.css llega después, en un chunk diferido). */
+:root:not(.dark) .vb :is(.hero, .gm, .ana, .cmp, .data, .mis, .pr, .fq)[class] { position: relative; background: transparent; border-width: 0; }
+:root:not(.dark) .vb :is(.hero, .gm, .ana, .cmp, .data, .mis, .pr, .fq)::before { content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none; }
+/* Los anillos de los carteles (la manija de Excel, las muescas del ticket) toman el color de su sala. */
+:root:not(.dark) .vb .data { --pg: var(--c-data); }
+:root:not(.dark) .vb .pr { --pg: var(--c-pr); }
+
+/* Dentro de cada sala el tono no es plano: una losa de un solo color durante miles de píxeles vuelve a sentirse blanca. Cada una
+   sube y baja unos centésimos de luminosidad y corre unos grados de tono (colores relativos, `oklch(from …)`), y el escenario
+   fijo de cada sección se desliza sobre ese cambio al hacer scroll. Primero va la versión plana y después la modulada: sin
+   soporte de colores relativos, vale la plana. */
+
+/* 1 · Portada: aqua con un resplandor durazno detrás del teléfono. Arriba no se mezcla con nada. */
+:root:not(.dark) .vb .hero::before {
+  background:
+    radial-gradient(46% 62% at 86% 34%, rgba(255, 205, 160, .62), transparent 72%),
+    radial-gradient(40% 48% at 4% 6%, rgba(112, 218, 196, .42), transparent 70%),
+    linear-gradient(180deg, var(--c-hero) 0, var(--c-hero) 72%, var(--m-ht) 100%);
+}
+/* Sin campo de partículas queda la ola del borde de la portada (hecha para una sección siguiente blanca): toma el color del empalme. */
+:root:not(.dark) .vb .wave path { fill: var(--m-ht); }
+/* 2 · Digital Twin: celeste con Carlos, durazno con María. */
+:root:not(.dark) .vb .gm::before {
+  background: linear-gradient(180deg, var(--m-ht) 0, var(--c-twin) 16%, var(--c-twin) 84%, var(--m-ta) 100%);
+  background: linear-gradient(in oklch 180deg, var(--m-ht) 0, var(--c-twin) 13%, oklch(from var(--c-twin) calc(l + .03) calc(c * .85) h) 34%, var(--c-twin) 56%, oklch(from var(--c-twin) calc(l - .024) calc(c * 1.2) h) 79%, var(--m-ta) 100%);
+}
+/* 3 · Métricas: un aqua más hondo, para que la MacBook gris se despegue del fondo. */
+:root:not(.dark) .vb .ana::before {
+  background:
+    radial-gradient(52% 34% at 50% 38%, rgba(120, 214, 204, .45), transparent 75%),
+    linear-gradient(180deg, var(--m-ta) 0, var(--c-ana) 12%, var(--c-ana) 88%, var(--m-ac) 100%);
+  background:
+    radial-gradient(52% 34% at 50% 38%, rgba(120, 214, 204, .45), transparent 75%),
+    linear-gradient(in oklch 180deg, var(--m-ta) 0, var(--c-ana) 10%, oklch(from var(--c-ana) calc(l - .008) calc(c * 1.15) calc(h + 14)) 36%, oklch(from var(--c-ana) calc(l - .018) calc(c * 1.25) calc(h + 8)) 56%, var(--c-ana) 74%, oklch(from var(--c-ana) calc(l + .018) calc(c * .9) calc(h - 8)) 90%, var(--m-ac) 100%);
+}
+/* 4 · Comparador: teal a la izquierda y naranja a la derecha, los colores de A y de B. */
+:root:not(.dark) .vb .cmp::before {
+  background:
+    radial-gradient(40% 44% at 6% 50%, rgba(104, 208, 188, .52), transparent 72%),
+    radial-gradient(40% 44% at 94% 50%, rgba(255, 168, 108, .55), transparent 72%),
+    linear-gradient(180deg, var(--m-ac) 0, var(--c-cmp) 16%, var(--c-cmp) 84%, var(--m-cd) 100%);
+}
+/* 5 · Data: el verde de Excel. */
+:root:not(.dark) .vb .data::before {
+  background: linear-gradient(180deg, var(--m-cd) 0, var(--c-data) 16%, var(--c-data) 84%, var(--m-dm) 100%);
+  background: linear-gradient(in oklch 180deg, var(--m-cd) 0, var(--c-data) 15%, oklch(from var(--c-data) calc(l + .02) calc(c * .9) calc(h - 6)) 42%, var(--c-data) 60%, oklch(from var(--c-data) calc(l - .012) calc(c * 1.12) calc(h - 16)) 84%, var(--m-dm) 100%);
+}
+/* 6 · Misión: durazno cálido, con un halo claro detrás de la V. */
+:root:not(.dark) .vb .mis::before {
+  background:
+    radial-gradient(34% 56% at 80% 46%, rgba(255, 246, 236, .7), transparent 72%),
+    radial-gradient(40% 50% at 8% 84%, rgba(255, 184, 140, .38), transparent 72%),
+    linear-gradient(180deg, var(--m-dm) 0, var(--c-mis) 22%, var(--c-mis) 78%, var(--m-mp) 100%);
+}
+/* 7 · Precios: celeste, con las tarjetas blancas (y la oscura de Agency) encima. */
+:root:not(.dark) .vb .pr::before {
+  background:
+    radial-gradient(56% 38% at 50% 58%, rgba(236, 248, 252, .55), transparent 74%),
+    linear-gradient(180deg, var(--m-mp) 0, var(--c-pr) 18%, var(--c-pr) 82%, var(--m-pf) 100%);
+  background:
+    radial-gradient(56% 38% at 50% 58%, rgba(236, 248, 252, .55), transparent 74%),
+    linear-gradient(in oklch 180deg, var(--m-mp) 0, var(--c-pr) 17%, oklch(from var(--c-pr) calc(l + .016) calc(c * .85) calc(h + 6)) 40%, oklch(from var(--c-pr) calc(l - .022) calc(c * 1.3) calc(h - 8)) 68%, var(--c-pr) 86%, var(--m-pf) 100%);
+}
+/* 8 · Preguntas: crema que se enfría hacia el final, para preparar el pie. */
+:root:not(.dark) .vb .fq::before {
+  background:
+    radial-gradient(46% 26% at 50% 20%, rgba(255, 251, 232, .62), transparent 74%),
+    linear-gradient(in oklch 180deg, var(--m-pf) 0, var(--c-fq) 18%, var(--c-fq) 52%, var(--c-fqe) 100%);
+}
+/* El pie es oscuro. Parte del azul claro con que terminan las preguntas y cae al azul petróleo con una curva suave
+   (smootherstep en `oklab`, 340 px, pasando por un petróleo medio `#0B4650` para que el tramo del medio no sea un gris pizarra): antes caía de L 0.95 a 0.20 en 200 px pasando por una franja de menta de saturación 0.07,
+   un neón. Ahora pasa por azules apagados, como un atardecer. Más arriba del contenido: el texto blanco necesita fondo oscuro. */
+:root:not(.dark) .vb .ft { padding-top: 330px; }
+:root:not(.dark) .vb .ft-bg { background: linear-gradient(in oklab to bottom, var(--c-fqe) 0px, color-mix(in oklab, var(--c-fqe) 98%, #0B4650) 38px, color-mix(in oklab, var(--c-fqe) 89%, #0B4650) 76px, color-mix(in oklab, var(--c-fqe) 71%, #0B4650) 113px, color-mix(in oklab, var(--c-fqe) 45%, #0B4650) 151px, color-mix(in oklab, var(--c-fqe) 16%, #0B4650) 189px, color-mix(in oklab, #0B4650 75%, #07181F) 227px, color-mix(in oklab, #0B4650 27%, #07181F) 264px, color-mix(in oklab, #0B4650 4%, #07181F) 302px, #07181F 340px, #07181F 100%); }

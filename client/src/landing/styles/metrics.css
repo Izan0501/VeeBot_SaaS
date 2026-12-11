@@ -1,0 +1,26 @@
+/* 3. Métricas (prototipo: veebot.css → "3. Métricas"): encabezado, MacBook fija con las pantallas del dashboard
+   y bento de cifras. Valores literales del prototipo. */
+
+.vb .ana { background: var(--bg2); color: var(--ink); border-block: 1px solid var(--line2); position: relative; }
+.vb .ana-head { text-align: center; max-width: 768px; margin: 0 auto; padding-top: 128px; }
+.vb .ana-head .h2 { margin-bottom: 24px; }
+.vb .mac-steps { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); z-index: 4; white-space: nowrap; }
+.vb .mac-steps span { padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink3); transition: background-color .25s, color .25s; }
+.vb .mac-steps span[data-on=true] { background: var(--nav-a); color: var(--nav-a-on); }
+/* Sin WebGL, el tramo de la Mac se reduce a una pantalla (prototipo: [data-no3d] .mac-pin). */
+[data-no3d] .vb .ana [data-pin=mac] { height: calc(var(--vh) * 1px) !important; }
+
+@media (max-width: 640px) {
+  .vb .mac-steps { bottom: 16px; gap: 2px; padding: 4px; }
+  .vb .mac-steps span { padding: 5px 7px; font-size: 10.5px; }
+}
+
+/* Hueco de "Así puntúa" mientras llega su chunk: alto medido del bloque por ancho (1317 px a 1440, 1297 a 1100,
+   1402 a 1024, 1523 a 900, 1867 a 768, 1812 a 640 y 2163 a 390), para que la página no cambie de largo al llegar. */
+.vb .sc-ph { min-height: 1320px; }
+@media (max-width: 1100px) { .vb .sc-ph { min-height: 1300px; } }
+@media (max-width: 1050px) { .vb .sc-ph { min-height: 1400px; } }
+@media (max-width: 960px) { .vb .sc-ph { min-height: 1520px; } }
+@media (max-width: 820px) { .vb .sc-ph { min-height: 1860px; } }
+@media (max-width: 700px) { .vb .sc-ph { min-height: 1810px; } }
+@media (max-width: 500px) { .vb .sc-ph { min-height: 2160px; } }

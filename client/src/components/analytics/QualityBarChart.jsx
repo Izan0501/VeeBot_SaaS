@@ -1,6 +1,7 @@
 import React from 'react';
 import { m } from 'framer-motion';
 import { Suspense } from 'react';
+import VeeSpinner from '../common/VeeSpinner';
 
 const RechartsQualityBarChart = React.lazy(() => import('recharts').then(mod => {
     const { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } = mod;
@@ -62,7 +63,7 @@ const QualityBarChart = ({ distributionData, topCandidates, threshold, hasData }
 
             <div className="h-64 w-full">
                 {hasData ? (
-                    <Suspense fallback={<div className="h-full flex items-center justify-center text-slate-400">Cargando gráfico…</div>}>
+                    <Suspense fallback={<div className="h-full flex items-center justify-center"><VeeSpinner size={28} label="Cargando gráfico…" /></div>}>
                         <RechartsQualityBarChart distributionData={distributionData} CustomTooltip={CustomTooltip} />
                     </Suspense>
                 ) : (

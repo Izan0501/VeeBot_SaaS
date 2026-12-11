@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VeeBot Landing</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./veebot.css">
+<link rel="stylesheet" href="./fondo.css">
+<link rel="stylesheet" href="./escenas.css">
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js" integrity="sha384-5UGTcMIxVUKFeJH0zOS3lqMAZNBG+fCXJbi3UglUq6ABO4MQJu6rxNa+MPP+qtwq" crossorigin="anonymous"></script>
+<script src="./engine3d.js"></script>
+<script src="./escenas.js"></script>
+<script src="./particles.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="vb lp" data-theme="{{theme}}" data-menu="{{menu}}">
+<canvas class="vb-field" aria-hidden="true"></canvas>
+
+<svg class="sprite" aria-hidden="true"><defs>
+<symbol id="l-arrow" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol>
+<symbol id="l-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></symbol>
+<symbol id="l-chevd" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
+<symbol id="l-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></symbol>
+<symbol id="l-checkc" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><path d="m9 11 3 3L22 4"></path></symbol>
+<symbol id="l-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
+<symbol id="l-x" viewBox="0 0 24 24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></symbol>
+<symbol id="l-table" viewBox="0 0 24 24"><path d="M12 3v18"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path></symbol>
+<symbol id="l-sheet" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M8 13h2"></path><path d="M14 13h2"></path><path d="M8 17h2"></path><path d="M14 17h2"></path></symbol>
+<symbol id="l-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></symbol>
+<symbol id="l-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></symbol>
+<symbol id="l-brain" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M9 13a4.5 4.5 0 0 0 3-4"></path><path d="M12 13h4"></path><path d="M12 18h6a2 2 0 0 1 2 2v1"></path><path d="M12 8h8"></path><path d="M16 8V5a2 2 0 0 1 2-2"></path></symbol>
+<symbol id="l-swords" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"></path><path d="m13 19 6-6"></path><path d="m16 16 4 4"></path><path d="m19 21 2-2"></path><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"></path><path d="m5 14 4 4"></path><path d="m7 17-3 3"></path><path d="m3 19 2 2"></path></symbol>
+<symbol id="l-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"></path></symbol>
+<symbol id="l-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></symbol>
+<symbol id="l-spark" viewBox="0 0 24 24"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"></path></symbol>
+<symbol id="l-finger" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"></path><path d="M14 13.12c0 2.38 0 6.38-1 8.88"></path><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"></path><path d="M2 12a10 10 0 0 1 18-6"></path><path d="M2 16h.01"></path><path d="M21.8 16c.2-2 .131-5.354 0-6"></path><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"></path><path d="M8.65 22c.21-.66.45-1.32.57-2"></path><path d="M9 6.8a6 6 0 0 1 9 5.2v2"></path></symbol>
+<symbol id="l-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><path d="M9 9h.01"></path><path d="M15 9h.01"></path></symbol>
+<symbol id="l-net" viewBox="0 0 24 24"><rect x="16" y="16" width="6" height="6" rx="1"></rect><rect x="2" y="16" width="6" height="6" rx="1"></rect><rect x="9" y="2" width="6" height="6" rx="1"></rect><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"></path><path d="M12 12V8"></path></symbol>
+<symbol id="l-bin" viewBox="0 0 24 24"><rect x="14" y="14" width="4" height="6" rx="2"></rect><rect x="6" y="4" width="4" height="6" rx="2"></rect><path d="M6 20h4"></path><path d="M14 10h4"></path><path d="M6 14h2v6"></path><path d="M14 4h2v6"></path></symbol>
+<symbol id="l-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></symbol>
+<symbol id="l-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"></path><path d="M5 21h14"></path></symbol>
+<symbol id="l-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path></symbol>
+<symbol id="l-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"></path><rect x="4" y="8" width="16" height="12" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></symbol>
+<symbol id="l-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></symbol>
+<symbol id="l-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol>
+<symbol id="l-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></symbol>
+<symbol id="l-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></symbol>
+<symbol id="l-menu" viewBox="0 0 24 24"><path d="M4 12h16"></path><path d="M4 6h16"></path><path d="M4 18h16"></path></symbol>
+<symbol id="l-tw" viewBox="0 0 24 24"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"></path></symbol>
+<symbol id="l-li" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></symbol>
+<symbol id="l-gh" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></symbol>
+<symbol id="l-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></symbol>
+</defs></svg>
+
+<!-- NAVBAR ─ misma estructura que Navbar.jsx -->
+<nav class="nb" aria-label="Principal">
+  <div class="nb-shell"></div>
+  <div class="nb-in">
+    <div class="nb-side"><div class="nb-fade"><a class="nb-logo" href="#hero" aria-label="VeeBot, inicio"><img src="./Favicon.png" alt="VeeBot"></a></div></div>
+    <div class="nb-mid">
+      <div class="nb-pill">
+        <div class="nb-glide"></div>
+        <a class="nb-l" href="#hero">Inicio</a>
+        <a class="nb-l" href="#DigitalTwin">DigitalTwin</a>
+        <a class="nb-l" href="#analytics">Métricas</a>
+        <a class="nb-l" href="#comparator">Comparador</a>
+        <a class="nb-l" href="#data">Data</a>
+        <a class="nb-l" href="#pricing">Pricing</a>
+        <a class="nb-l" href="#FAQ">FAQ´s</a>
+      </div>
+      <div class="nb-div"></div>
+    </div>
+    <div class="nb-side r"><div class="nb-fade">
+      <button class="nb-lang" type="button" title="Change Language" onClick="{{toggleLang}}"><svg class="i"><use href="#l-globe"></use></svg><span>{{lang}}</span></button>
+      <a class="nb-login" href="Dashboard.dc.html">Login</a>
+      <a class="nb-cta" href="Dashboard.dc.html">Get Started <svg class="i"><use href="#l-chev"></use></svg></a>
+    </div></div>
+    <button class="nb-tg" type="button" aria-label="Abrir menú" onClick="{{toggleMenu}}"><svg class="i"><use href="#l-menu"></use></svg></button>
+  </div>
+</nav>
+<div class="nb-menu">
+  <a href="#hero" onClick="{{closeMenu}}">Inicio</a><a href="#DigitalTwin" onClick="{{closeMenu}}">DigitalTwin</a><a href="#analytics" onClick="{{closeMenu}}">Métricas</a><a href="#comparator" onClick="{{closeMenu}}">Comparador</a><a href="#data" onClick="{{closeMenu}}">Data</a><a href="#pricing" onClick="{{closeMenu}}">Pricing</a><a href="#FAQ" onClick="{{closeMenu}}">FAQ´s</a>
+  <div class="nb-m-sep"></div>
+  <a class="nb-m-login" href="Dashboard.dc.html">Login</a>
+  <a class="nb-m-cta" href="Dashboard.dc.html">Get Started Free</a>
+</div>
+
+<main>
+
+<!-- 1. HERO -->
+<section id="hero" class="hero">
+  <div class="vwrap hero-grid">
+    <div>
+      <h1 class="hero-t">Contrata talento,<br><span>olvida los PDFs.</span></h1>
+      <p class="hero-p">VeeBot convierte una pila de CVs en <strong>candidatos puntuados, comparables y con los que puedes conversar</strong>. Gemini analiza cada perfil; Groq responde cuando preguntas.</p>
+      <a class="btn-p" href="Dashboard.dc.html">Empezar gratis <svg class="i"><use href="#l-arrow"></use></svg></a>
+      <div class="trust">
+        <span><b><svg class="i"><use href="#l-checkc"></use></svg></b>Plan Starter sin costo</span>
+        <span><b><svg class="i"><use href="#l-checkc"></use></svg></b>Impulsado por Gemini y Groq</span>
+      </div>
+    </div>
+    <div class="hero-st">
+      <div class="st" data-st="hero">
+        <canvas class="st-gl" aria-hidden="true"></canvas>
+        <div class="st-dom">
+          <div class="pl pl-screen pl-phone" data-pl="hero-screen" data-w="390" data-h="844" role="img" aria-label="iPhone con la pantalla Centro de Ingesta de Datos de VeeBot">
+            <dc-import name="Dashboard" embed="phone" start="import" hint-size="390px,844px"></dc-import>
+            <div class="island"></div>
+            <div class="pl-glare"></div>
+          </div>
+          <sc-for list="{{cvs}}" as="c" hint-placeholder-count="3">
+            <div class="pl" data-pl="{{c.key}}" data-w="210" data-h="297" aria-hidden="true"><div class="cvp"><b>{{c.name}}</b><small>{{c.role}}</small><hr><i style="--w: 92%"></i><i style="--w: 78%"></i><i style="--w: 86%"></i><hr><i style="--w: 64%"></i><i style="--w: 88%"></i><i style="--w: 52%"></i><em>PDF</em></div></div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wave" aria-hidden="true"><svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M985.66,92.83C906.67,72,823.78,31,743.84,14.19c-82.26-17.34-168.06-16.33-250.45.39-57.84,11.73-114,31.07-172,41.86A600.21,600.21,0,0,1,0,27.35V120H1200V95.8C1132.19,118.92,1055.71,111.31,985.66,92.83Z"></path></svg></div>
+</section>
+
+<!-- 2. DIGITAL TWIN -->
+<section id="DigitalTwin" class="gm">
+  <div class="gm-pin">
+    <div class="gm-st" data-step="0" data-cand="1">
+
+      <div class="gm-l">
+        <div class="gm-h">
+          <span class="eyebrow"><svg class="i"><use href="#l-spark"></use></svg>Digital Twin</span>
+          <h2>Pregúntale <span>al CV</span></h2>
+          <p class="lede">Conversa con una simulación del candidato que responde en primera persona <strong>solo con lo que dice su CV</strong>. Lo que no figura, no lo inventa.</p>
+        </div>
+        <div class="gm-cv" role="group" aria-label="CV de ejemplo">
+          <div class="gm-cv-top"><span class="gm-cv-ic">PDF</span><b data-gm="file">cv_maria_gonzalez.pdf</b><small>2 páginas</small></div>
+          <p class="gm-pass" data-on="false"><i class="gm-n">1</i><b>Frontend Lead · Nimbus</b><small>2021–2024</small><span>React, TypeScript, Three.js y GraphQL en el equipo de visualización.</span></p>
+          <p class="gm-pass" data-on="false"><i class="gm-n">2</i><b>Visor 3D de producto</b><span>Más de 3 millones de usuarios activos. Colaboradora de proyectos open source.</span></p>
+          <p class="gm-pass" data-on="false"><i class="gm-n">3</i><b>Educación e idiomas</b><span>Ingeniería en Sistemas · Inglés C1</span></p>
+        </div>
+      </div>
+
+      <div class="gm-c">
+        <p class="gm-note">Avatar abstracto generado para la demostración: no representa el aspecto real de nadie.</p>
+        <div class="gm-cands" role="group" aria-label="Candidato de ejemplo">
+          <button class="gm-cand" type="button" data-c="1" aria-pressed="true">Carlos Reyes</button>
+          <button class="gm-cand" type="button" data-c="0" aria-pressed="false">María González</button>
+        </div>
+      </div>
+
+      <div class="gm-r">
+        <div class="gm-chat" data-ask="false" role="group" aria-label="Entrevista simulada con el Digital Twin">
+          <div class="gm-chat-h">
+            <span class="gm-av" aria-hidden="true" data-gm="initial">M</span>
+            <div><b data-gm="name">María González</b><small>Entrevista simulada · solo su CV</small></div>
+            <span class="gm-chip">AI TWIN</span>
+          </div>
+          <div class="gm-msgs" aria-hidden="true">
+            <div class="gm-m q" data-on="false"><small>Tú</small><p>¿Con qué tecnologías trabajaste en tu último puesto?</p></div>
+            <div class="gm-m a" data-on="false" data-typing="false" data-none="false"><small data-gm="label">María · simulación</small><p class="gm-t"></p><span class="gm-src" data-on="false"></span></div>
+            <div class="gm-m q" data-on="false"><small>Tú</small><p>¿Qué resultado concreto destacarías?</p></div>
+            <div class="gm-m a" data-on="false" data-typing="false" data-none="false"><small data-gm="label">María · simulación</small><p class="gm-t"></p><span class="gm-src" data-on="false"></span></div>
+            <div class="gm-m q" data-on="false"><small>Tú</small><p>¿Lideraste un equipo?</p></div>
+            <div class="gm-m a" data-on="false" data-typing="false" data-none="true"><small data-gm="label">María · simulación</small><p class="gm-t"></p><span class="gm-src" data-on="false"></span></div>
+            <div class="gm-extra"></div>
+          </div>
+          <div class="gm-ask"><span>Pruébalo tú</span><button class="gm-askb" type="button"></button><button class="gm-askb" type="button"></button><button class="gm-askb" type="button"></button></div>
+          <div class="sr">Entrevista simulada con un candidato de ejemplo. Cada respuesta usa solo lo que figura en su CV y cita el pasaje que la respalda; cuando algo no figura, el gemelo lo dice y no lo afirma. Ejemplo: a la pregunta por las tecnologías de su último puesto responde que trabajó con React, TypeScript, Three.js y GraphQL en Nimbus entre 2021 y 2024; a la pregunta por si lideró un equipo responde que en su CV no figura esa experiencia, así que no puede afirmarlo.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="vwrap gm-f rv">
+    <div><svg class="i"><use href="#l-finger"></use></svg><h3>Respuestas con respaldo</h3><p>El CV se divide en fragmentos y se busca por significado. Lo que no figura no se puede dar por cierto.</p></div>
+    <div><svg class="i"><use href="#l-net"></use></svg><h3>Groq responde</h3><p>El gemelo, el comparador y el asistente del panel corren en Groq, con Gemini de respaldo.</p></div>
+    <div><svg class="i"><use href="#l-bin"></use></svg><h3>Ningún CV se pierde</h3><p>Se puntúan en segundo plano. Si un proveedor se satura responde el otro; si los dos, la cola espera y reintenta.</p></div>
+    <div><svg class="i"><use href="#l-shield"></use></svg><h3>Cada equipo en su espacio</h3><p>Cada organización accede solo a sus candidatos y archivos. La IA se llama desde el servidor, nunca desde el navegador.</p></div>
+  </div>
+</section>
+
+<!-- 3. MÉTRICAS -->
+<section id="analytics" class="ana">
+  <div class="vwrap ana-head rv">
+    <h2 class="h2">Mide lo que importa. <span class="acc">Escala tu equipo.</span></h2>
+    <p class="lede">Candidatos, analíticas, gemelos digitales y comparaciones en un mismo panel.</p>
+  </div>
+  <div class="mac-pin">
+    <div class="mac-st">
+      <div class="st" data-st="mac">
+        <canvas class="st-gl" aria-hidden="true"></canvas>
+        <div class="st-dom">
+          <div class="pl pl-screen pl-mac" data-pl="mac-screen" data-w="1440" data-h="944" role="img" aria-label="MacBook con las pantallas del dashboard de VeeBot">
+            <dc-import name="Dashboard" embed="mac" start="candidates" hint-size="1440px,944px"></dc-import>
+            <div class="notch"></div>
+            <div class="mac-off"></div>
+            <div class="pl-glare"></div>
+          </div>
+        </div>
+      </div>
+      <div class="mac-steps"><span data-mac-step="0">Candidatos</span><span data-mac-step="1">Analíticas</span><span data-mac-step="2">Digital Twin AI</span><span data-mac-step="3">Comparar CVs</span></div>
+    </div>
+  </div>
+  <div id="puntaje" class="vwrap sc-sec">
+    <div class="sc-head rv">
+      <h2 class="h2">Un puntaje que <span class="acc">se puede explicar.</span></h2>
+      <p class="lede"><strong>Gemini</strong> audita cada CV técnico con la misma rúbrica. Solo cuenta lo respaldado por fechas, métricas y contexto: no asume competencias.</p>
+    </div>
+
+    <div class="rv">
+      <div class="sc-track">
+        <div class="sc-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <sc-for list="{{people}}" as="p" hint-placeholder-count="6"><div class="sc-mk" data-t="{{p.tier}}" style="left: {{p.left}}" title="{{p.name}}"><span>{{p.init}}</span></div></sc-for>
+        <div class="sc-th" style="left: {{thLeft}}" aria-hidden="true"></div>
+      </div>
+      <div class="sc-ticks" aria-hidden="true"><span style="left: 0%">0</span><span style="left: 25%">25</span><span style="left: 45%">45</span><span style="left: 70%">70</span><span style="left: 85%">85</span><span style="left: 100%">100</span></div>
+      <div class="sc-levels">
+        <div><b>Trainee<small>0–25</small></b><p>Proyectos personales, cursos o certificados. Sin experiencia en producción.</p></div>
+        <div><b>Junior<small>26–45</small></b><p>Uno o dos años, tareas descritas en general y sin métricas de impacto.</p></div>
+        <div><b>Semi-senior<small>46–70</small></b><p>Dos a cuatro años. Resuelve problemas y nombra herramientas en contexto.</p></div>
+        <div><b>Senior<small>71–85</small></b><p>Cuatro años o más: liderazgo técnico, arquitectura y métricas de negocio.</p></div>
+        <div><b>Staff<small>86–100</small></b><p>Impacto en toda la organización, gran escala y estándares transversales.</p></div>
+      </div>
+    </div>
+
+    <div class="sc-grid rv">
+      <div class="sc-card">
+        <h3>Tú decides dónde está la línea.</h3>
+        <label class="sc-lab" for="sc-umbral">Puntaje mínimo para alto potencial <b>{{threshold}}</b></label>
+        <input id="sc-umbral" type="range" min="40" max="90" step="1" value="{{threshold}}" onChange="{{setThreshold}}">
+        <label class="sc-chk"><input type="checkbox" checked="{{auto}}" onChange="{{toggleAuto}}"> Descartar automáticamente a quien quede en bajo potencial (viene apagado)</label>
+        <ul class="sc-list">
+          <sc-for list="{{people}}" as="p" hint-placeholder-count="6"><li><b>{{p.score}}</b><span>{{p.name}}</span><em data-t="{{p.chip}}">{{p.status}}</em></li></sc-for>
+        </ul>
+        <small>Candidatos de ejemplo. Banda media: los 20 puntos por debajo de tu umbral.</small>
+      </div>
+      <div class="sc-pen">
+        <h3>Lo que resta puntos.</h3>
+        <div><b>−15</b><p>Listar veinte tecnologías sin contar dónde se usaron.</p></div>
+        <div><b>−20</b><p>Experiencias sin fechas claras.</p></div>
+        <div><b class="s">máx. 10</b><p>Perfiles no tecnológicos: la rúbrica está hecha para búsquedas técnicas.</p></div>
+        <p>De cada CV obtienes el rol detectado, el puntaje, las habilidades respaldadas y un resumen de tres líneas con fortalezas y brechas. La IA ordena; <strong>la decisión es tuya.</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. COMPARADOR -->
+<section id="comparator" class="cmp">
+  <div class="vwrap cmp-head rv">
+    <span class="eyebrow"><svg class="i"><use href="#l-swords"></use></svg>VeeBot Versus AI</span>
+    <h2 class="cmp-h"><span>Compara.</span><span>Decide.</span></h2>
+    <p class="lede">Dos candidatos frente a frente: las ventajas de cada uno, un ganador sugerido y el porqué. La decisión final es tuya.</p>
+  </div>
+  <div class="cmp-pin">
+    <div class="cmp-st">
+      <div class="cmp-side">
+        <div class="cc" data-side="a" data-w="true"><div class="cc-rec">Recomendado</div>
+          <div class="cc-top"><div class="cc-ring"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="40"></circle><circle class="v" cx="50" cy="50" r="40"></circle></svg><div><b>91</b><small>Score</small></div></div><div style="min-width: 0"><div class="cc-side"><svg class="i"><use href="#l-target"></use></svg>Candidato A</div><h3>María González</h3><p class="cc-r">Senior Frontend Engineer</p></div></div>
+          <div class="cc-sk"><span>React</span><span>TypeScript</span><span>Three.js</span><span>GraphQL</span></div>
+          <ul><li><svg class="i"><use href="#l-chev"></use></svg>5 años en startups de escala</li><li><svg class="i"><use href="#l-chev"></use></svg>Portfolio con 3M usuarios</li><li><svg class="i"><use href="#l-chev"></use></svg>Open source contributor</li></ul>
+        </div>
+      </div>
+      <div class="cmp-ph">
+        <div class="st" data-st="cmp">
+          <canvas class="st-gl" aria-hidden="true"></canvas>
+          <div class="st-dom">
+            <div class="pl pl-screen pl-phone" data-pl="cmp-screen" data-w="390" data-h="844" role="img" aria-label="iPhone con la pantalla Comparador Versus AI de VeeBot">
+              <dc-import name="Dashboard" embed="phone" start="compare" hint-size="390px,844px"></dc-import>
+              <div class="island"></div>
+              <div class="pl-glare"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cmp-side">
+        <div class="cc" data-side="b" data-w="false"><div class="cc-rec">Recomendado</div>
+          <div class="cc-top"><div class="cc-ring"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="40"></circle><circle class="v" cx="50" cy="50" r="40"></circle></svg><div><b>84</b><small>Score</small></div></div><div style="min-width: 0"><div class="cc-side"><svg class="i"><use href="#l-target"></use></svg>Candidato B</div><h3>Carlos Reyes</h3><p class="cc-r">Full Stack Developer</p></div></div>
+          <div class="cc-sk"><span>Node.js</span><span>React</span><span>AWS</span><span>Docker</span></div>
+          <ul><li><svg class="i"><use href="#l-chev"></use></svg>Infraestructura para 500k DAU</li><li><svg class="i"><use href="#l-chev"></use></svg>Team lead 8 personas</li><li><svg class="i"><use href="#l-chev"></use></svg>Reduce costos 40%</li></ul>
+        </div>
+      </div>
+      <div class="cmp-bar">
+        <div class="cmp-live"><i></i>IA Analizando</div>
+        <div class="cmp-steps"><span><svg class="i"><use href="#l-brain"></use></svg>Leyendo ambos CVs…</span><span><svg class="i"><use href="#l-target"></use></svg>Comparando trayectorias…</span><span><svg class="i"><use href="#l-zap"></use></svg>Ponderando evidencia…</span><span><svg class="i"><use href="#l-trophy"></use></svg>Veredicto listo</span></div>
+        <div class="cmp-win"><svg class="i"><use href="#l-trophy"></use></svg>María gana</div>
+      </div>
+    </div>
+  </div>
+  <div class="vwrap">
+    <div class="cmp-mob">
+      <div class="cc" data-side="a" data-w="true" style="--sv: .91"><div class="cc-rec">Recomendado</div><div class="cc-top"><div class="cc-ring"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="40"></circle><circle class="v" cx="50" cy="50" r="40"></circle></svg><div><b>91</b><small>Score</small></div></div><div style="min-width: 0"><div class="cc-side">Candidato A</div><h3>María González</h3><p class="cc-r">Senior Frontend Engineer</p></div></div><div class="cc-sk"><span>React</span><span>TypeScript</span><span>Three.js</span><span>GraphQL</span></div></div>
+      <div class="cc" data-side="b" data-w="false" style="--sv: .84"><div class="cc-top"><div class="cc-ring"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="40"></circle><circle class="v" cx="50" cy="50" r="40"></circle></svg><div><b>84</b><small>Score</small></div></div><div style="min-width: 0"><div class="cc-side">Candidato B</div><h3>Carlos Reyes</h3><p class="cc-r">Full Stack Developer</p></div></div><div class="cc-sk"><span>Node.js</span><span>React</span><span>AWS</span><span>Docker</span></div></div>
+    </div>
+    <div class="cmp-cta rv"><p>Disponible en el plan Agency</p><a class="btn-s" href="Dashboard.dc.html"><svg class="i"><use href="#l-swords"></use></svg>Probar Versus AI<svg class="i"><use href="#l-chev"></use></svg></a></div>
+  </div>
+</section>
+
+<!-- 5. DATA INTELLIGENCE -->
+<section id="data" class="data">
+  <div class="vwrap data-g">
+    <div class="data-t">
+      <span class="eyebrow"><svg class="i"><use href="#l-table"></use></svg>Data Intelligence</span>
+      <h2 class="h2">Del caos del PDF <span>al orden del Excel.</span></h2>
+      <p class="lede">De cada PDF obtienes el email, el rol detectado, un puntaje de 0 a 100, las habilidades respaldadas por experiencia y un resumen de tres líneas. <strong>Todo exportable a CSV</strong>.</p>
+      <ul class="ck">
+        <li><b><svg class="i"><use href="#l-check"></use></svg></b>Email de contacto extraído del CV.</li>
+        <li><b><svg class="i"><use href="#l-check"></use></svg></b>Tabla comparativa lado a lado.</li>
+        <li><b><svg class="i"><use href="#l-check"></use></svg></b>Ordenamiento por puntaje.</li>
+        <li><b><svg class="i"><use href="#l-check"></use></svg></b>CSV para llevar los datos a tu ATS.</li>
+      </ul>
+      <a class="lnk-x" href="Dashboard.dc.html">Ver ejemplo de exportación <svg class="i"><use href="#l-arrow"></use></svg></a>
+    </div>
+    <div class="mp-pin">
+      <div class="mp-st">
+        <div class="mp" role="img" aria-label="La tabla de candidatos del dashboard se convierte en una hoja de Excel y luego en un archivo CSV">
+          <div class="fl-back b"></div><div class="fl-back a"></div>
+          <div class="mp-card">
+            <div class="mp-a">
+              <div class="mp-h"><span style="left: 3cqw">Candidato</span><span style="left: 44cqw">Match IA</span><span style="left: 62.5cqw">Estado</span><span style="left: 86.4cqw">Fecha</span></div>
+              <sc-for list="{{mx}}" as="r" hint-placeholder-count="6">
+                <div class="mp-ra" style="top: {{r.top}}px">
+                  <div class="mp-av">{{r.init}}</div>
+                  <div class="mp-bar" style="--s: {{r.score}}%; --c: {{r.bar}}"><i></i></div>
+                  <div class="mp-pill" style="--pb: {{r.pb}}; --pl: {{r.pl}}"></div>
+                  <div class="mp-date"></div>
+                </div>
+              </sc-for>
+            </div>
+            <div class="mp-b">
+              <div class="mx-rb"><svg class="i"><use href="#l-sheet"></use></svg>veebot_export_2026-11-02.csv <small>Excel</small></div>
+              <div class="mx-hd"></div>
+              <sc-for list="{{mxCols}}" as="c" hint-placeholder-count="8"><div class="mx-col" style="left: {{c.x}}cqw; width: {{c.w}}cqw">{{c.l}}</div><div class="mx-gv" style="left: {{c.x}}cqw"></div></sc-for>
+              <sc-for list="{{mxNums}}" as="n" hint-placeholder-count="7"><div class="mx-row" style="top: {{n.top}}px">{{n.n}}</div><div class="mx-gh" style="top: {{n.gh}}px"></div></sc-for>
+              <sc-for list="{{mxHead}}" as="h" hint-placeholder-count="8"><span class="mc-x mc-xh" style="--x1: {{h.x}}; --y1: 72">{{h.t}}</span></sc-for>
+              <sc-for list="{{mx}}" as="r" hint-placeholder-count="6"><span class="mc-x" style="--x1: 5.6; --y1: {{r.y1}}">{{r.id}}</span><span class="mc-x" style="--x1: 93.6; --y1: {{r.y1}}">{{r.skills}}</span></sc-for>
+              <div class="mx-sel"></div>
+              <div class="mx-tab"><span>veebot_export</span></div>
+            </div>
+            <sc-for list="{{mx}}" as="r" hint-placeholder-count="6">
+              <span class="mc-t" style="--d: {{r.d}}; --x0: 12.5; --y0: {{r.y0n}}; --x1: 12.6; --y1: {{r.y1}}; --z0: 1.02; --z1: .82; --w0: 700">{{r.name}}</span>
+              <span class="mc-t" style="--d: {{r.d}}; --x0: 12.5; --y0: {{r.y0r}}; --x1: 34.6; --y1: {{r.y1}}; --z0: .84; --z1: .82; --c0: var(--ink2)">{{r.role}}</span>
+              <span class="mc-t" style="--d: {{r.d}}; --x0: 44; --y0: {{r.y0s}}; --x1: 58.8; --y1: {{r.y1}}; --z0: .9; --z1: .82; --w0: 700; --c0: {{r.tc}}">{{r.score}}<span style="opacity: calc(1 - var(--t)*3)">% Match</span></span>
+              <span class="mc-t" style="--d: {{r.d}}; --x0: 64.2; --y0: {{r.y0p}}; --x1: 65.6; --y1: {{r.y1}}; --z0: .76; --z1: .82; --w0: 600; --c0: {{r.tc2}}">{{r.status}}</span>
+              <span class="mc-t" style="--d: {{r.d}}; --x0: 87.2; --y0: {{r.y0d}}; --x1: 81.6; --y1: {{r.y1}}; --z0: .78; --z1: .82; --c0: var(--ink3)">{{r.date}}</span>
+            </sc-for>
+          </div>
+          <div class="fl-ear"></div>
+          <div class="fl-tag"><b>CSV</b><small>veebot_export_2026-11-02.csv</small></div>
+          <div class="mp-chip"><span><svg class="i"><use href="#l-sheet"></use></svg></span><div><p>Exportar</p><b>Candidates.csv</b></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MISIÓN -->
+<section id="mision" class="mis">
+  <div class="vwrap">
+    <div class="mis-h rv">
+      <span class="eyebrow">Nuestra misión</span>
+      <h2>Que ningún buen perfil se pierda en una pila de PDFs.</h2>
+      <p class="lede">Reclutar para equipos técnicos suele significar leer decenas de CVs distintos, copiar datos a una planilla y decidir con la memoria cansada. VeeBot hace la parte mecánica para que tu tiempo vaya a las personas.</p>
+    </div>
+    <div class="mis-g rv">
+      <div><h3>Evidencia antes que palabras clave</h3><p>La rúbrica premia logros con fechas y métricas, y resta puntos a las listas de tecnologías sin contexto.</p></div>
+      <div><h3>La decisión es de las personas</h3><p>La IA ordena, resume y sugiere. El descarte automático viene apagado.</p></div>
+      <div><h3>Respuestas con respaldo</h3><p>El Digital Twin responde con lo que figura en el CV. Prepara la entrevista; no la reemplaza.</p></div>
+      <div><h3>Cada equipo en su espacio</h3><p>Candidatos y archivos separados por organización. La IA se llama solo desde el servidor.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. PRICING -->
+<section id="pricing" class="pr">
+  <div class="vwrap">
+    <div class="pr-h rv">
+      <span class="eyebrow">Planes Simples</span>
+      <h2>Inversión Transparente</h2>
+      <p>Sin tarifas ocultas. Comienza gratis y pasa a Agency cuando lo necesites.</p>
+    </div>
+    <div class="pr-g">
+      <div class="pc rv">
+        <h3>Starter</h3>
+        <p>Perfecto para probar la tecnología.</p>
+        <div class="pc-v">$0 <small>/mes</small></div>
+        <ul>
+          <li><b><svg class="i"><use href="#l-check"></use></svg></b>5 CVs al mes</li>
+          <li><b><svg class="i"><use href="#l-check"></use></svg></b>3 consultas al asistente</li>
+          <li><b><svg class="i"><use href="#l-check"></use></svg></b>3 mensajes con el Digital Twin</li>
+          <li class="off"><b><svg class="i"><use href="#l-x"></use></svg></b>Sin exportación de datos</li>
+          <li class="off"><b><svg class="i"><use href="#l-x"></use></svg></b>Sin envío de correos</li>
+          <li class="off"><b><svg class="i"><use href="#l-x"></use></svg></b>Sin comparador</li>
+        </ul>
+        <a class="pc-b" href="Dashboard.dc.html">Crear Cuenta Gratis</a>
+      </div>
+      <div class="pa rv" style="--dl: 120ms">
+        <div class="pa-tag">Recomendado</div>
+        <h3>Agency <svg class="i"><use href="#l-crown"></use></svg></h3>
+        <p>Poder ilimitado para reclutadores serios.</p>
+        <div class="pa-v">$29 <small>/mes</small></div>
+        <div class="pa-hr"></div>
+        <ul>
+          <li><b><svg class="i"><use href="#l-check"></use></svg></b>Cargas de PDF Ilimitadas</li>
+          <li><b><svg class="i"><use href="#l-check"></use></svg></b>Digital Twin y asistente sin límite de plan</li>
+          <li><b><svg class="i"><use href="#l-check"></use></svg></b>Comparador Versus 1vs1</li>
+          <li><b><svg class="i"><use href="#l-check"></use></svg></b>Correos de entrevista y rechazo</li>
+          <li><b><svg class="i"><use href="#l-check"></use></svg></b>Exportación de datos (CSV)</li>
+          <li><b><svg class="i"><use href="#l-check"></use></svg></b>Soporte Prioritario WhatsApp</li>
+        </ul>
+        <a class="pa-b" href="Dashboard.dc.html"><svg class="i"><use href="#l-rocket"></use></svg>Obtener Acceso Total</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. FAQ -->
+<section id="FAQ" class="fq">
+  <div class="fq-w">
+    <div class="fq-h rv">
+      <span class="eyebrow">Resolver Dudas</span>
+      <h2>Preguntas <span>Frecuentes</span></h2>
+      <p>Todo lo que necesitas saber sobre tu nuevo asistente de reclutamiento.</p>
+    </div>
+    <div class="fq-l">
+      <sc-for list="{{faqs}}" as="f" hint-placeholder-count="5">
+        <div class="fq-i" data-open="{{f.open}}">
+          <button class="fq-q" type="button" aria-expanded="{{f.open}}" onClick="{{f.toggle}}">
+            <span class="fq-ql"><span class="fq-ic"><svg class="i"><use href="#{{f.icon}}"></use></svg></span><span class="fq-qt">{{f.q}}</span></span>
+            <svg class="i fq-ch"><use href="#l-chevd"></use></svg>
+          </button>
+          <div class="fq-a"><div><p>{{f.a}}</p></div></div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="ft" id="cierre">
+  <div class="ft-bg" aria-hidden="true"></div>
+  <div class="vwrap">
+    <div class="ft-cta">
+      <div>
+        <span class="eyebrow"><svg class="i"><use href="#l-rocket"></use></svg>Tu primera búsqueda</span>
+        <h2>Menos planillas. <span>Mejores entrevistas.</span></h2>
+        <p class="ft-p">Sube tus primeros CVs y mira cada puntaje con su criterio a la vista. El plan Starter no tiene costo.</p>
+        <div class="ft-btns">
+          <a class="ft-b1" href="Dashboard.dc.html">Empezar gratis <svg class="i"><use href="#l-arrow"></use></svg></a>
+          <a class="ft-b2" href="#puntaje">Ver cómo puntúa <svg class="i"><use href="#l-chev"></use></svg></a>
+        </div>
+      </div>
+      <div class="ft-logo" data-ft-logo><img src="./Favicon.png" alt="VeeBot, el robot que revisa los CV" width="413" height="426" loading="lazy"></div>
+    </div>
+
+    <div class="ft-g">
+      <div class="ft-id">
+        <a class="ft-br" href="#hero" aria-label="VeeBot, inicio"><img src="./Favicon.png" alt=""><span>VeeBot</span></a>
+        <p>Reclutamiento técnico con IA: Gemini puntúa, Groq conversa y la decisión es tuya.</p>
+        <div class="ft-prov"><span>Gemini</span><span>Groq</span></div>
+      </div>
+      <div><h3>Producto</h3><ul><li><a href="#hero">Inicio</a></li><li><a href="#DigitalTwin">Digital Twin</a></li><li><a href="#puntaje">Cómo puntúa</a></li><li><a href="#comparator">Comparador</a></li><li><a href="#pricing">Precios</a></li></ul></div>
+      <div><h3>Recursos</h3><ul><li><a href="#FAQ">Preguntas frecuentes</a></li><li><a href="#mision">Nuestra misión</a></li><li><a href="#hero">Contacto</a></li></ul></div>
+      <div><h3>Legal</h3><ul><li><a href="#hero">Privacidad</a></li><li><a href="#hero">Términos del servicio</a></li><li><a href="#hero">Cookies</a></li></ul></div>
+    </div>
+
+    <div class="ft-word" aria-hidden="true">VeeBot</div>
+
+    <div class="ft-b">
+      <p class="ft-c">© 2026 VeeBot. Todos los derechos reservados.</p>
+      <div class="ft-s"><a href="#hero" aria-label="Twitter"><svg class="i"><use href="#l-tw"></use></svg></a><a href="#hero" aria-label="LinkedIn"><svg class="i"><use href="#l-li"></use></svg></a><a href="#hero" aria-label="GitHub"><svg class="i"><use href="#l-gh"></use></svg></a><a href="#hero" aria-label="Correo"><svg class="i"><use href="#l-mail"></use></svg></a></div>
+    </div>
+  </div>
+</footer>
+
+<a class="fbtn fb-top" href="#hero" aria-label="Volver arriba"><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="46"></circle><circle class="v" cx="50" cy="50" r="46"></circle></svg><svg class="i" style="position: relative"><use href="#l-up"></use></svg></a>
+<button class="fbtn fb-th" type="button" aria-label="{{themeLabel}}" title="{{themeLabel}}" onClick="{{toggleTheme}}"><svg class="i"><use href="#{{themeIcon}}"></use></svg></button>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":12000}}'>
+const VB_ROWS = [
+  ['1', 'Sofia Rodriguez', 'Senior Full Stack Dev', 98, 'Alto Potencial', '02/11 09:14', 'React | Node.js', 'hi'],
+  ['2', 'María González', 'Senior Frontend Engineer', 91, 'Alto Potencial', '02/11 09:14', 'React | TypeScript', 'hi'],
+  ['3', 'Carlos Reyes', 'Full Stack Developer', 84, 'Alto Potencial', '02/11 09:13', 'Node.js | React', 'hi'],
+  ['4', 'Ana Beltrán', 'Data Analyst', 72, 'Medio Potencial', '30/10 16:42', 'SQL | Python', 'mid'],
+  ['5', 'Diego Ferrer', 'QA Automation Engineer', 61, 'Medio Potencial', '30/10 16:40', 'Python | Docker', 'mid'],
+  ['6', 'Lucía Prieto', 'Product Designer', 38, 'Bajo Potencial', '28/10 11:05', 'Figma', 'lo'],
+];
+const VB_FAQ = [
+  ['l-brain', '¿Qué inteligencia artificial usa VeeBot?', 'Gemini, de Google, analiza y puntúa los CVs. Groq responde el Digital Twin, el comparador y el asistente. Si un proveedor está saturado, la solicitud pasa al otro.'],
+  ['l-target', '¿Cómo se calcula el puntaje?', 'Con una rúbrica de 0 a 100 por niveles de experiencia, basada en evidencia: fechas, métricas y contexto. Resta puntos por listas de tecnologías sin explicar y por fechas faltantes. Está pensada para perfiles técnicos.'],
+  ['l-scan', '¿Qué archivos puedo subir?', 'PDF de hasta 10 MB con texto seleccionable, de a uno o en lote. Un CV escaneado como imagen todavía no se puede leer.'],
+  ['l-checkc', '¿La IA decide a quién contratar?', 'No. Ordena, resume y sugiere. El descarte automático viene apagado y solo se activa si tú lo eliges.'],
+  ['l-bot', "¿En qué consiste el 'Gemelo Digital'?", 'Es una simulación que responde en primera persona usando solo lo que dice el CV. Sirve para preparar la entrevista; no reemplaza al candidato.'],
+  ['l-shield', '¿Quién puede ver mis datos?', 'Cada organización accede solo a sus candidatos y archivos. El texto de los CVs lo procesan Google (Gemini) y Groq, llamados desde nuestro servidor.'],
+  ['l-msg', '¿Puedo escribir a los candidatos desde VeeBot?', 'Sí, en el plan Agency: envías correos de entrevista o de rechazo a partir de plantillas.'],
+];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    let theme = 'light';
+    try { theme = localStorage.getItem('vb-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
+    this.state = { theme, lang: 'es', faq: null, menu: false, threshold: 70, auto: false };
+  }
+  componentDidMount() {
+    const t0 = Date.now();
+    const go = () => {
+      // El fondo no depende de three.js: arranca aunque los modelos tarden.
+      if (window.VeeBotScenes) window.VeeBotScenes.start();
+      if (window.VeeBotField) window.VeeBotField.start();
+      if (window.VeeBotEngine && (window.THREE || Date.now() - t0 > 6000)) window.VeeBotEngine.start();
+      else this.t = setTimeout(go, 80);
+    };
+    go();
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const s = this.state;
+    const pal = { hi: ['var(--accent-soft)', 'var(--accent-line)', 'var(--accent)'], mid: ['var(--amber-soft)', 'var(--amber-line)', 'var(--amber)'], lo: ['var(--surface2)', 'var(--line)', 'var(--ink3)'] };
+    const barc = { hi: 'var(--accent)', mid: 'var(--amber-fill)', lo: 'var(--ink3)' };
+    const mx = VB_ROWS.map((r, i) => {
+      const top = 44 + 72 * i; const y1 = 92 + 26 * i + 6;
+      return { id: r[0], name: r[1], role: r[2], score: r[3], status: r[4], date: r[5], skills: r[6], init: r[1].charAt(0), top, d: (i * .06).toFixed(2), y1, y0n: top + 15, y0r: top + 39, y0s: top + 19, y0p: top + 28, y0d: top + 28, pb: pal[r[7]][0], pl: pal[r[7]][1], tc: pal[r[7]][2], tc2: pal[r[7]][2], bar: barc[r[7]] };
+    });
+    const cols = [[5, 7, 'A'], [12, 22, 'B'], [34, 24, 'C'], [58, 7, 'D'], [65, 16, 'E'], [81, 12, 'F'], [93, 7, 'G']];
+    const mxHead = [[5.6, 'ID'], [12.6, 'Nombre'], [34.6, 'Rol Detectado'], [58.8, 'Score'], [65.6, 'Estado'], [81.6, 'Fecha'], [93.6, 'Skills']].map(([x, t]) => ({ x, t }));
+    const mxNums = [0, 1, 2, 3, 4, 5, 6].map((i) => ({ n: i + 1, top: 66 + 26 * i, gh: 92 + 26 * i }));
+    // "Así puntúa": mismas reglas que el backend (alto ≥ umbral; medio, los 20 puntos de abajo).
+    const people = VB_ROWS.map((r) => {
+      const score = r[3];
+      const tier = score >= s.threshold ? 'hi' : score >= s.threshold - 20 ? 'mid' : 'lo';
+      const out = tier === 'lo' && s.auto;
+      const status = tier === 'hi' ? 'Alto potencial' : tier === 'mid' ? 'Medio potencial' : out ? 'Descartado' : 'Bajo potencial';
+      return { name: r[1], score, init: r[1].charAt(0), left: score + '%', tier, chip: out ? 'out' : tier, status };
+    });
+    return {
+      people, threshold: s.threshold, thLeft: s.threshold + '%', auto: s.auto,
+      setThreshold: (e) => this.setState({ threshold: Number(e.target.value) }),
+      toggleAuto: () => this.setState({ auto: !s.auto }),
+      theme: s.theme, menu: String(s.menu), lang: s.lang,
+      themeIcon: s.theme === 'dark' ? 'l-sun' : 'l-moon',
+      themeLabel: s.theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro',
+      cvs: [{ key: 'cv0', name: 'Sofia Rodriguez', role: 'Senior Full Stack Dev' }, { key: 'cv1', name: 'María González', role: 'Senior Frontend Engineer' }, { key: 'cv2', name: 'Carlos Reyes', role: 'Full Stack Developer' }],
+      mx, mxHead, mxNums, mxCols: cols.map(([x, w, l]) => ({ x, w, l })),
+      faqs: VB_FAQ.map((f, i) => ({ icon: f[0], q: f[1], a: f[2], open: String(s.faq === i), toggle: () => this.setState({ faq: s.faq === i ? null : i }) })),
+      toggleTheme: () => { const theme = s.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('vb-theme', theme); } catch (e) {} this.setState({ theme }); },
+      toggleLang: () => this.setState({ lang: s.lang === 'es' ? 'en' : 'es' }),
+      toggleMenu: () => this.setState({ menu: !s.menu }),
+      closeMenu: () => this.setState({ menu: false }),
+    };
+  }
+}
+</script>
+</body>
+</html>

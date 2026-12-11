@@ -1,6 +1,7 @@
 /* eslint-disable react-doctor/no-giant-component, react-doctor/prefer-useReducer, react-doctor/no-multi-comp, react-doctor/prefer-module-scope-static-value, react-doctor/no-initialize-state, react-doctor/control-has-associated-label, react-doctor/no-fetch-in-effect */
 import React, { useState, useEffect } from 'react';
 import { CheckCircle, XCircle, Info } from 'lucide-react';
+import VeeSpinner from '../components/common/VeeSpinner';
 import toast from 'react-hot-toast';
 
 // --- IMPORTS API ---
@@ -53,7 +54,7 @@ const EmailTemplates = () => {
         }));
     };
 
-    if (loading) return <div className="min-h-screen flex justify-center items-center bg-slate-50 dark:bg-slate-950 text-slate-500">Cargando editor…</div>;
+    if (loading) return <div className="min-h-screen flex justify-center items-center bg-slate-50 dark:bg-slate-950"><VeeSpinner label="Cargando editor…" /></div>;
 
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-6 md:p-12 transition-colors">

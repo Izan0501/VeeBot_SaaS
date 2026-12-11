@@ -133,3 +133,34 @@
 .animate-orbit-2 { animation: orbit-slow 20s linear infinite reverse; will-change: transform; }
 .animate-float-1 { animation: float-glass 6s ease-in-out infinite; will-change: transform; }
 .animate-float-2 { animation: float-glass-delayed 8s ease-in-out infinite; will-change: transform; }
+
+/* ── Spinner de marca: la V se dibuja sola (VeeSpinner.jsx) ──────────────── */
+/* El trazo recorre brazo → vértice → brazo y sigue de largo hasta borrarse.  */
+/* Nunca se detiene lleno, así que no insinúa un porcentaje: estas esperas    */
+/* son indeterminadas. 32,25 es el largo real del path en la grilla 24×24     */
+/* (2 × √(8² + 14²)).                                                         */
+@keyframes vee-draw {
+  0%   { stroke-dashoffset: 32.25; }
+  55%  { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -32.25; }
+}
+@keyframes vee-aura {
+  0%, 100% { opacity: 0.3; }
+  50%      { opacity: 0.8; }
+}
+.animate-vee-draw {
+  stroke-dasharray: 32.25;
+  animation: vee-draw 1.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: stroke-dashoffset;
+}
+.animate-vee-aura {
+  animation: vee-aura 1.7s ease-in-out infinite;
+  will-change: opacity;
+}
+
+/* Única animación de este archivo que respeta la preferencia del sistema.
+   Las demás la ignoran; ver [[Frontend_Paginas]] → Estados de carga. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-vee-draw { animation: none; stroke-dashoffset: 8; }
+  .animate-vee-aura { animation: none; opacity: 0.45; }
+}

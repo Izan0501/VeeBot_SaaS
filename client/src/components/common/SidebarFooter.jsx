@@ -1,7 +1,7 @@
 import React from 'react';
 import { LogOut, Sun, Moon, Zap, ChevronRight } from 'lucide-react';
 
-export const SidebarFooter = ({ isPremium, planConfig, userEmail, toggleTheme, currentTheme, handleLogoutClick }) => {
+export const SidebarFooter = ({ isPremium, planConfig, userEmail, userName, onUpgrade, toggleTheme, currentTheme, handleLogoutClick }) => {
     return (
         <div className="p-4 mt-auto relative">
             {/* Scoped keyframes for shimmer animation */}
@@ -56,7 +56,7 @@ export const SidebarFooter = ({ isPremium, planConfig, userEmail, toggleTheme, c
                         {/* User Name + Email */}
                         <div className="flex-1 min-w-0 md:group-[.is-collapsed]/sidebar:hidden">
                             <p className="text-sm font-bold truncate text-slate-800 tracking-tight dark:text-slate-100">
-                                {userEmail.split('@')[0]}
+                                {userName || userEmail.split('@')[0]}
                             </p>
                             <p className="text-[10px] text-slate-400 truncate font-medium dark:text-slate-500">
                                 {userEmail}
@@ -75,9 +75,14 @@ export const SidebarFooter = ({ isPremium, planConfig, userEmail, toggleTheme, c
                         </button>
                     </div>
 
-                    {/* Premium Upgrade Trigger (Definitive Edition) */}
+                    {/* Premium Upgrade Trigger — navega a /upgrade (antes era un div decorativo sin acción) */}
                     {!isPremium && (
-                        <div className="relative group/upgrade cursor-pointer md:group-[.is-collapsed]/sidebar:hidden w-full mb-3">
+                        <button
+                            type="button"
+                            onClick={onUpgrade}
+                            aria-label="Mejorar a Premium"
+                            className="relative group/upgrade cursor-pointer md:group-[.is-collapsed]/sidebar:hidden w-full mb-3 text-left"
+                        >
                             {/* Plasma Glow on Hover */}
                             <div className="absolute -inset-[1px] bg-gradient-to-r from-purple-500 via-fuchsia-500 to-indigo-500 rounded-xl opacity-0 group-hover/upgrade:opacity-40 blur-[3px] transition-all duration-500" />
 
@@ -104,7 +109,7 @@ export const SidebarFooter = ({ isPremium, planConfig, userEmail, toggleTheme, c
                                 {/* Action Chevron */}
                                 <ChevronRight className="size-4 text-purple-300 dark:text-purple-600/50 group-hover/upgrade:translate-x-1 group-hover/upgrade:text-purple-600 dark:group-hover/upgrade:text-purple-400 transition-all duration-300 mr-1" />
                             </div>
-                        </div>
+                        </button>
                     )}
 
                     {/* Bottom Row — Plan Badge + Logout */}
