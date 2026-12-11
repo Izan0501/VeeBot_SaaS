@@ -2,8 +2,8 @@
 tipo: proyecto
 dominio: frontend
 estado: implementado
-rama: refactor/m10-navbar-twin-section-tags
-actualizado: 2026-12-08
+rama: chore/vercel-config
+actualizado: 2026-12-11
 tags: [veebot, frontend, landing, 3d, particulas, rendimiento]
 ---
 
@@ -25,7 +25,7 @@ Reimplementación de la landing según el prototipo **"VeeBot Prototipo 3D"** (a
 | M7 | `refactor/m7-pricing-faq-mission` | Misión (forma *V*), Pricing y FAQ (forma *calma*) | Integrado en `dev` (merge `41b250f`) |
 | M8 | `refactor/m8-footer-global-polish` | Footer con el robot de partículas, **reorden final de secciones**, botones flotantes, tema sin FOUC, JSON-LD, limpieza final | Integrado en `dev` (commit `2aa7d7e`) |
 | M9 | `refactor/m9-navbar-island` | Navbar en tres modos (completo, compacto, escondido); esconder y mostrar con la animación de la **Dynamic Island** | Integrado en `dev` (commit `44edc9a`) |
-| M10 | `refactor/m10-navbar-twin-section-tags` | Links de las puntas de la isla (opacos 0.7 hasta el final); cuello, hombros y barbilla del modelo de la cabeza del Twin; **carteles de sección** propios en las siete secciones | Implementado, pendiente de PR |
+| M10 | `refactor/m10-navbar-twin-section-tags` | Links de las puntas de la isla (opacos 0.7 hasta el final); cuello, hombros y barbilla del modelo de la cabeza del Twin; **carteles de sección** propios en las siete secciones | Integrado en `dev` (commit `a146360`, merge `3ecfa9a`) |
 
 > [!note] 🔁 Refinamiento (2026-12-07): el plan M4–M7 cambió
 > El diseño del prototipo se aprobó con un fondo de partículas y una escena nueva de Digital Twin. Por pedido del producto, M4 pasó a ser el fondo (sobre lo ya migrado), y el comparador, el Twin y el resto se corren un módulo. **Las secciones no se reubican hasta M8**, cuando todas están migradas: hasta entonces la landing mantiene el orden de M3 (Hero → Data → Métricas → Comparador → Digital Twin → Pricing → FAQ).
