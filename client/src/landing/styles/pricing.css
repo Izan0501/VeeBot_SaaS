@@ -2,7 +2,7 @@
 
 .vb .pr { padding:128px 0;background:var(--bg2);border-top:1px solid var(--line) }
 .vb .pr-h { text-align:center;margin-bottom:80px }
-.vb .pr-h .eyebrow { margin-bottom:24px;color:var(--accent);border-color:var(--accent-line) }
+.vb .pr-h .stag { margin-bottom:28px }
 .vb .pr-h h2 { font-size:clamp(36px,4vw,48px);font-weight:800;letter-spacing:-.03em;margin-bottom:24px }
 .vb .pr-h p { color:var(--ink3);font-size:18px;max-width:576px;margin:0 auto;line-height:1.5 }
 .vb .pr-g { display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;max-width:1152px;margin:0 auto }

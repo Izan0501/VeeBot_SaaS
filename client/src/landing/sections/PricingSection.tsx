@@ -8,6 +8,7 @@ import { useRef, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useReveal } from '../engine/useReveal';
+import SectionTag from './SectionTag';
 import '../styles/tokens.css';
 import '../styles/landing.css';
 import '../styles/pricing.css';
@@ -22,7 +23,7 @@ export default function PricingSection() {
       <section id="pricing" className="pr">
         <div className="vwrap">
           <div className="pr-h rv">
-            <span className="eyebrow">{t('landing.pricing.eyebrow')}</span>
+            <SectionTag kind="pricing">{t('landing.pricing.eyebrow')}</SectionTag>
             <h2>{t('landing.pricing.title')}</h2>
             <p>{t('landing.pricing.lede')}</p>
           </div>

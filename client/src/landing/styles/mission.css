@@ -4,7 +4,7 @@
 .vb .mis { position:relative;min-height:calc(var(--vh)*1px);display:flex;align-items:center;padding:140px 0 112px }
 .vb .mis .vwrap { width:100% }
 .vb .mis-h { max-width:720px;margin-bottom:80px }
-.vb .mis-h .eyebrow { margin-bottom:24px;background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line) }
+.vb .mis-h .stag { margin-bottom:30px }
 .vb .mis-h h2 { font-size:clamp(40px,5.4vw,76px);line-height:1.02;font-weight:800;letter-spacing:-.034em;margin-bottom:28px }
 .vb .mis-h .lede { max-width:620px }
 .vb .mis-g { display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:40px }

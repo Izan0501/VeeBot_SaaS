@@ -4,6 +4,7 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useReveal } from '../engine/useReveal';
+import SectionTag from './SectionTag';
 import '../styles/tokens.css';
 import '../styles/landing.css';
 import '../styles/mission.css';
@@ -18,7 +19,7 @@ export default function MissionSection() {
       <section id="mision" className="mis">
         <div className="vwrap">
           <div className="mis-h rv">
-            <span className="eyebrow">{t('landing.mission.eyebrow')}</span>
+            <SectionTag kind="mission">{t('landing.mission.eyebrow')}</SectionTag>
             <h2>{t('landing.mission.title')}</h2>
             <p className="lede">{t('landing.mission.lede')}</p>
           </div>

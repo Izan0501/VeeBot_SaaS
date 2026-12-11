@@ -3,13 +3,14 @@
 // CSV (--q). Es una ilustración: el bloque tiene role="img" con su descripción, y el texto de la izquierda
 // cuenta lo mismo para lectores de pantalla.
 
-import { ArrowRight, Check, FileSpreadsheet, Table } from 'lucide-react';
+import { ArrowRight, Check, FileSpreadsheet } from 'lucide-react';
 import { useCallback, useRef, type CSSProperties } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { usePinProgress } from '../engine/usePinProgress';
 import { seg, sm } from '../engine/math';
 import { EXPORT_ROWS, type Band } from '../screens/sampleData';
+import SectionTag from './SectionTag';
 import '../styles/tokens.css';
 import '../styles/landing.css';
 import '../styles/data.css';
@@ -53,7 +54,7 @@ export default function DataSection() {
       <section id="data" className="data">
         <div className="vwrap data-g">
           <div className="data-t">
-            <span className="eyebrow"><Table className="i" />{t('landing.data.eyebrow')}</span>
+            <SectionTag kind="data">{t('landing.data.eyebrow')}</SectionTag>
             <h2 className="h2"><Trans i18nKey="landing.data.title" components={{ em: <span /> }} /></h2>
             <p className="lede"><Trans i18nKey="landing.data.lede" components={{ strong: <strong /> }} /></p>
             <ul className="ck">

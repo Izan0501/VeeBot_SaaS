@@ -1,9 +1,20 @@
 // @ts-nocheck
-// Modelo de la cabeza del Digital Twin: puertado LITERAL de `makeHead` (docs/prototype-engine3d/particles.js), el
-// código que se iteró hasta quedar aprobado (perfil, relieve, luz, peinado, anteojos, barba…). Se conserva con los
-// mismos números y el mismo orden de sorteos, así que con la misma semilla da los mismos puntos que el prototipo
+// Modelo de la cabeza del Digital Twin: puerto de `makeHead` (docs/prototype-engine3d/particles.js), el código que se
+// iteró hasta quedar aprobado (perfil, relieve, luz, peinado, anteojos, barba…). Se conserva con los mismos números y el
+// mismo orden de sorteos, así que con la misma semilla da los mismos puntos que el prototipo hasta la barba inclusive
 // (ver la prueba de equivalencia en la bitácora de M6). Por eso va sin tipos internos: la interfaz tipada es
 // `headModel.ts` → `buildHead` en `head.ts`.
+//
+// M10 corrige defectos que el prototipo ya traía. En el mentón, el cuello y los hombros (lo de arriba no cambia): (1) la línea de la barbilla de Carlos medía ±0.62 con una mandíbula de ±0.40 y dejaba una hilera
+// de puntos fuera de la cara; (2) el cuello arrancaba en y = −0.88, dentro de la barba o del mentón, en vez de debajo
+// de él; (3) los hombros eran un arco rígido con una nube de puntos sueltos debajo. Ahora el cuello nace del mentón,
+// los hombros son una curva suave que se apaga hacia afuera y el pecho es un punteado que se desvanece con la luz.
+// Y en la coronilla de Carlos, que tenía un vacío justo en el centro: (4) el contorno se repartía uniforme en y, y la
+// coronilla, casi horizontal, quedaba sin puntos (una muesca); (5) ningún mechón de pelo cruzaba el centro (todos
+// arrancaban a ≥ 0.03 de él); (6) la piel era al azar, sin garantía de cobertura; y (7) el recorte final borraba al azar
+// de todos los tipos, trazos finos incluidos. Ahora: contorno por longitud de arco, mechones que cruzan el centro, piel y
+// pelo corto en rejilla con jitter (sin celdas vacías) y el sobrante se saca del pelo y del cuello. Solo Carlos (`B`):
+// María no cambia.
 //
 // Puntos en "unidades de cabeza" (mentón y = −1, coronilla y = +1): [x, y, z, tipo, extra, luz, parpadeo, ángulo]
 //   tipo: 0 piel · 1 contorno · 2 rasgos · 3 pelo raíz · 4 pupila · 5 boca · 6 cuello · 7 detalle cálido ·
@@ -81,10 +92,31 @@ export function makeHeadPoints(variant: number, N: number, rnd: () => number): n
     };
 
     // contorno
-    for (i = 0; i < n(B ? .1 : .06); i++) { y = B ? -1 + rnd() * 2 : -.6 + rnd() * 1.6; sd = rnd() < .5 ? -1 : 1; push(sd * hw(y) + J(.012), y + J(.01), 0, 1); }
+    // En Carlos los puntos van por longitud de arco (la mandíbula, uniforme en y; la bóveda, uniforme en el ángulo): uniforme en y
+    // dejaba la coronilla, casi horizontal, sin puntos. Una sola tirada por punto, igual que antes.
+    for (i = 0; i < n(B ? .1 : .06); i++) { y = B ? (u = rnd(), u < .5 ? -1 + u * 2.4 : .2 + .8 * Math.sin((u - .5) * PI)) : -.6 + rnd() * 1.6; sd = rnd() < .5 ? -1 : 1; push(sd * hw(y) + J(.012), y + J(.01), 0, 1); }
     if (!B) line(n(.03), function (t) { var q = PI * t, c = Math.cos(q), sn = Math.sin(q); return [.62 * c, -.6 - .4 * sn, 0]; }, 1, 0, .008);   // mentón
     // piel: relleno más denso donde la cara es ancha
     var m = n(B ? .12 : .2), tries = 0;
+    /* Relleno parejo (rejilla con jitter) dentro de la silueta entre y0 e y1: cubre todo sin celdas vacías. Usa su propio
+       generador (una tirada del principal para sembrarlo). `kw` achica el ancho; `ok` filtra; `put` agrega cada punto. */
+    var rnd2 = null;
+    var evenFill = function (cnt, y0, y1, kw, ok, put) {
+      if (!rnd2) { var s2 = Math.floor(rnd() * 2147483646) + 1; rnd2 = function () { return (s2 = (s2 * 16807) % 2147483647) / 2147483647; }; }
+      var area = 0, yy, out = [], gx, gy, px, py, g = 0, q;
+      for (yy = y0; yy < y1; yy += .01) area += 2 * hw(yy + .005) * kw * .01;
+      var cs = Math.sqrt(area / cnt);
+      for (gy = y0; gy < y1; gy += cs) for (gx = -.8; gx < .8; gx += cs) { px = gx + (.15 + rnd2() * .7) * cs; py = gy + (.15 + rnd2() * .7) * cs; if (py < y1 && Math.abs(px) < hw(py) * kw && ok(px, py)) out.push([px, py]); }
+      while (out.length > cnt) out.splice(Math.floor(rnd2() * out.length), 1);
+      while (out.length < cnt && g++ < 4000) { px = (rnd2() * 2 - 1) * .8; py = y0 + rnd2() * (y1 - y0); if (Math.abs(px) < hw(py) * kw && ok(px, py)) out.push([px, py]); }
+      for (q = 0; q < out.length; q++) put(out[q][0], out[q][1]);
+    };
+    if (B) {
+      evenFill(m, -1, 1, 1, function () { return true; }, function (px, py) { push(px, py, zOf(px, py), 0); });
+      // pelo corto: un punteado de raíces en la coronilla (como el cuero cabelludo de María), con su línea de nacimiento
+      evenFill(n(.045), .62, 1, 1, function (px, py) { return py > .62 + .05 * Math.sin(px * 5); }, function (px, py) { push(px, py, zOf(px, py) + .03, 3); });
+      m = 0;
+    }
     while (m > 0 && tries++ < 30000) {
       y = -1 + rnd() * 2; if (rnd() > hw(y) / .72) continue;
       var x = (rnd() * 2 - 1) * hw(y);
@@ -199,7 +231,7 @@ export function makeHeadPoints(variant: number, N: number, rnd: () => number): n
       /* ── Carlos: pelo corto, barba con borde definido y anteojos ── */
       for (s = 0; s < 24; s++) {
         sd = s % 2 ? -1 : 1;
-        var h0 = [sd * (.03 + rnd() * .1), 1.03 + J(.03)], h1 = [sd * .56, 1.0 + J(.04)], h2 = [sd * (.7 + J(.05)), .28 + .3 * rnd()];
+        var h0 = [(rnd() - .5) * .2, 1.03 + J(.03)], h1 = [sd * .56, 1.0 + J(.04)], h2 = [sd * (.7 + J(.05)), .28 + .3 * rnd()];
         for (i = 0; i < n(.0055); i++) { u = rnd(); var hq = bez(h0, h1, h2, u); push(hq[0] + J(.015), hq[1], zOf(hq[0], hq[1]) * .6 + .02, 3); }
       }
       for (i = 0; i < n(.012); i++) { sd = rnd() < .5 ? -1 : 1; y = -.02 + rnd() * .3; push(sd * (.655 + J(.03)), y, zOf(sd * .6, y), 3); }
@@ -215,7 +247,8 @@ export function makeHeadPoints(variant: number, N: number, rnd: () => number): n
         if (Math.pow(bxx / .3, 2) + Math.pow((y + .58) / .115, 2) < 1) continue;                                  // boca
         push(bxx, y, zOf(bxx, y) + .02, 3); bm--;
       }
-      line(n(.012), function (t) { var gx2 = -.62 + 1.24 * t; return [gx2, -.97 - .03 * Math.sin(PI * t), zOf(gx2, -.9) * .6]; }, 3, 0, .006);
+      var chinW = hw(-.985) - .012;                                                                              // la hilera termina donde termina la mandíbula
+      line(n(.012), function (t) { var gx2 = (2 * t - 1) * chinW; return [gx2, -.97 - .03 * Math.sin(PI * t), zOf(gx2, -.9) * .6]; }, 3, 0, .006);
       // anteojos: dos aros continuos, puente y patillas
       for (sd = -1; sd <= 1; sd += 2) {
         var gx = sd * .3, gy = .125, gz = zOf(gx, gy) + .1;
@@ -225,15 +258,36 @@ export function makeHeadPoints(variant: number, N: number, rnd: () => number): n
       line(n(.012), function (t) { var bx3 = -.07 + .14 * t; return [bx3, .2 + .03 * (1 - Math.pow(bx3 / .07, 2)), zOf(0, .2) + .12]; }, 8, 0, .003);
     }
 
-    // cuello, hombros y busto (se desvanece hacia abajo)
-    var nk = B ? .27 : .32;
-    for (i = 0; i < n(.05); i++) { sd = rnd() < .5 ? -1 : 1; y = -.88 - rnd() * .62; push(sd * (nk + J(.012)), y, 0, 6); }
-    for (i = 0; i < n(.02); i++) { y = -.9 - rnd() * .6; push((rnd() * 2 - 1) * (nk - .01), y, .3, 6); }
-    for (i = 0; i < n(B ? .06 : .04); i++) { sd = rnd() < .5 ? -1 : 1; u = rnd(); push(sd * (nk + 1.05 * u), -1.4 - .34 * Math.pow(u, 1.6), 0, 6); }
-    for (i = 0; i < n(B ? .04 : .025); i++) { var bx2 = (rnd() * 2 - 1) * 1.3; var top = -1.4 - .34 * Math.pow(Math.max(0, (Math.abs(bx2) - nk) / 1.05), 1.6); push(bx2, top - rnd() * .8, -.1, 6); }
+    // cuello, hombros y pecho. El cuello nace del borde de abajo del mentón (en Carlos la mandíbula es plana en y = −1; en
+    // María, el mentón redondo) y se abre hacia la base en una curva (Bézier) que entra tangente al hombro, sin codo; los hombros salen de ahí en una curva suave
+    // (casi plana junto al cuello, más inclinada hacia la punta) con la luz decreciente hacia afuera.
+    var nk = B ? .27 : .32, flare = .19, nb0 = nk + flare, yJoin = -1.42, sh0 = 1.05;
+    var chinY = function (ax) { return B ? -1 : -.6 - .4 * Math.sqrt(Math.max(0, 1 - (ax / .62) * (ax / .62))); };
+    var yTop = chinY(nk) - .012;
+    var shY = function (ax) { var q = clamp((ax - nb0) / sh0); return yJoin - .15 * q - .2 * q * q * q; };
+    for (sd = -1; sd <= 1; sd += 2) line(n(B ? .017 : .02), function (t) { var c = bez([nk, yTop], [nk, yJoin + .02], [nb0, yJoin - .015], t); return [sd * c[0], c[1], 0]; }, 6, 0, .006);
+    for (i = 0; i < n(B ? .014 : .016); i++) { y = yTop - Math.pow(rnd(), 1.3) * (yTop - yJoin); push((rnd() * 2 - 1) * (nk - .02), y, .3, 6); }
+    var shK = pts.length;
+    for (sd = -1; sd <= 1; sd += 2) line(n(B ? .026 : .02), function (t) { var ax = nb0 + sh0 * t; return [sd * ax, shY(ax), 0]; }, 6, 0, .004);
+    for (i = shK; i < pts.length; i++) pts[i][5] = .5 + .55 * (1 - smooth(clamp((Math.abs(pts[i][0]) - nb0) / sh0)));
+    for (i = 0; i < n(B ? .028 : .018); i++) {
+      var cx2 = (rnd() * 2 - 1) * (nb0 + sh0), cd = Math.pow(rnd(), 1.4);
+      push(cx2, shY(Math.abs(cx2)) - cd * .7, -.1, 6);
+      pts[pts.length - 1][5] = .95 - .5 * cd;
+    }
 
     // Exactamente N puntos: se completa con piel o se recorta al azar.
     while (pts.length < N) { y = -1 + rnd() * 2; if (rnd() > hw(y) / .72) continue; var xx = (rnd() * 2 - 1) * hw(y); push(xx, y, zOf(xx, y), 0); }
+    if (B && pts.length > N) {
+      // El sobrante sale del pelo y del cuello (muy densos, sobran sin que se note); recortar al azar de todo borraba
+      // trazos finos de los anteojos y los ojos.
+      var pool = [], k2, j2, tmp, dead = {}, extra = pts.length - N;
+      for (k2 = 0; k2 < pts.length; k2++) if (pts[k2][3] === 3 || pts[k2][3] === 6) pool.push(k2);
+      if (pool.length > extra) {
+        for (k2 = 0; k2 < extra; k2++) { j2 = k2 + Math.floor(rnd() * (pool.length - k2)); tmp = pool[k2]; pool[k2] = pool[j2]; pool[j2] = tmp; dead[pool[k2]] = 1; }
+        pts = pts.filter(function (p, ix) { return !dead[ix]; });
+      }
+    }
     while (pts.length > N) pts.splice(Math.floor(rnd() * pts.length), 1);
     return pts;
   }

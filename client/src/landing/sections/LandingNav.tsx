@@ -45,8 +45,8 @@ export default function LandingNav() {
   const [active, setActive] = useState<SectionId>('hero');
   const [hover, setHover] = useState<SectionId | null>(null);
   const [measured, setMeasured] = useState(0);
-  /** Umbral de cada link: avance del ancho de la isla con el que ya lo cubre (`--t`). */
-  const thresholds = useRef(new Map<SectionId, number>());
+  /** Tramo de aparición de cada link: avance del ancho de la isla en que ya lo cubre (`t`) y velocidad con que se muestra (`r`). */
+  const reveals = useRef(new Map<SectionId, { t: number; r: number }>());
   // Lo que impide esconder el navbar. Son refs porque la tarea del driver los lee en cada cuadro sin re-render.
   const menuOpen = useRef(false);
   const kbdFocus = useRef(false);
@@ -159,24 +159,49 @@ export default function LandingNav() {
     if (!p) return;
     const read = () => {
       const w = p.clientWidth;
+      const nb = nav.current;
+      if (nb) {
+        if (p.offsetWidth > 0) {
+          // La cápsula del compacto toma exactamente la medida y el lugar de la píldora de links (así el navbar no cambia al
+          // compactar). El centro de la píldora no es el de la pantalla: el separador de la derecha ocupa lugar.
+          const nr = nb.getBoundingClientRect();
+          const pr = p.getBoundingClientRect();
+          // `.nb-in` puede estar en medio de una transición de `transform` (la bajada de 14 px de móvil al volver a
+          // escritorio): se le resta el desplazamiento vigente para medir el lugar real de la píldora.
+          const inEl = p.closest<HTMLElement>('.nb-in');
+          const dy = inEl ? new DOMMatrixReadOnly(getComputedStyle(inEl).transform).m42 : 0;
+          nb.style.setProperty('--W', `${pr.width.toFixed(2)}px`);
+          nb.style.setProperty('--H', `${pr.height.toFixed(2)}px`);
+          nb.style.setProperty('--X', `${(pr.left + pr.width / 2 - (nr.left + nr.width / 2)).toFixed(2)}px`);
+          nb.style.setProperty('--CY', `${(pr.top + pr.height / 2 - nr.top - dy).toFixed(2)}px`);
+        } else {
+          // En móvil la píldora no existe: valen las medidas de la hoja de estilos.
+          for (const v of ['--W', '--H', '--X', '--CY']) nb.style.removeProperty(v);
+        }
+      }
       // Medidas de la isla (variables CSS del navbar) para saber en qué punto del ensanche cubre a cada link.
-      const cs = nav.current ? getComputedStyle(nav.current) : null;
-      const full = parseFloat(cs?.getPropertyValue('--W') ?? '') || 740;
+      const cs = nb ? getComputedStyle(nb) : null;
+      const full = parseFloat(cs?.getPropertyValue('--W') ?? '') || 617;
       const seed = parseFloat(cs?.getPropertyValue('--SW') ?? '') || 46;
       p.querySelectorAll<HTMLAnchorElement>('.nb-l').forEach((a) => {
         const id = a.dataset.id as SectionId;
         spans.current.set(id, { l: a.offsetLeft, r: w - a.offsetLeft - a.offsetWidth });
-        // La isla es simétrica: cubre al link cuando su semiancho llega al borde lejano del link, más un margen.
-        const reach = Math.abs(a.offsetLeft + a.offsetWidth / 2 - w / 2) + a.offsetWidth / 2 + 14;
-        const t = clamp((2 * reach - seed) / (full - seed), 0.05, 0.97);
-        thresholds.current.set(id, t);
+        // La isla es simétrica: cubre al link cuando su semiancho llega al borde lejano del link.
+        const reach = Math.abs(a.offsetLeft + a.offsetWidth / 2 - w / 2) + a.offsetWidth / 2;
+        // El tramo termina antes del final del recorrido (0.96): los links de las puntas empiezan tarde y con una
+        // pendiente fija nunca llegaban a opacidad 1 hasta que se apagaba el efecto, dos segundos de links opacos y borrosos.
+        const t = clamp((2 * reach - seed) / (full - seed), 0.05, 0.9);
+        const r = 1 / Math.min(0.22, 0.96 - t);
+        reveals.current.set(id, { t, r });
         a.style.setProperty('--t', t.toFixed(3));
+        a.style.setProperty('--tk', r.toFixed(2));
       });
       setMeasured((n) => n + 1);
     };
     read();
     const ro = new ResizeObserver(read);
     ro.observe(p);
+    if (nav.current) ro.observe(nav.current);
     let alive = true;
     void document.fonts?.ready.then(() => alive && read());
     return () => {
@@ -193,7 +218,9 @@ export default function LandingNav() {
     g.style.setProperty('--l', `${span.l}px`);
     g.style.setProperty('--r', `${span.r}px`);
     // Mientras la isla se abre, el indicador aparece junto con el link que marca, no antes.
-    g.style.setProperty('--t', String(thresholds.current.get(hover ?? active) ?? 0.5));
+    const rv = reveals.current.get(hover ?? active);
+    g.style.setProperty('--t', String(rv?.t ?? 0.5));
+    g.style.setProperty('--tk', String(rv?.r ?? 4.5));
     g.dataset.on = 'true';
     // La primera ubicación no se anima.
     if (!g.dataset.ready) requestAnimationFrame(() => (g.dataset.ready = 'true'));

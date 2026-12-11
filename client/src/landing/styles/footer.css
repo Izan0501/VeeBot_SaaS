@@ -21,7 +21,7 @@
 .vb .ft { position:relative; z-index:auto; color:#EAF3F2; padding:220px 0 0; overflow:hidden }
 .vb .ft-bg { position:absolute;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(to bottom,transparent 0,#07181F 200px,#07181F 100%) }
 .vb .ft-cta { display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:64px;align-items:center }
-.vb .ft-cta .eyebrow { margin-bottom:26px;background:rgba(79,214,191,.1);color:#4FD6BF;border-color:rgba(79,214,191,.3) }
+.vb .ft-cta .stag { margin-bottom:30px }
 .vb .ft h2 { font-size:clamp(40px,4.6vw,66px);line-height:1;letter-spacing:-.04em;margin-bottom:22px }
 .vb .ft h2 span { display:block }
 .vb .ft-p { color:#9DB6BB;font-size:19px;line-height:1.55;max-width:520px }

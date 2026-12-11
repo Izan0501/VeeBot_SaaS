@@ -5,7 +5,7 @@
 .vb .data { position: relative; background: var(--bg2); color: var(--ink); border-block: 1px solid var(--line2); }
 .vb .data-g { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
 .vb .data-t { position: sticky; top: 0; height: calc(var(--vh) * 1px); display: flex; flex-direction: column; justify-content: center; padding-top: 40px; }
-.vb .data-t .eyebrow { background: var(--xl-soft); color: var(--xl); border-color: var(--xl-line); align-self: flex-start; margin-bottom: 24px; }
+.vb .data-t .stag { align-self: flex-start; margin-bottom: 28px; }
 .vb .data-t .h2 { margin-bottom: 24px; font-size: clamp(34px, 3.7vw, 54px); }
 .vb .data-t .h2 span { color: var(--xl); display: block; }
 .vb .data-t .lede { margin-bottom: 32px; }
@@ -74,7 +74,7 @@
 @media (max-width: 1023px) {
   .vb .data-g { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .vb .data-t { position: static; height: auto; padding: 96px 0 0; text-align: center; align-items: center; }
-  .vb .data-t .eyebrow, .vb .lnk-x { align-self: center; }
+  .vb .data-t .stag, .vb .lnk-x { align-self: center; }
   .vb .ck { text-align: left; align-self: center; }
   .vb .mp { height: 420px; }
 }

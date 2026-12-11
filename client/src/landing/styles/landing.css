@@ -4,8 +4,6 @@
 
 .vb .vwrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
 /* Encabezados compartidos por las secciones. */
-.vb .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink2); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.vb .eyebrow .i { font-size: 13px; }
 .vb .h2 { font-size: clamp(36px, 4.6vw, 60px); line-height: 1.04; font-weight: 800; letter-spacing: -.03em; }
 .vb .lede { font-size: 18px; line-height: 1.6; color: var(--ink2); }
 /* Aparición al entrar en pantalla (prototipo: .rv). Solo se oculta si el observer está activo (.rvk): sin JS
@@ -15,25 +13,29 @@
 @media (prefers-reduced-motion: reduce) { .vb.rvk .rv { transition: none; opacity: 1; transform: none; } }
 
 /* ── Navbar ─────────────────────────────────────────────────────────────── */
-/* Variables de la isla. --W × --H es la píldora completa y --SW × --SH la cápsula de la que sale. --gx, --gy, --gs y --gp
+/* Variables de la isla. --W × --H es la píldora completa y --SW × --SH la cápsula de la que sale. En escritorio la píldora
+   completa es exactamente la de los links (el navbar compacto no cambia de tamaño ni de lugar): LandingNav mide su ancho y
+   su alto (--W, --H) y su centro (--X desde el medio de la pantalla, --CY desde arriba). En móvil no hay píldora de links y
+   valen los números de abajo. --gx, --gy, --gs y --gp
    las escribe el driver en cada cuadro del recorrido (engine/navIsland): avance del ancho, del alto, presencia y avance
    del contenido. En reposo valen 1. */
-.vb .nb { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: center; pointer-events: none; --W: 740px; --H: 60px; --SW: 46px; --SH: 28px; --gx: 1; --gy: 1; --gs: 1; --gp: 1; }
+.vb .nb { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: center; pointer-events: none; --W: 617px; --H: 46px; --X: -16.5px; --CY: 40px; --SW: 46px; --SH: 28px; --gx: 1; --gy: 1; --gs: 1; --gp: 1; }
 
-/* Píldora del estado compacto = la isla. Su centro queda fijo (a 54 px del borde) y crece desde la cápsula: ancho y alto
-   salen de las variables, `scale` y `translate` (propiedades individuales, que no pisan al `transform` de la entrada)
-   la replegan hacia el borde de arriba. Está contenida: animar su caja no toca el layout del resto. La entrada desde el
-   navbar grande sigue siendo opacity + transform, como antes. */
+/* Píldora del estado compacto = la isla. Su centro queda fijo sobre la píldora de links (--X, --CY) y crece desde la
+   cápsula: ancho y alto salen de las variables, `scale` y `translate` (propiedades individuales, que no pisan al `transform`
+   de la entrada) la replegan hacia el borde de arriba. Está contenida: animar su caja no toca el layout del resto. En
+   escritorio la entrada desde el navbar grande es un fundido bajo la píldora de links (mismo tamaño, mismo lugar); en móvil,
+   opacity + transform como antes. */
 .vb .nb-shell {
-  position: absolute; top: 54px; left: 50%; contain: layout style;
+  position: absolute; top: var(--CY); left: 50%; contain: layout style;
   width: calc(var(--SW) + (var(--W) - var(--SW)) * var(--gx));
   height: calc(var(--SH) + (var(--H) - var(--SH)) * var(--gy));
-  translate: -50% calc(-50% - (1 - var(--gs)) * 20px);
+  translate: calc(-50% + var(--X)) calc(-50% - (1 - var(--gs)) * 20px);
   scale: var(--gs);
   border-radius: 999px; border: 1px solid var(--line);
   background: color-mix(in srgb, var(--surface) 72%, transparent);
   box-shadow: 0 16px 40px -12px rgba(7, 24, 31, .4);
-  opacity: 0; transform: translateY(-24px) scale(1.73, 1.33); pointer-events: none;
+  opacity: 0; pointer-events: none;
   transition: opacity .7s cubic-bezier(.4, 0, .2, 1), transform .7s cubic-bezier(.4, 0, .2, 1);
 }
 /* La cápsula es del color del botón principal (tinta) y se vuelve vidrio a medida que se ensancha. */
@@ -55,8 +57,8 @@
   container-type: inline-size;
   transition: transform .7s cubic-bezier(.4, 0, .2, 1);
 }
-/* Prototipo: alto 80 → 60 y top 0 → 24; el centro de los items baja 14 px. */
-.vb .nb[data-scrolled=true] .nb-in { transform: translateY(14px); }
+/* En escritorio los links se quedan donde estaban: el navbar compacto es la misma píldora, sin crecer ni bajar (en móvil, el
+   botón de menú sí baja: ver abajo). */
 /* En compacto y escondido el contenedor no tapa la página: solo la píldora y el botón de menú reciben el puntero. */
 .vb .nb[data-scrolled=true] .nb-in { pointer-events: none; }
 .vb .nb[data-scrolled=true] .nb-pill, .vb .nb[data-scrolled=true] .nb-tg { pointer-events: auto; }
@@ -90,18 +92,18 @@
 .vb .nb-l { position: relative; z-index: 1; padding: 8px 16px; font-weight: 500; font-size: 15px; color: var(--ink2); border-radius: 999px; transition: color .3s; white-space: nowrap; }
 .vb .nb-l:hover, .vb .nb-l[aria-current] { color: var(--accent); }
 /* Contenido de la isla: cada link (y el botón de menú en móvil) aparece cuando el borde de la isla lo cubre. --t es el
-   avance del ancho en que eso pasa (lo mide LandingNav); al replegarse ocurre al revés, de los bordes al centro. */
+   avance del ancho en que eso pasa y --tk la pendiente, ajustada para que cada link llegue a 1 antes del final (los mide LandingNav); al replegarse ocurre al revés, de los bordes al centro. */
 .vb .nb:is([data-fx=true], [data-hide=true]) .nb-l,
 .vb .nb:is([data-fx=true], [data-hide=true]) .nb-tg {
-  --c: clamp(0, (var(--gp) - var(--t, .5)) * 4.5, 1);
+  --c: clamp(0, (var(--gp) - var(--t, .5)) * var(--tk, 4.5), 1);
   opacity: var(--c);
   translate: 0 calc((1 - var(--c)) * 5px);
   scale: calc(.86 + var(--c) * .14);
   filter: blur(calc((1 - var(--c)) * 6px));
 }
-.vb .nb:is([data-fx=true], [data-hide=true]) .nb-glide[data-on=true] { opacity: clamp(0, (var(--gp) - var(--t, .5)) * 4.5, 1); transition: none; }
+.vb .nb:is([data-fx=true], [data-hide=true]) .nb-glide[data-on=true] { opacity: clamp(0, (var(--gp) - var(--t, .5)) * var(--tk, 4.5), 1); transition: none; }
 .vb .nb[data-hide=true] .nb-l, .vb .nb[data-hide=true] .nb-tg { filter: none; }
-.vb .nb-tg { --t: .18; }
+.vb .nb-tg { --t: .18; --tk: 4.5; }
 .vb .nb-div { width: 1px; height: 24px; background: var(--line); margin: 0 16px; transition: opacity .7s; }
 .vb .nb[data-scrolled=true] .nb-div { opacity: 0; }
 .vb .nb-lang { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--ink2); text-transform: uppercase; border: 1px solid transparent; transition: background-color .2s; }
@@ -157,7 +159,10 @@
 @media (max-width: 1023px) {
   .vb .nb-mid { display: none; }
   .vb .nb-tg { display: grid; }
-  .vb .nb { --W: 75px; }
+  /* Móvil: no hay píldora de links; el compacto es una cápsula de 75 × 60 con el botón de menú, 14 px más abajo. */
+  .vb .nb { --W: 75px; --H: 60px; --X: 0px; --CY: 54px; }
+  .vb .nb[data-scrolled=true] .nb-in { transform: translateY(14px); }
+  .vb .nb-shell { transform: translateY(-24px) scale(1.73, 1.33); }
   /* El botón pasa de la derecha al centro. cqw mide la caja de contenido (sin los 24 px de padding): el centro
      del botón está en 24 + 100cqw − 20 y el de la barra en 24 + 50cqw, así que se corre 20 px − 50cqw. */
   .vb .nb[data-scrolled=true] .nb-tg { transform: translateX(calc(20px - 50cqw)); }

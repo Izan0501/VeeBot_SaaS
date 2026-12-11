@@ -7,6 +7,7 @@ import { Bot, Brain, ChevronDown, CircleCheck, MessageSquare, ScanLine, Shield, 
 import { useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useReveal } from '../engine/useReveal';
+import SectionTag from './SectionTag';
 import '../styles/tokens.css';
 import '../styles/landing.css';
 import '../styles/faq.css';
@@ -25,7 +26,7 @@ export default function FaqSection() {
       <section id="FAQ" className="fq">
         <div className="fq-w">
           <div className="fq-h rv">
-            <span className="eyebrow">{t('landing.faq.eyebrow')}</span>
+            <SectionTag kind="faq">{t('landing.faq.eyebrow')}</SectionTag>
             <h2><Trans i18nKey="landing.faq.title" components={{ acc: <span /> }} /></h2>
             <p>{t('landing.faq.lede')}</p>
           </div>

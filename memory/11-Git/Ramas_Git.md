@@ -2,7 +2,7 @@
 tipo: git
 dominio: git
 estado: vigente
-rama: refactor/m9-navbar-island
+rama: refactor/m10-navbar-twin-section-tags
 actualizado: 2026-12-08
 tags: [veebot, git, ramas]
 ---
@@ -15,13 +15,14 @@ tags: [veebot, git, ramas]
 ## Rama activa
 | Rama | Base | Merge a | Alcance |
 |---|---|---|---|
-| `refactor/m9-navbar-island` | `dev` | `dev` | M9 de la landing: el navbar compacto se esconde con una bajada continua y vuelve con la mínima subida; esconder y mostrar es la animación de la Dynamic Island, con resortes que conservan la velocidad si se invierte el scroll ([[Landing_Motor3D]], [[Bitacora_refactor-m9-navbar-island]]) |
+| `refactor/m10-navbar-twin-section-tags` | `dev` | `dev` | M10 de la landing: los links de las puntas de la isla del navbar dejan de quedar opacos y borrosos, el modelo de la cabeza del Digital Twin pierde los puntos sueltos del cuello y la barbilla de Carlos, y los carteles sobre los títulos pasan a ser un objeto propio de cada sección con glifos de puntos, y el modo claro pasa de un blanco parejo a una sala de color por sección ([[Landing_Motor3D]], [[Bitacora_refactor-m10-navbar-twin-section-tags]]) |
 
 ## Integradas en `dev`
 > Verificado con `git merge-base --is-ancestor`: **todas están contenidas en `dev`**. La columna "Tip" es el último commit de cada rama. Al 2026-12-08 el tip de `dev` es el merge de M7, `41b250f`.
 
 | Rama | Tip | Alcance |
 |---|---|---|
+| `refactor/m9-navbar-island` | `fd4f761`, merge `44edc9a` | Navbar en tres modos, con la animación de la Dynamic Island al esconderse y mostrarse ([[Bitacora_refactor-m9-navbar-island]]) |
 | `refactor/m8-footer-global-polish` | `2aa7d7e` | Footer con el robot de partículas, orden final de las secciones, botones flotantes, tema sin parpadeo, JSON-LD, limpieza de lo viejo y arreglo del layout del chat del Twin ([[Bitacora_refactor-m8-footer-global-polish]]). Mergeado en `dev` según el equipo; el `dev` local seguía en `41b250f` al empezar el M9 |
 | `refactor/m7-pricing-faq-mission` | `8abeb74`, merge `41b250f` | Misión con la "V" de partículas, Pricing y FAQ (acordeón accesible) con textos respaldados por la base y el backend, y las formas `mark` y `calm` del fondo ([[Bitacora_refactor-m7-pricing-faq-mission]]) |
 | `refactor/m6-digital-twin` | `8adf0d3`, `8ff463e`, merge `f5ac4a3` (PR #10) | Sección Digital Twin con la cabeza de partículas y la entrevista simulada, formas del fondo con chunk propio y regulador por umbral ([[Bitacora_refactor-m6-digital-twin]]) |
